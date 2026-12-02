@@ -133,12 +133,7 @@
 
         <div style="display:flex; align-items:center; gap:8px; background:white; border:1px solid oklch(82% 0.02 70); border-radius:18px; padding:clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(16px,2.4vw,22px); box-sizing:border-box;">
           <input value="{{ welcomeQuery }}" onChange="{{ onWelcomeQuery }}" onKeyDown="{{ onWelcomeKeyDown }}" placeholder="{{ w.placeholder }}" style="flex:1; min-width:0; width:0; border:none; outline:none; font-size:clamp(13.5px,1.7vw,16px); font-family:inherit; background:transparent; color:oklch(20% 0.02 60);" />
-          <sc-if value="{{ welcomeHasText }}" hint-placeholder-val="{{ false }}">
-          <div onClick="{{ onWelcomeSubmit }}" title="ส่ง" style="width:clamp(38px,5vw,48px); height:clamp(38px,5vw,48px); border-radius:50%; background:oklch(32% 0.13 25); color:white; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          </sc-if>
-          <sc-if value="{{ welcomeNoText }}" hint-placeholder-val="{{ true }}">
-          <div onClick="{{ onWelcomeMic }}" title="🎙️" style="width:clamp(38px,5vw,48px); height:clamp(38px,5vw,48px); border-radius:50%; background:oklch(95% 0.02 80); color:oklch(38% 0.13 65); display:flex; align-items:center; justify-content:center; font-size:clamp(15px,2vw,19px); cursor:pointer; flex-shrink:0;">🎙️</div>
-          </sc-if>
+          <div onClick="{{ onWelcomeSubmit }}" title="ส่ง" style="width:clamp(38px,5vw,48px); height:clamp(38px,5vw,48px); border-radius:50%; background:{{ welcomeSendBg }}; color:white; display:flex; align-items:center; justify-content:center; cursor:{{ welcomeSendCursor }}; flex-shrink:0; transition:background .2s;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         </div>
       </div>
 
@@ -1016,8 +1011,8 @@ class Component extends DCLogic {
       welcomeOpacity: this.state.welcomeDismissing ? 0 : 1,
       welcomeQuery: this.state.welcomeQuery, onWelcomeQuery: (e) => this.setState({ welcomeQuery: e.target.value }),
       onWelcomeSubmit: () => this.submitWelcome(),
-      welcomeHasText: !!(this.state.welcomeQuery || "").trim(),
-      welcomeNoText: !(this.state.welcomeQuery || "").trim(),
+      welcomeSendBg: (this.state.welcomeQuery || "").trim() ? "oklch(52% 0.19 255)" : "oklch(78% 0.01 70)",
+      welcomeSendCursor: (this.state.welcomeQuery || "").trim() ? "pointer" : "default",
       onWelcomeKeyDown: (e) => { if (e.key === "Enter") this.submitWelcome(); },
       onWelcomeSampleClick: () => { this.setState({ welcomeQuery: (WELCOME_I18N[lang] || WELCOME_I18N.en).sample }); },
       suggestOpen: this.state.welcomeSuggestOpen,
