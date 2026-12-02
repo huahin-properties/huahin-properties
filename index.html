@@ -795,18 +795,21 @@ class Component extends DCLogic {
     try { reply = await window.hhAskAi(q, hist.map((m) => ({ role: m.role, text: m.text }))); } catch (e) { console.warn("welcome chat failed:", e); }
     const lang = this.state.lang;
     const fail = ({ ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) }).chatFail;
-    const wantsLead = !!(reply && (reply.links || []).some((l) => l && l.isLeadForm));
-    this.setState((st) => {
-      const next = { wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links: (reply ? reply.links : []).filter((l) => !(l && l.isLeadForm)) }], wBusy: false };
-      if (wantsLead && !st.wcDone) {
-        next.wcShown = true; next.wcSkipped = false;
-        // Prefill with what the customer actually said (their own words, in order) — they can edit it before sending.
-        if (!st.wcNeeds) next.wcNeeds = (st.wMsgs || []).filter((m) => m.role === "user").map((m) => m.text).join("\n").slice(0, 1000);
-      }
-      return next;
-    });
+    // The AI may only OFFER the contact form at the end (verdict step). Code enforces it: ignore the token before the
+    // customer has answered at least 3 times, and never open the form by itself — the customer taps the button.
+    const userTurns = (this.state.wMsgs || []).filter((m) => m.role === "user").length;
+    const offerLead = !!(reply && (reply.links || []).some((l) => l && l.isLeadForm)) && userTurns >= 3 && !this.state.wcDone;
+    const links = (reply ? reply.links : []).filter((l) => !(l && l.isLeadForm)).concat(offerLead ? (reply.links || []).filter((l) => l && l.isLeadForm).map((l) => ({ ...l, onClick: () => this.openLeadCard() })) : []);
+    this.setState((st) => ({ wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links }], wBusy: false }));
     this._wScroll();
-    if (wantsLead) setTimeout(() => { const el = document.getElementById("hhw-lead"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 200);
+  }
+  openLeadCard() {
+    this.setState((st) => ({
+      wcShown: true, wcSkipped: false,
+      // Prefill with what the customer actually said (their own words, in order) — they can edit it before sending.
+      wcNeeds: st.wcNeeds || (st.wMsgs || []).filter((m) => m.role === "user").map((m) => m.text).join("\n").slice(0, 1000),
+    }));
+    setTimeout(() => { const el = document.getElementById("hhw-lead"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 250);
   }
   async submitWelcomeContact() {
     const st = this.state, lw = { ...LEAD_I18N.en, ...(LEAD_I18N[st.lang] || {}) };
