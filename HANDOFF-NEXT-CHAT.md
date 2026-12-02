@@ -16,7 +16,7 @@
 > | PENDING #11 | CLOSED / PRODUCTION PASS |
 > | PENDING #12 | 🆕 **OPEN / NOT FIXED** — `CHAT_I18N` ขาดคีย์ ~23 คีย์ต่อภาษาใน ru/zh/de/no/fr/it (BLUEPRINT §35.29) |
 > | PENDING #13 | 🆕 **OPEN / NOT FIXED** — ภาษาไม่ถูกส่งต่อไปหน้า `Owner Submission.dc.html` (BLUEPRINT §35.32) |
-> | R7-3 | **NOT TESTABLE** — ยังไม่มีทรัพย์เผยแพร่จริง · **ห้ามสร้างทรัพย์เพื่อให้ test ผ่าน** |
+> | R7-3 | **NOT TESTABLE** — ยังไม่มีบ้านเผยแพร่จริง · **ห้ามสร้างบ้านเพื่อให้ test ผ่าน** |
 > | Phase 2A-4 | **NOT STARTED** |
 > | Phase 2B | **NOT STARTED** |
 >
@@ -26,14 +26,14 @@
 > `ContactRail.dc.html` บรรทัด 1591 แต่ **ไม่มีในพจนานุกรม `CHAT_I18N` เลยแม้แต่ภาษาเดียว
 > ทั้ง 8 ภาษา** จึงตกไปใช้ค่าสำรอง hardcode `|| "List property"` เสมอ (ที่ EN ดูถูกเป็นเรื่องบังเอิญ)
 > MINIMAL FIX: เติมคีย์ `chat_list_property` ใน `CHAT_I18N` **ครบ 8 ภาษา จุดเดียว ไฟล์เดียว**
-> (en: List property · th: ฝากขาย / ฝากเช่าทรัพย์ · ru: Разместить объект · zh: 发布房源 ·
+> (en: List property · th: ฝากขาย / ฝากเช่าบ้าน · ru: Разместить объект · zh: 发布房源 ·
 > de: Immobilie inserieren · no: Legg ut eiendom · fr: Publier votre bien · it: Pubblica il tuo immobile)
 > **ไม่แตะ logic แม้บรรทัดเดียว** — ไม่แตะ `_extractLinks()` · regex LIST_PROPERTY ·
 > `primaryIntent` · navigation · Case logic · functions · firestore.rules
 > คงค่าสำรอง `t.chat_list_property || "List property"` ไว้ตามเดิม
 >
 > **ผลทดสอบโปรดักชัน (หน้าต่าง Incognito · 🔴→🟢→TEST→🔴)**
-> TH → "ฝากขาย / ฝากเช่าทรัพย์" ✅ · EN → "List property" ✅ (เหมือนเดิม ไม่ถดถอย) ·
+> TH → "ฝากขาย / ฝากเช่าบ้าน" ✅ · EN → "List property" ✅ (เหมือนเดิม ไม่ถดถอย) ·
 > DE → "Immobilie inserieren" ✅ · FR → "Publier votre bien" ✅ ·
 > กดปุ่มแล้วไป `Owner Submission.dc.html` จริง ไม่สร้าง Case ไม่เขียน Firestore ✅ ·
 > ปิดเว็บกลับ 🔴 แดงแล้ว ✅ — รายละเอียดเต็ม BLUEPRINT §35.33
@@ -74,7 +74,7 @@
 > **งานอื่นที่ยังไม่ได้เลือก**: PENDING #12 · PENDING #13 · Phase 2A-4 — **ห้ามเริ่มเอง**
 >
 > **PENDING #10 ไม่ต้องเลือกเป็นรอบแก้แล้ว** — fix อยู่ใน source แล้ว เหลือเพียง verification
-> ด้วย R10-TRUTH · ส่วน R10 ที่ต้องใช้ทรัพย์เผยแพร่จริงยัง NOT TESTABLE (ไม่ใช่ FAIL)
+> ด้วย R10-TRUTH · ส่วน R10 ที่ต้องใช้บ้านเผยแพร่จริงยัง NOT TESTABLE (ไม่ใช่ FAIL)
 >
 > **มติผลิตภัณฑ์ทั้งหมดอยู่ที่ BLUEPRINT §36 PRODUCT DECISION REGISTRY (PD-01…PD-14)**
 > ห้ามตัดสินใจเรื่อง journey / viewing / handoff ขัดกับ PD ใด ๆ โดยไม่ได้รับอนุมัติใหม่
@@ -145,7 +145,7 @@
   (+`utilities` +`roadWidth`) · `projectStatus` ไม่ทราบ = unanswered **ห้ามเดา**
 - **P-3 Photos** = แนวทาง B · **รูปไม่เข้า denominator ของ Information Completeness** ·
   แสดง Photo Readiness แยกเป็น x/y ตาม PHOTO STANDARD v1 ·
-  ข้อมูลครบแต่ไม่มีรูป = “ข้อมูลทรัพย์สิน 100%” + “รูป 0/6”
+  ข้อมูลครบแต่ไม่มีรูป = “ข้อมูลบ้าน 100%” + “รูป 0/6”
   · **CLARIFICATION ถาวร (§35.4)**: §31.1(9) และ §32.1(9) ห้ามถูกอ่านว่ารูปต้องเข้า denominator
 
 **สถานะการนำไปใช้: DESIGN STANDARD สำหรับ Phase 2A-4 เท่านั้น — ยังไม่ implement · ไม่แก้ source · ไม่ deploy**
@@ -166,18 +166,18 @@
 
 | ข้อทดสอบ | ผล |
 |---|---|
-| 23.1 regression (7 ทรัพย์โหลดครบ) | PASS |
+| 23.1 regression (7 บ้านโหลดครบ) | PASS |
 | 23.2 ฟิลด์ใหม่ + กฎซ่อน/แสดง | PASS |
 | 23.3 prefill converter (สระว่ายน้ำส่วนตัว → “มีสระว่ายน้ำ”) | PASS |
 | 23.4 customer flow | **FAIL** — ดู PENDING #4 |
-| 23-UX ปุ่มกลับหน้ารายการทรัพย์ | DONE · commit ขึ้น GitHub แล้ว |
+| 23-UX ปุ่มกลับหน้ารายการบ้าน | DONE · commit ขึ้น GitHub แล้ว |
 
 **23-UX ที่แก้ไปแล้วใน `Lister Dashboard.dc.html`** (3 จุด ใช้ navigation เดิม ไม่สร้างระบบใหม่):
-1. ปุ่มใหญ่ “← กลับไปหน้ารายการทรัพย์” วางใต้ “สวัสดีคุณ / อีเมล” แสดงเฉพาะเมื่อ `showEdit` (ลิงก์เล็กเดิมในกรอบฟอร์มยังอยู่)
+1. ปุ่มใหญ่ “← กลับไปหน้ารายการบ้าน” วางใต้ “สวัสดีคุณ / อีเมล” แสดงเฉพาะเมื่อ `showEdit` (ลิงก์เล็กเดิมในกรอบฟอร์มยังอยู่)
 2. `clearEditParams()` + `goBackToList()` ล้าง `?edit=` / `?from=` ด้วย `replaceState` และตั้ง `dashTab: "list"` — ไม่เรียก `history.back()` เมื่อมาจาก deep link
 3. `onSetListTab` เรียก `goBackToList()` เมื่อ `view === "edit"`
 
-**test fixture:** `HH-80774` (พูลวิลล่า 1,000,000 บาท ไม่มีรูป) — เปิด public ชั่วคราวเพื่อทดสอบ 23.4 แล้ว **คืนสถานะครบแล้ว**: ทรัพย์ = ปิดชั่วคราว · เว็บ = โหมดปิดปรับปรุง RED · ยืนยันจาก Incognito ว่าเห็นแต่หน้า “กำลังปรับปรุงเว็บไซต์”
+**test fixture:** `HH-80774` (พูลวิลล่า 1,000,000 บาท ไม่มีรูป) — เปิด public ชั่วคราวเพื่อทดสอบ 23.4 แล้ว **คืนสถานะครบแล้ว**: บ้าน = ปิดชั่วคราว · เว็บ = โหมดปิดปรับปรุง RED · ยืนยันจาก Incognito ว่าเห็นแต่หน้า “กำลังปรับปรุงเว็บไซต์”
 
 ### PENDING ISSUES — บันทึกไว้ ยังไม่แก้ (ห้ามแก้โดยไม่ได้รับอนุมัติ)
 
@@ -200,10 +200,10 @@ dashboard ไม่ใช่คลังประวัติ · ต้องอ
 ต้องตั้งหมายเลข PENDING และบันทึกลง BLUEPRINT + HANDOFF ก่อนปิดรอบ ห้ามเก็บไว้ในแชท
 
 ### PENDING ISSUES (บันทึกเดิม 19 ก.ย. เช้า)
-1. ฟอร์ม “เพิ่มทรัพย์ใหม่” มีค่า default ติดมาก่อน (ประเภท = พูลวิลล่า, โซน = หัวหิน, ตำบล = หัวหิน, สภาพ = มือสองในโครงการ) ขัดหลัก “ไม่ตอบ = ไม่เลือก” และจะทำให้สูตร completeness เพี้ยน
+1. ฟอร์ม “เพิ่มบ้านใหม่” มีค่า default ติดมาก่อน (ประเภท = พูลวิลล่า, โซน = หัวหิน, ตำบล = หัวหิน, สภาพ = มือสองในโครงการ) ขัดหลัก “ไม่ตอบ = ไม่เลือก” และจะทำให้สูตร completeness เพี้ยน
 2. popup “ประเภทครัว” ไม่ปิดเมื่อคลิกนอกกรอบ (workaround: ไปแตะฟิลด์อื่น)
-3. รายการทรัพย์ใน Lister Dashboard แสดงชื่อทำเลเป็น `[object Object], หัวหิน` — ค่าที่ควรเป็น string กลับเป็น object
-4. 🔴 **รุนแรงที่สุด** — `Property Details.dc.html` พังทั้งหน้าฝั่งลูกค้าเมื่อทรัพย์ไม่มีรูป: `Property Details.renderVals(): Cannot read properties of undefined (reading 'url')` (อ่าน `.url` ของรูปแรกโดยไม่กันค่าว่าง) · **ควรแก้ก่อนเปิดเว็บสาธารณะ**
+3. รายการบ้านใน Lister Dashboard แสดงชื่อทำเลเป็น `[object Object], หัวหิน` — ค่าที่ควรเป็น string กลับเป็น object
+4. 🔴 **รุนแรงที่สุด** — `Property Details.dc.html` พังทั้งหน้าฝั่งลูกค้าเมื่อบ้านไม่มีรูป: `Property Details.renderVals(): Cannot read properties of undefined (reading 'url')` (อ่าน `.url` ของรูปแรกโดยไม่กันค่าว่าง) · **ควรแก้ก่อนเปิดเว็บสาธารณะ**
 
 **ห้ามเริ่ม Phase 2A-4** จนกว่าเจ้าของสั่ง
 
@@ -310,7 +310,7 @@ dashboard ไม่ใช่คลังประวัติ · ต้องอ
 สีแดง = ปกติระหว่างพัฒนา · ก่อน Production Test ที่ต้องเข้าเว็บแบบลูกค้าทั่วไป **ต้องมีขั้นเปิดเป็นสีเขียว** และหลังทดสอบ **ต้องมีขั้นปิดกลับเป็นสีแดง** เป็น Step จริงใน Viewer · Claude เตือนทั้งสองจังหวะ (OPEN → TEST → CLOSE) · ถ้า production test ผิดปกติ ตรวจ public/maintenance state ก่อนวิเคราะห์โค้ด
 
 ## ✅ C4.3 Phase 2A-2 — ส่งขึ้นโปรดักชันแล้ว (ผลทดสอบเต็มใน BLUEPRINT §29.6)
-แถบ “ข้อมูลทรัพย์สินของคุณ XX%” ใช้งานจริงบนเว็บแล้ว · ทดสอบผ่าน 10.1–10.3 (รวมข้อสำคัญ: รีเฟรชแล้วแถบยังถูกต้องผ่าน `getPropertyDraft`) · ข้อ 10.4 (100% ไม่สร้าง Case) **BLOCKED เพราะเครดิต Anthropic API หมด** ไม่ใช่ข้อบกพร่องของโค้ด — เติมเครดิตแล้วทดสอบข้อนี้ให้จบก่อนเริ่ม Phase 2B
+แถบ “ข้อมูลบ้านของคุณ XX%” ใช้งานจริงบนเว็บแล้ว · ทดสอบผ่าน 10.1–10.3 (รวมข้อสำคัญ: รีเฟรชแล้วแถบยังถูกต้องผ่าน `getPropertyDraft`) · ข้อ 10.4 (100% ไม่สร้าง Case) **BLOCKED เพราะเครดิต Anthropic API หมด** ไม่ใช่ข้อบกพร่องของโค้ด — เติมเครดิตแล้วทดสอบข้อนี้ให้จบก่อนเริ่ม Phase 2B
 **ดู log 2nd Gen ต้องใช้**: `resource.type="cloud_run_revision" resource.labels.service_name="receptionturn"` + All severities
 **งานค้าง**: เติมเครดิต Anthropic · อัปเกรด Node.js 20 ก่อน 30 ต.ค. 2569
 
@@ -353,7 +353,7 @@ dashboard ไม่ใช่คลังประวัติ · ต้องอ
 
 ### ข้อห้ามที่ล็อกไว้
 ห้ามแก้ source โดยไม่ได้รับอนุมัติ · ห้าม deploy · ห้ามเปิดเว็บเขียวค้าง ·
-ห้ามแก้ #9 / #10 ปน · ห้ามสร้างทรัพย์เพื่อให้ R7-3 ผ่าน · ห้ามเริ่ม Phase 2A-4 / 2B
+ห้ามแก้ #9 / #10 ปน · ห้ามสร้างบ้านเพื่อให้ R7-3 ผ่าน · ห้ามเริ่ม Phase 2A-4 / 2B
 
 
 ---
@@ -382,5 +382,5 @@ prompt (กฎ ON-SCREEN ELEMENTS ทุกภาษา) → regex เพิ่�
 
 ### งานค้างรอบถัดไป (ห้ามเริ่มเอง)
 1. PENDING #9 / #10 — ยังไม่แตะ
-2. R7-3 — NOT TESTABLE จนกว่าจะมีทรัพย์เผยแพร่จริง (ห้ามสร้างเพื่อให้ผ่าน)
+2. R7-3 — NOT TESTABLE จนกว่าจะมีบ้านเผยแพร่จริง (ห้ามสร้างเพื่อให้ผ่าน)
 3. Phase 2A-4 / 2B — NOT STARTED

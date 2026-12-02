@@ -47,12 +47,12 @@
         <div><div style="color:oklch(50% 0.02 60); font-size:11px;">Status</div><div style="font-weight:600; color:oklch(45% 0.12 150);">Active</div></div>
         <div><div style="color:oklch(50% 0.02 60); font-size:11px;">Last Updated</div><div style="font-weight:600;">เมื่อวาน</div></div>
       </div>
-      <p style="font-size:11.5px; color:oklch(50% 0.02 60); margin-top:12px; margin-bottom:0;">บริบทนี้ใช้ร่วมกับ AI, Conversation, และการแนะนำทรัพย์ — ไม่ผูกกับ Collection ใดเป็นการเฉพาะ</p>
+      <p style="font-size:11.5px; color:oklch(50% 0.02 60); margin-top:12px; margin-bottom:0;">บริบทนี้ใช้ร่วมกับ AI, Conversation, และการแนะนำบ้าน — ไม่ผูกกับ Collection ใดเป็นการเฉพาะ</p>
     </div>
   </sc-if>
 
   <div class="card" style="background:oklch(98% 0.02 85); border:1px solid oklch(88% 0.04 75); border-radius:10px; padding:14px 18px; margin-bottom:14px; font-size:12.5px; line-height:1.8;">
-    <strong>พื้นที่ค้นหาทรัพย์สำหรับคุณ</strong><br/>คุณสมชายได้คัดเลือกทรัพย์เหล่านี้ตามความต้องการของคุณโดยเฉพาะ ภายในพื้นที่นี้คุณสามารถเปิดดูชุดทรัพย์ที่แนะนำ บันทึกทรัพย์ที่สนใจ ถามคำถามกับ AI ส่งข้อความถึงผู้แนะนำ และกลับมาเปิดดูข้อมูลได้อีกครั้ง — ชุดทรัพย์ใหม่ที่แนะนำในอนาคตจะถูกเพิ่มไว้ในพื้นที่เดียวกันนี้
+    <strong>พื้นที่ค้นหาบ้านสำหรับคุณ</strong><br/>คุณสมชายได้คัดเลือกบ้านเหล่านี้ตามความต้องการของคุณโดยเฉพาะ ภายในพื้นที่นี้คุณสามารถเปิดดูชุดบ้านที่แนะนำ บันทึกบ้านที่สนใจ ถามคำถามกับ AI ส่งข้อความถึงผู้แนะนำ และกลับมาเปิดดูข้อมูลได้อีกครั้ง — ชุดบ้านใหม่ที่แนะนำในอนาคตจะถูกเพิ่มไว้ในพื้นที่เดียวกันนี้
   </div>
 
   <!-- ============ CUSTOMER SPACE HEADER ============ -->
@@ -62,7 +62,7 @@
       <div style="width:42px; height:42px; border-radius:50%; background:oklch(90% 0.02 70); display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-weight:700; color:oklch(30% 0.08 30); font-size:16px;">S</div>
       <div>
         <div style="font-size:12px; opacity:0.75;">Prepared by</div>
-        <div style="font-size:16px; font-weight:600;">คุณสมชาย · ที่ปรึกษาทรัพย์</div>
+        <div style="font-size:16px; font-weight:600;">คุณสมชาย · ที่ปรึกษาบ้าน</div>
       </div>
     </div>
     <div style="display:flex; gap:22px; flex-wrap:wrap; font-size:13px;">
@@ -120,7 +120,7 @@
       </div>
 
       <sc-if value="{{ isTabAI }}" hint-placeholder-val="{{ true }}">
-        <div style="padding:14px; font-size:11.5px; color:oklch(45% 0.02 60); border-bottom:1px solid oklch(93% 0.01 70); background:oklch(98% 0.01 90);">กำลังคุยกับ <strong>AI ผู้ช่วยวิเคราะห์ทรัพย์</strong> — เข้าใจทุก Collection ในพื้นที่นี้</div>
+        <div style="padding:14px; font-size:11.5px; color:oklch(45% 0.02 60); border-bottom:1px solid oklch(93% 0.01 70); background:oklch(98% 0.01 90);">กำลังคุยกับ <strong>AI ผู้ช่วยวิเคราะห์บ้าน</strong> — เข้าใจทุก Collection ในพื้นที่นี้</div>
         <div style="height:300px; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;">
           <sc-for list="{{ aiMessages }}" as="m" hint-placeholder-count="2">
             <div style="{{ m.bubbleStyle }}">{{ m.text }}</div>
@@ -138,7 +138,7 @@
       </sc-if>
 
       <sc-if value="{{ isTabSender }}" hint-placeholder-val="{{ false }}">
-        <div style="padding:14px; font-size:11.5px; color:oklch(45% 0.02 60); border-bottom:1px solid oklch(93% 0.01 70); background:oklch(98% 0.01 90);">กำลังคุยแบบส่วนตัวกับ <strong>คุณสมชาย</strong> — ที่ปรึกษาทรัพย์ <span class="demo-tag" style="margin-left:6px;">Demo Thread</span></div>
+        <div style="padding:14px; font-size:11.5px; color:oklch(45% 0.02 60); border-bottom:1px solid oklch(93% 0.01 70); background:oklch(98% 0.01 90);">กำลังคุยแบบส่วนตัวกับ <strong>คุณสมชาย</strong> — ที่ปรึกษาบ้าน <span class="demo-tag" style="margin-left:6px;">Demo Thread</span></div>
         <div style="height:300px; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px;">
           <sc-for list="{{ senderMessages }}" as="m" hint-placeholder-count="2">
             <div style="{{ m.bubbleStyle }}">{{ m.text }}<div style="font-size:9.5px; opacity:0.6; margin-top:3px;">{{ m.time }}</div></div>
@@ -186,7 +186,7 @@ class Component extends DCLogic {
     view: "customer", tab: "ai", collectionView: "list", activeCollectionId: null,
     aiInput: "", senderInput: "",
     aiMessages: [
-      { from: "ai", text: "สวัสดีค่ะ! ดิฉันเป็น AI ผู้ช่วยวิเคราะห์ทรัพย์ของพื้นที่นี้ เข้าใจทุก Collection ที่คุณสมชายเตรียมไว้ให้ ถามได้เลยค่ะ" },
+      { from: "ai", text: "สวัสดีค่ะ! ดิฉันเป็น AI ผู้ช่วยวิเคราะห์บ้านของพื้นที่นี้ เข้าใจทุก Collection ที่คุณสมชายเตรียมไว้ให้ ถามได้เลยค่ะ" },
     ],
     senderMessages: [
       { from: "sender", text: "สวัสดีครับ ผมจัดกลุ่มบ้านไว้หลายชุดให้ดูตามความสนใจครับ ลองดูแต่ละ Collection ได้เลยครับ", time: "10:32" },

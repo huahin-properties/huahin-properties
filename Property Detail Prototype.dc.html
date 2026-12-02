@@ -30,7 +30,7 @@
     <div style="display:flex; align-items:center; gap:9px; font-family:'Playfair Display',serif; font-size:clamp(19px,2.4vw,24px); letter-spacing:0.02em; color:oklch(22% 0.02 60);">huahin<span style="color:oklch(40% 0.13 25);">.</span>properties</div>
     <div style="display:flex; gap:10px; align-items:center;">
       <div style="display:flex; align-items:center; gap:6px; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:8px 12px; font-size:13px; color:oklch(35% 0.02 60); background:white; cursor:pointer;">🇹🇭 ไทย <span style="font-size:10px;">▾</span></div>
-      <div onClick="{{ toggleCompare }}" style="width:40px; height:40px; border-radius:50%; border:1px solid oklch(85% 0.01 70); display:flex; align-items:center; justify-content:center; cursor:pointer; background:{{ compareBg }};" title="เปรียบเทียบทรัพย์">
+      <div onClick="{{ toggleCompare }}" style="width:40px; height:40px; border-radius:50%; border:1px solid oklch(85% 0.01 70); display:flex; align-items:center; justify-content:center; cursor:pointer; background:{{ compareBg }};" title="เปรียบเทียบบ้าน">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="oklch(30% 0.02 60)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="16" rx="1"></rect><rect x="14" y="4" width="7" height="16" rx="1"></rect></svg>
       </div>
       <div onClick="{{ toggleFavorite }}" style="width:40px; height:40px; border-radius:50%; border:1px solid oklch(85% 0.01 70); display:flex; align-items:center; justify-content:center; cursor:pointer; background:white;">
@@ -88,7 +88,7 @@
 
       <!-- PROPERTY FACTS -->
       <div>
-        <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(20% 0.02 60); margin-bottom:14px;">รายละเอียดทรัพย์</div>
+        <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(20% 0.02 60); margin-bottom:14px;">รายละเอียดบ้าน</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:1px; background:oklch(90% 0.01 70); border:1px solid oklch(90% 0.01 70); border-radius:8px; overflow:hidden;">
           <sc-for list="{{ facts }}" as="f" hint-placeholder-count="8">
             <div style="background:white; padding:16px 14px;">
@@ -101,7 +101,7 @@
 
       <!-- HIGHLIGHTS -->
       <div>
-        <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(20% 0.02 60); margin-bottom:14px;">จุดเด่นของทรัพย์</div>
+        <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(20% 0.02 60); margin-bottom:14px;">จุดเด่นของบ้าน</div>
         <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px;">
           <sc-for list="{{ highlights }}" as="h" hint-placeholder-count="6">
             <div style="display:flex; align-items:center; gap:10px; padding:13px 15px; background:white; border:1px solid oklch(91% 0.01 70); border-radius:8px; font-size:14px; color:oklch(30% 0.02 60);">
@@ -139,7 +139,7 @@
       <!-- MAP -->
       <div>
         <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(20% 0.02 60); margin-bottom:14px;">ตำแหน่งที่ตั้ง</div>
-        <div style="aspect-ratio:16/8; border-radius:8px; overflow:hidden; border:1px solid oklch(90% 0.01 70);"><image-slot id="map-slot" shape="rect" placeholder="Google Map — ตำแหน่งทรัพย์ (จะฝัง Google Maps จริงในระบบใช้งานจริง)"></image-slot></div>
+        <div style="aspect-ratio:16/8; border-radius:8px; overflow:hidden; border:1px solid oklch(90% 0.01 70);"><image-slot id="map-slot" shape="rect" placeholder="Google Map — ตำแหน่งบ้าน (จะฝัง Google Maps จริงในระบบใช้งานจริง)"></image-slot></div>
         <div style="font-size:13px; color:oklch(50% 0.02 60); margin-top:10px;">📍 ซอยหนองแก 24, หัวหิน, ประจวบคีรีขันธ์</div>
       </div>
 
@@ -172,7 +172,7 @@
         <a href="tel:+6632000000" style="display:flex; align-items:center; justify-content:center; gap:8px; background:oklch(22% 0.02 60); color:oklch(97% 0.01 80); padding:12px; border-radius:6px; text-decoration:none; font-size:14px; font-weight:500;">📞 โทรหา Agent</a>
         <a href="https://wa.me/6632000000" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px; background:oklch(52% 0.13 150); color:oklch(98% 0.01 80); padding:12px; border-radius:6px; text-decoration:none; font-size:14px; font-weight:500;">WhatsApp</a>
         <a href="https://line.me/ti/p/huahinproperties" target="_blank" style="display:flex; align-items:center; justify-content:center; gap:8px; background:oklch(58% 0.16 145); color:oklch(98% 0.01 80); padding:12px; border-radius:6px; text-decoration:none; font-size:14px; font-weight:500;">LINE</a>
-        <div style="display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid oklch(80% 0.02 60); color:oklch(25% 0.02 60); padding:12px; border-radius:6px; font-size:14px; font-weight:500; cursor:pointer;">📅 นัดชมทรัพย์</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:8px; border:1px solid oklch(80% 0.02 60); color:oklch(25% 0.02 60); padding:12px; border-radius:6px; font-size:14px; font-weight:500; cursor:pointer;">📅 นัดชมบ้าน</div>
         <div style="font-size:11.5px; color:oklch(55% 0.02 60); text-align:center;">Mini Site: huahin.properties/napassorn</div>
       </div>
 
@@ -193,7 +193,7 @@
         <div style="background:oklch(40% 0.13 25); color:oklch(98% 0.01 80); text-align:center; padding:12px; border-radius:6px; font-size:14px; font-weight:600; cursor:pointer;">ส่งข้อความ</div>
       </div>
 
-      <div style="background:oklch(96% 0.03 25); border:1px solid oklch(85% 0.08 25); border-radius:10px; padding:18px 20px; font-size:13px; color:oklch(35% 0.1 25); line-height:1.6;">รหัสทรัพย์ HH-PROTO-01 — ราคานี้เป็นราคาต่อรองได้ ติดต่อ Agent เพื่อนัดชมทรัพย์จริง</div>
+      <div style="background:oklch(96% 0.03 25); border:1px solid oklch(85% 0.08 25); border-radius:10px; padding:18px 20px; font-size:13px; color:oklch(35% 0.1 25); line-height:1.6;">รหัสบ้าน HH-PROTO-01 — ราคานี้เป็นราคาต่อรองได้ ติดต่อ Agent เพื่อนัดชมบ้านจริง</div>
 
     </div>
   </div>

@@ -170,9 +170,9 @@ class Component extends DCLogic {
   // conversations: 1 customer <-> 1 member, keyed by "{memberId}_{customerId}"
   conversations = {
     somchai_custA: { memberId: "somchai", customerId: "custA", hasProperty: true, propertyContext: { code: "HH-111", title: "Pool Villa Ready to Move", price: "12,500,000" },
-      aiMsgs: ["สวัสดีค่ะ! ฉันเป็น AI ผู้ช่วยของคุณสมชาย ถามเกี่ยวกับทรัพย์ที่แชร์ไว้ได้เลยค่ะ"], humanMsgs: ["คุณสมชาย: สวัสดีค่ะ คัด 5 หลังนี้ไว้ให้ดูก่อนค่ะ"] },
+      aiMsgs: ["สวัสดีค่ะ! ฉันเป็น AI ผู้ช่วยของคุณสมชาย ถามเกี่ยวกับบ้านที่แชร์ไว้ได้เลยค่ะ"], humanMsgs: ["คุณสมชาย: สวัสดีค่ะ คัด 5 หลังนี้ไว้ให้ดูก่อนค่ะ"] },
     somchai_custB: { memberId: "somchai", customerId: "custB", hasProperty: false,
-      aiMsgs: ["สวัสดีค่ะ! มีคำถามเกี่ยวกับทรัพย์ที่คุณสมชายแนะนำไหมคะ"], humanMsgs: ["คุณสมชาย: สวัสดีค่ะ สนใจนัดดูบ้านไหมคะ"] },
+      aiMsgs: ["สวัสดีค่ะ! มีคำถามเกี่ยวกับบ้านที่คุณสมชายแนะนำไหมคะ"], humanMsgs: ["คุณสมชาย: สวัสดีค่ะ สนใจนัดดูบ้านไหมคะ"] },
     somchai_custC: { memberId: "somchai", customerId: "custC", hasProperty: false, aiMsgs: [], humanMsgs: [] },
     ratchanee_custD: { memberId: "ratchanee", customerId: "custD", hasProperty: false,
       aiMsgs: ["สวัสดีค่ะ! ถามเกี่ยวกับ Project ABC ได้เลยค่ะ"], humanMsgs: ["คุณรัชนี: สวัสดีค่ะ สนใจยูนิตไหนคะ"] },
@@ -261,7 +261,7 @@ class Component extends DCLogic {
       onTabAI: () => this.setState({ tab: "ai" }), onTabHuman: () => this.setState({ tab: "human" }),
       tabAIStyle: `flex:1; padding:12px; font-size:12.5px; font-weight:600; border:none; cursor:pointer; background:${s.tab === "ai" ? "white" : "oklch(96% 0.01 80)"}; color:${s.tab === "ai" ? t.accent : "oklch(50% 0.02 60)"}; border-bottom:2px solid ${s.tab === "ai" ? t.accent : "transparent"};`,
       tabHumanStyle: `flex:1; padding:12px; font-size:12.5px; font-weight:600; border:none; cursor:pointer; background:${s.tab === "human" ? "white" : "oklch(96% 0.01 80)"}; color:${s.tab === "human" ? t.accent : "oklch(50% 0.02 60)"}; border-bottom:2px solid ${s.tab === "human" ? t.accent : "transparent"};`,
-      contextBanner: s.tab === "ai" ? `กำลังคุยกับ AI ผู้ช่วยของ${member.name} — ขอบเขตข้อมูล: ทรัพย์ของ${member.name}เท่านั้น` : `กำลังคุยแบบส่วนตัวกับ${member.name} — ${member.role}`,
+      contextBanner: s.tab === "ai" ? `กำลังคุยกับ AI ผู้ช่วยของ${member.name} — ขอบเขตข้อมูล: บ้านของ${member.name}เท่านั้น` : `กำลังคุยแบบส่วนตัวกับ${member.name} — ${member.role}`,
       hasPropertyContext: s.tab === "ai" && conv.hasProperty, propertyContext: conv.propertyContext || {},
       activeMessages: (s.tab === "ai" ? conv.aiMsgs : conv.humanMsgs).map(bubble),
       showHandoff: s.tab === "ai" && !!s.handoffShown[s.activeConvId],

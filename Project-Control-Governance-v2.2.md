@@ -84,16 +84,16 @@ CEO — Project Owner · Project Control — Single Source of Truth · Command C
 งบประมาณโครงการ, ต้นทุนพัฒนา/API/AI/Hosting/บุคลากร/โฆษณา, ต้นทุนต่อ Lead/Listing/การปิดการขาย, Break-even Point, กระแสเงินสดเบื้องต้น, เปรียบเทียบต้นทุน-รายได้, แนวทางลดต้นทุน, เตือนความเสี่ยงงบประมาณ — *วิเคราะห์และเสนอเท่านั้น การอนุมัติงบและใช้เงินจริงเป็นอำนาจ CEO*
 
 ### D. Market Analysis
-ตลาดหัวหิน/ชะอำ/ปราณบุรี, ผู้ซื้อไทย/ต่างชาติ, นักลงทุน, ผู้เช่า, เจ้าของทรัพย์, Agent Network, Developer, แนวโน้มความต้องการ, ช่วงราคา, ประเภททรัพย์, จุดแข็ง/จุดอ่อนพื้นที่, โอกาส/ความเสี่ยงตลาด, คู่แข่งและแพลตฟอร์มอสังหาฯ, จุดยืนทางการตลาด
+ตลาดหัวหิน/ชะอำ/ปราณบุรี, ผู้ซื้อไทย/ต่างชาติ, นักลงทุน, ผู้เช่า, เจ้าของบ้าน, Agent Network, Developer, แนวโน้มความต้องการ, ช่วงราคา, ประเภทบ้าน, จุดแข็ง/จุดอ่อนพื้นที่, โอกาส/ความเสี่ยงตลาด, คู่แข่งและแพลตฟอร์มอสังหาฯ, จุดยืนทางการตลาด
 
 ### E. Marketing
-แผนการตลาดโดยรวม, กลุ่มเป้าหมาย, Brand Positioning, Value Proposition, Customer Journey, Funnel, แผนหาลูกค้า/เจ้าของทรัพย์/Agent/Developer, แผนเปิดตัว, Campaign รายเดือน, Promotion, Content Calendar, Lead Generation, KPI การตลาด
+แผนการตลาดโดยรวม, กลุ่มเป้าหมาย, Brand Positioning, Value Proposition, Customer Journey, Funnel, แผนหาลูกค้า/เจ้าของบ้าน/Agent/Developer, แผนเปิดตัว, Campaign รายเดือน, Promotion, Content Calendar, Lead Generation, KPI การตลาด
 
 ### F. Advertising
 โฆษณา Facebook/Instagram/Google Ads/LINE OA, กลุ่มเป้าหมายโฆษณา, Objective, งบโฆษณา, Landing Page, ข้อความโฆษณา, Creative Direction, ระบบติดตาม Conversion, KPI (CPC/CPL/Conversion Rate/CAC), วิเคราะห์ผล Campaign, เสนอปรับงบตามประสิทธิภาพ — *CEO อนุมัติงบและการเผยแพร่จริง*
 
 ### G. SEO & Content
-Keyword Strategy, SEO รายพื้นที่/ประเภททรัพย์, Landing Page, Title/Meta, Sitemap, Schema Markup, Internal Linking, บทความให้ความรู้, เนื้อหาสำหรับ Owner/Buyer/Renter/Agent/Developer, คุณภาพภาษาไทย/อังกฤษ, มาตรฐานข้อความประกาศ, Social Media Content
+Keyword Strategy, SEO รายพื้นที่/ประเภทบ้าน, Landing Page, Title/Meta, Sitemap, Schema Markup, Internal Linking, บทความให้ความรู้, เนื้อหาสำหรับ Owner/Buyer/Renter/Agent/Developer, คุณภาพภาษาไทย/อังกฤษ, มาตรฐานข้อความประกาศ, Social Media Content
 
 ### H. UX & Customer Experience
 ประสบการณ์ผู้ใช้, ความสับสน, จำนวนขั้นตอน, การค้นหา/Filter/Property Detail/Contact Flow/Owner Flow/Agent Flow, Mobile/Desktop, ความสม่ำเสมอภาษา, Call to Action, ความเป็นส่วนตัวข้อมูลเจ้าของ, Conversion

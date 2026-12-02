@@ -30,8 +30,8 @@
     <div style="background:white; border:1px solid oklch(88% 0.01 70); border-radius:12px; padding:24px; margin-bottom:24px;">
       <div style="font-family:'Playfair Display',serif; font-size:19px; color:oklch(30% 0.02 60); margin-bottom:10px;">ลำดับการพัฒนา 3 ฝั่ง</div>
       <div style="font-size:14px; line-height:1.9;">
-        <div><strong>1. ฝั่งเจ้าของ/ผู้ฝากขาย-เช่า (Owner)</strong> — ทำก่อน เพื่อให้มีทรัพย์เข้า Central Inventory</div>
-        <div><strong>2. ฝั่งผู้ซื้อ (Buyer)</strong> — ทำต่อ ใช้ทรัพย์จริงจากขั้น 1 ทดสอบค้นหา/AI Matching/สร้าง Lead</div>
+        <div><strong>1. ฝั่งเจ้าของ/ผู้ฝากขาย-เช่า (Owner)</strong> — ทำก่อน เพื่อให้มีบ้านเข้า Central Inventory</div>
+        <div><strong>2. ฝั่งผู้ซื้อ (Buyer)</strong> — ทำต่อ ใช้บ้านจริงจากขั้น 1 ทดสอบค้นหา/AI Matching/สร้าง Lead</div>
         <div><strong>3. ฝั่ง Sales/Viewing Agent ภายใน</strong> — ทำท้ายสุด ใช้ Lead จริงจากขั้น 2 ทดสอบมอบหมาย/นัด Viewing/บันทึกผล</div>
       </div>
       <div style="font-size:12.5px; color:oklch(55% 0.02 60); margin-top:10px;">แต่ละฝั่งทำแยกกันได้ ไม่ต้องพร้อมกัน — ตามหลัก Simple First</div>
@@ -60,7 +60,7 @@
 
         <div style="display:flex; gap:14px;">
           <div style="flex-shrink:0; width:30px; height:30px; border-radius:50%; background:oklch(40% 0.13 25); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">4</div>
-          <div style="font-size:14px; line-height:1.7; color:oklch(35% 0.13 145);"><strong>✅ กรอกข้อมูลทรัพย์</strong> — ประเภททรัพย์ (<code>type</code>) → สภาพทรัพย์ (<code>condition</code>: มือ1/มือสอง) → ราคา → รายละเอียด → อัปโหลดรูปขั้นต่ำ 5 รูป → ปักหมุดตำแหน่งจริง (พิกัด lat,lng) → ข้อมูลติดต่อเจ้าของจริง → แนบเอกสารยืนยันความเป็นเจ้าของ (ไม่บังคับ) → ระบบบันทึก <code>source: owner_submission</code> อัตโนมัติ <em>(ยังไม่มีเกณฑ์คุณภาพรูปอัตโนมัติเกินกว่านับจำนวน — พอสำหรับ Phase 1)</em></div>
+          <div style="font-size:14px; line-height:1.7; color:oklch(35% 0.13 145);"><strong>✅ กรอกข้อมูลบ้าน</strong> — ประเภทบ้าน (<code>type</code>) → สภาพบ้าน (<code>condition</code>: มือ1/มือสอง) → ราคา → รายละเอียด → อัปโหลดรูปขั้นต่ำ 5 รูป → ปักหมุดตำแหน่งจริง (พิกัด lat,lng) → ข้อมูลติดต่อเจ้าของจริง → แนบเอกสารยืนยันความเป็นเจ้าของ (ไม่บังคับ) → ระบบบันทึก <code>source: owner_submission</code> อัตโนมัติ <em>(ยังไม่มีเกณฑ์คุณภาพรูปอัตโนมัติเกินกว่านับจำนวน — พอสำหรับ Phase 1)</em></div>
         </div>
 
         <div style="display:flex; gap:14px;">
@@ -75,7 +75,7 @@
 
         <div style="display:flex; gap:14px;">
           <div style="flex-shrink:0; width:30px; height:30px; border-radius:50%; background:oklch(40% 0.13 25); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">7</div>
-          <div style="font-size:14px; line-height:1.7;"><strong>ส่งตรวจสอบ</strong> — กดส่ง → สถานะ "รอตรวจสอบ" เจ้าของติดตามผ่านลิงก์ส่วนตัว (เบอร์โทร/อีเมล) ที่ให้ถอนประกาศเองได้ด้วย → ระบบยิงแจ้งเตือนเข้า LINE ทีมงาน/Admin ทันที (ชื่อทรัพย์/ราคา/เบอร์เจ้าของ + ลิงก์ตรวจสอบ เข้าถึงจากมือถือได้)</div>
+          <div style="font-size:14px; line-height:1.7;"><strong>ส่งตรวจสอบ</strong> — กดส่ง → สถานะ "รอตรวจสอบ" เจ้าของติดตามผ่านลิงก์ส่วนตัว (เบอร์โทร/อีเมล) ที่ให้ถอนประกาศเองได้ด้วย → ระบบยิงแจ้งเตือนเข้า LINE ทีมงาน/Admin ทันที (ชื่อบ้าน/ราคา/เบอร์เจ้าของ + ลิงก์ตรวจสอบ เข้าถึงจากมือถือได้)</div>
         </div>
 
         <div style="display:flex; gap:14px;">
@@ -85,7 +85,7 @@
 
         <div style="display:flex; gap:14px;">
           <div style="flex-shrink:0; width:30px; height:30px; border-radius:50%; background:oklch(40% 0.13 25); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;">9</div>
-          <div style="font-size:14px; line-height:1.7;"><strong>อนุมัติและเผยแพร่</strong> — Admin กด Approve → เข้า Central Inventory (จัดเก็บแยกประเภทครบตามข้อ 4) → เผยแพร่ Public (ตำแหน่งโดยประมาณเท่านั้น) → แจ้งผลเจ้าของอัตโนมัติ พร้อมช่องทางติดตาม Lead ผ่านทีมงานเรา → ทรัพย์ที่ขาย/เช่าสำเร็จหรือค้างนานเกินกำหนด ระบบแจ้งเตือน Admin ให้ปิด/ต่ออายุประกาศ</div>
+          <div style="font-size:14px; line-height:1.7;"><strong>อนุมัติและเผยแพร่</strong> — Admin กด Approve → เข้า Central Inventory (จัดเก็บแยกประเภทครบตามข้อ 4) → เผยแพร่ Public (ตำแหน่งโดยประมาณเท่านั้น) → แจ้งผลเจ้าของอัตโนมัติ พร้อมช่องทางติดตาม Lead ผ่านทีมงานเรา → บ้านที่ขาย/เช่าสำเร็จหรือค้างนานเกินกำหนด ระบบแจ้งเตือน Admin ให้ปิด/ต่ออายุประกาศ</div>
         </div>
 
       </div>
@@ -95,7 +95,7 @@
       <div style="font-family:'Playfair Display',serif; font-size:16px; color:oklch(35% 0.1 60); margin-bottom:6px;">ยังไม่ได้ลง Step-by-Step (รอทำต่อตามลำดับ)</div>
       <div style="font-size:13.5px; line-height:1.8;">
         <div>ฝั่งที่ 2 — ผู้ซื้อ (Buyer): ค้นหา/คุยกับ AI → Matching % → Lead → Screening → มอบหมาย Sales/Viewing Agent → นัด Viewing → Feedback/History → Follow-up → Negotiation → Closing</div>
-        <div>ฝั่งที่ 3 — Sales/Viewing Agent ภายใน: รับมอบหมาย Lead → เข้าถึงข้อมูลทรัพย์/เจ้าของ → บันทึกผล Viewing → Commission-split ภายในทีม (ถ้ามี)</div>
+        <div>ฝั่งที่ 3 — Sales/Viewing Agent ภายใน: รับมอบหมาย Lead → เข้าถึงข้อมูลบ้าน/เจ้าของ → บันทึกผล Viewing → Commission-split ภายในทีม (ถ้ามี)</div>
       </div>
     </div>
 

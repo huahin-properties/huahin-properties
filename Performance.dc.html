@@ -152,7 +152,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 const GOAL_DEFS = [
-  { key: "properties", name: "ทรัพย์เข้าใหม่", icon: "🏡", unit: "หลัง", logTypes: ["property_submitted"] },
+  { key: "properties", name: "บ้านเข้าใหม่", icon: "🏡", unit: "หลัง", logTypes: ["property_submitted"] },
   { key: "leads", name: "ลูกค้าใหม่", icon: "👥", unit: "ราย", countLeads: true },
   { key: "viewings", name: "นัดพาชม", icon: "📅", unit: "ครั้ง", logTypes: ["viewing_booked"] },
   { key: "closed", name: "ปิดการขาย", icon: "🎉", unit: "ดีล", countWon: true },
@@ -290,7 +290,7 @@ class Component extends DCLogic {
       { name: "โทรลูกค้า", value: String(callLogs.length), unit: "สาย" },
       { name: "เวลาตอบเฉลี่ย", value: avgRespLabel, unit: "เป้า ≤ 2 ชม." },
       { name: "ยังไม่ได้โทร", value: String(uncontacted), unit: "ราย" },
-      { name: "ทรัพย์ส่งอนุมัติ", value: String(rangeLogs.filter((l) => l.type === "property_submitted").length), unit: "หลัง" },
+      { name: "บ้านส่งอนุมัติ", value: String(rangeLogs.filter((l) => l.type === "property_submitted").length), unit: "หลัง" },
       { name: "นัดพาชม", value: String(rangeLogs.filter((l) => l.type === "viewing_booked").length), unit: "ครั้ง" },
       { name: "ปิดการขายได้", value: String(rangeLeads.filter((l) => l.leadStatus === "won").length), unit: "ดีล" },
       { name: "บันทึกการคุย", value: String(rangeLogs.filter((l) => l.type === "lead_note").length), unit: "ครั้ง" },

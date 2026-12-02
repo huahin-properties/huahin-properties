@@ -38,7 +38,7 @@
   <sc-if value="{{ isWorkspace }}" hint-placeholder-val="{{ true }}">
     <div style="background:linear-gradient(135deg, oklch(30% 0.08 30), oklch(22% 0.05 30)); color:oklch(97% 0.01 80); border-radius:14px; padding:26px 28px; margin-bottom:20px;">
       <div style="font-family:'Playfair Display',serif; font-size:22px; margin-bottom:8px;">ยินดีต้อนรับกลับ คุณสมชาย</div>
-      <div style="font-size:13.5px; opacity:0.9; max-width:640px; line-height:1.7;">นี่คือพื้นที่ทำงานหลักของคุณ — เมื่อลูกค้าติดต่อเข้ามา ทุกอย่างเริ่มต้นจากที่นี่ เลือกรายการทรัพย์ สร้างชุดแนะนำ ส่ง Customer Space และติดตามการสนทนาได้ในที่เดียว</div>
+      <div style="font-size:13.5px; opacity:0.9; max-width:640px; line-height:1.7;">นี่คือพื้นที่ทำงานหลักของคุณ — เมื่อลูกค้าติดต่อเข้ามา ทุกอย่างเริ่มต้นจากที่นี่ เลือกรายการบ้าน สร้างชุดแนะนำ ส่ง Customer Space และติดตามการสนทนาได้ในที่เดียว</div>
     </div>
 
     <div class="card" style="padding:18px 20px; margin-bottom:16px;">
@@ -90,7 +90,7 @@
         <div>Mini-Site <div style="font-weight:600;">huahin.properties/@somchai</div></div>
       </div>
       <div style="margin-top:14px; background:oklch(97% 0.03 80); border:1px solid oklch(88% 0.05 75); border-radius:8px; padding:12px 14px; font-size:12px;">
-        <strong>ต้องการ Customer Space เพิ่มหรือไม่?</strong> แพ็กเกจปัจจุบันรองรับสูงสุด 20 Customer Space ที่ใช้งานอยู่ อัปเกรดเพื่อรองรับลูกค้าได้มากขึ้น พร้อมพื้นที่จัดเก็บ รายการทรัพย์ และ AI Credits เพิ่มเติม
+        <strong>ต้องการ Customer Space เพิ่มหรือไม่?</strong> แพ็กเกจปัจจุบันรองรับสูงสุด 20 Customer Space ที่ใช้งานอยู่ อัปเกรดเพื่อรองรับลูกค้าได้มากขึ้น พร้อมพื้นที่จัดเก็บ รายการบ้าน และ AI Credits เพิ่มเติม
         <div style="margin-top:8px; display:flex; gap:8px;"><a href="./Lister%20Billing.dc.html" style="font-size:12px;">เปรียบเทียบแพ็กเกจ</a><span style="color:oklch(60% 0.02 60);">·</span><span style="color:oklch(55% 0.02 60); cursor:pointer;">ไม่ใช่ตอนนี้</span></div>
       </div>
     </div>
@@ -100,7 +100,7 @@
   <sc-if value="{{ isFavorites }}" hint-placeholder-val="{{ false }}">
     <div class="card" style="padding:18px 20px; margin-bottom:16px;">
       <div style="font-family:'Playfair Display',serif; font-size:18px; margin-bottom:8px;">⭐ My Favorites (รายการโปรด)</div>
-      <div style="font-size:12.5px; line-height:1.8; color:oklch(40% 0.02 60);">เก็บทรัพย์ที่คุณสนใจไว้ในพื้นที่นี้ เพื่อกลับมาดูภายหลัง หรือเลือกจัดเป็นชุดแนะนำสำหรับลูกค้าแต่ละราย คุณสามารถเพิ่มหรือลบรายการโปรดได้ทุกเวลา โดยไม่กระทบชุดทรัพย์ที่ส่งให้ลูกค้าไปแล้ว รายการโปรดหนึ่งรายการสามารถนำไปใช้ในหลาย Collection และส่งให้ลูกค้าได้หลายคน</div>
+      <div style="font-size:12.5px; line-height:1.8; color:oklch(40% 0.02 60);">เก็บบ้านที่คุณสนใจไว้ในพื้นที่นี้ เพื่อกลับมาดูภายหลัง หรือเลือกจัดเป็นชุดแนะนำสำหรับลูกค้าแต่ละราย คุณสามารถเพิ่มหรือลบรายการโปรดได้ทุกเวลา โดยไม่กระทบชุดบ้านที่ส่งให้ลูกค้าไปแล้ว รายการโปรดหนึ่งรายการสามารถนำไปใช้ในหลาย Collection และส่งให้ลูกค้าได้หลายคน</div>
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button style="font-size:12.5px; background:white; border:1px solid oklch(85% 0.02 60); border-radius:8px; padding:8px 14px; cursor:pointer;">+ เพิ่มรายการโปรด</button>
         <button onClick="{{ onOpenBuilder }}" style="font-size:12.5px; background:oklch(30% 0.1 30); color:white; border:none; border-radius:8px; padding:8px 14px; cursor:pointer;">+ สร้าง Collection สำหรับลูกค้า</button>
@@ -301,7 +301,7 @@ class Component extends DCLogic {
         { count: 2, label: "ลูกค้ารอการตอบกลับ", bg: "oklch(97% 0.03 30)", color: "oklch(45% 0.15 30)", onClick: () => {} },
         { count: 3, label: "Collections ต้องติดตาม", bg: "oklch(98% 0.02 85)", color: "oklch(35% 0.1 30)", onClick: () => this.setState({ page: "builder" }) },
         { count: 5, label: "ข้อความยังไม่ได้อ่าน", bg: "oklch(98% 0.02 85)", color: "oklch(35% 0.1 30)", onClick: () => {} },
-        { count: 2, label: "รายการทรัพย์ใกล้หมดอายุ", bg: "oklch(97% 0.05 80)", color: "oklch(45% 0.1 60)", onClick: () => this.setState({ page: "minisite" }) },
+        { count: 2, label: "รายการบ้านใกล้หมดอายุ", bg: "oklch(97% 0.05 80)", color: "oklch(45% 0.1 60)", onClick: () => this.setState({ page: "minisite" }) },
         { count: 1, label: "แจ้งเตือนการใช้งานแพ็กเกจ", bg: "oklch(98% 0.01 80)", color: "oklch(45% 0.02 60)", onClick: () => {} },
       ],
       recentCustomers: [
@@ -310,14 +310,14 @@ class Component extends DCLogic {
         { initial: "M", name: "Michael Brown", collection: "Investment Property", status: "สอบถามใหม่", lastActive: "เมื่อวาน", unread: true },
       ],
       quickActions: [
-        { label: "+ เพิ่มทรัพย์ใน My Favorites", onClick: () => this.setState({ page: "favorites" }) },
+        { label: "+ เพิ่มบ้านใน My Favorites", onClick: () => this.setState({ page: "favorites" }) },
         { label: "+ สร้าง Customer Collection", onClick: () => this.setState({ page: "builder" }) },
         { label: "📥 เปิด Inbox", onClick: () => {} },
-        { label: "🏠 เพิ่มรายการทรัพย์", onClick: () => {} },
+        { label: "🏠 เพิ่มรายการบ้าน", onClick: () => {} },
         { label: "👥 ดูลูกค้าทั้งหมด", onClick: () => {} },
         { label: "🌐 ดู Mini-Site ของฉัน", onClick: () => this.setState({ page: "minisite" }) },
       ],
-      favFilters: ["ค้นหา", "พื้นที่", "ช่วงราคา", "ประเภททรัพย์", "Collection", "สถานะ"],
+      favFilters: ["ค้นหา", "พื้นที่", "ช่วงราคา", "ประเภทบ้าน", "Collection", "สถานะ"],
       favoriteProperties: this.favProps.map((p) => ({ ...p, checked: !!s.checked[p.code], onToggle: () => this.setState((st) => ({ checked: { ...st.checked, [p.code]: !st.checked[p.code] } })) })),
       onOpenBuilder: () => this.setState({ page: "builder" }),
       builderSelectedCount: Object.values(s.checked).filter(Boolean).length,

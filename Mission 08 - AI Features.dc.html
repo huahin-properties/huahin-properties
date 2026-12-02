@@ -89,11 +89,11 @@
     <summary>✅ ContactRail AI Chatbot — Evidence Audit (เสริม Step 6)</summary>
     <div style="margin-top:10px; font-size:12.5px;">
       <p><strong>Source File</strong>: <code>ContactRail.dc.html</code> (ยืนยันโดยตรง)</p>
-      <p><strong>ใช้ข้อมูลจริง</strong>: ดึง CURRENT LISTINGS ผ่าน <code>getEffectiveProperties()</code> ฉีดเข้า system prompt ทุกครั้งที่ถาม — system prompt สั่งชัดเจนว่าตอบข้อเท็จจริง (ราคา/ห้อง/สถานะ/รหัสทรัพย์) จาก CURRENT LISTINGS context เท่านั้น ห้ามมโน</p>
+      <p><strong>ใช้ข้อมูลจริง</strong>: ดึง CURRENT LISTINGS ผ่าน <code>getEffectiveProperties()</code> ฉีดเข้า system prompt ทุกครั้งที่ถาม — system prompt สั่งชัดเจนว่าตอบข้อเท็จจริง (ราคา/ห้อง/สถานะ/รหัสบ้าน) จาก CURRENT LISTINGS context เท่านั้น ห้ามมโน</p>
       <p><strong>ภาษาที่รองรับ</strong>: 8 ภาษา (EN/TH/RU/ZH/DE/NO/FR/IT) ยืนยันจาก CHAT_I18N object จริง — auto-detect ภาษาจากข้อความล่าสุดของลูกค้าเสมอ</p>
       <p><strong>AI Persona/Restrictions</strong>: ดึงจาก Firestore ผ่าน fetchAiPersona()/fetchAiRestrictions()/fetchAiNotes() จริง — persona name/role default เป็น "Anna" หากยังไม่ตั้งค่า</p>
       <p><strong>Restricted-topic Handling</strong>: system prompt สั่งให้ปฏิเสธหัวข้อต้องห้ามอย่างสุภาพ redirect ไปติดต่อแทน โดยไม่เปิดเผยว่ามีข้อจำกัดอยู่ (ยืนยันจาก prompt text จริง)</p>
-      <p><strong>ไม่มโนราคา/สถานะ/ทำเล/ข้อมูลทรัพย์</strong>: ยืนยันจาก system prompt บรรทัด FACTS ที่บังคับใช้เฉพาะ CURRENT LISTINGS เท่านั้น</p>
+      <p><strong>ไม่มโนราคา/สถานะ/ทำเล/ข้อมูลบ้าน</strong>: ยืนยันจาก system prompt บรรทัด FACTS ที่บังคับใช้เฉพาะ CURRENT LISTINGS เท่านั้น</p>
       <p><strong>Escalation/Contact Path</strong>: ยืนยัน 2 กลไกจริง — (1) เมื่อ reply มีคำว่า "contact us"/"ติดต่อเรา" ฯลฯ (regex ตรวจ 7 ภาษา) ระบบแสดงปุ่ม "Contact us" ที่เปิด Inquiry Form ทันที (2) เมื่อเกิด Error จาก AI Service ระบบแสดงข้อความ "Sorry, something went wrong. Please try again or contact us directly." พร้อมปุ่ม Contact us เสมอ — ไม่ปล่อยให้ลูกค้าติดค้างโดยไม่มีทางออก</p>
     </div>
   </details>
@@ -135,7 +135,7 @@
   <details class="m01-card m01-step-details" open="{{ true }}">
     <summary>✅ Step 7 — AI Content Generation (SEO / Translation / Description)</summary>
     <div style="margin-top:10px; font-size:12.5px;">
-      <p><strong>SEO Content Generation</strong>: ยืนยันจาก prompt จริงใน AI Quick Add.dc.html — title ออกแบบเป็น SEO headline ตาม pattern ที่คนค้นจริง (ผสมไทย/อังกฤษ), photoCaptions ออกแบบให้ใช้เป็น alt-text ได้ทันที (มี placeholder {"{{CODE}}"} ให้ template แทนรหัสทรัพย์จริง), สุ่มภาษาไทย/อังกฤษ 50/50 ต่อ caption เพื่อดึง traffic ทั้ง 2 กลุ่ม</p>
+      <p><strong>SEO Content Generation</strong>: ยืนยันจาก prompt จริงใน AI Quick Add.dc.html — title ออกแบบเป็น SEO headline ตาม pattern ที่คนค้นจริง (ผสมไทย/อังกฤษ), photoCaptions ออกแบบให้ใช้เป็น alt-text ได้ทันที (มี placeholder {"{{CODE}}"} ให้ template แทนรหัสบ้านจริง), สุ่มภาษาไทย/อังกฤษ 50/50 ต่อ caption เพื่อดึง traffic ทั้ง 2 กลุ่ม</p>
       <p><strong>Translation</strong>: <strong>ไม่พบ AI-powered translation pipeline สำหรับเนื้อหาเว็บไซต์ในโค้ดปัจจุบัน</strong> — 8 ภาษาของเว็บไซต์ (data.js i18n dictionary) เป็นการแปลที่เตรียมไว้ล่วงหน้า (static translations) ไม่ใช่ AI แปลสด ส่วนที่ AI แปลจริงมีเพียง Chatbot ที่ auto-detect ภาษาผู้ใช้และตอบภาษาเดียวกัน (translation แบบ conversational เท่านั้น ไม่ใช่แปลเนื้อหาเว็บไซต์)</p>
       <p><strong>Description Generation</strong>: ยืนยันแล้วใน Step 6 — AI Quick Add สร้าง shortDesc/fullDesc พร้อม keyword natural</p>
       <p><strong>Known Gap ที่มีอยู่แล้ว (บันทึกไว้ก่อนหน้านี้ใน CLAUDE.md §24.8)</strong>: AI สร้าง photoCaptions/alt-text ไว้แล้ว แต่ <strong>ยังไม่ได้เชื่อมกับ <code>&lt;img alt&gt;</code> จริงบนหน้าเว็บไซต์ public</strong> — เป็นช่องว่าง SEO ที่มีมูลค่าสูงสุดที่ยังไม่ปิด</p>
