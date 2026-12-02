@@ -144,17 +144,29 @@ exports.claudeComplete = onRequest(
         body.tool_choice = { type: "tool", name: tool.name };
       }
 
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-api-key": ANTHROPIC_API_KEY.value(),
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify(body),
-      });
-
-      const data = await response.json();
+      const callAnthropic = async (b) => {
+        const r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-api-key": ANTHROPIC_API_KEY.value(),
+            "anthropic-version": "2023-06-01",
+          },
+          body: JSON.stringify(b),
+        });
+        return { response: r, data: await r.json() };
+      };
+      let { response, data } = await callAnthropic(body);
+      // Some newer models reject a FORCED tool_choice ("tool_choice: type 'tool' and 'any' are not
+      // supported for this model"). Fall back to tool_choice:auto plus an explicit instruction to
+      // answer by calling the tool, so the structured result still comes back.
+      if (!response.ok && tool && /tool_choice/i.test((data && data.error && data.error.message) || "")) {
+        console.warn("claudeComplete: forced tool_choice not supported by this model - retrying with auto");
+        const retryBody = { ...body, tool_choice: { type: "auto" } };
+        retryBody.system = (body.system ? body.system + "\n\n" : "") +
+          "You MUST answer by calling the tool \"" + tool.name + "\" exactly once, with the complete result. Do not reply in plain text.";
+        ({ response, data } = await callAnthropic(retryBody));
+      }
       if (!response.ok) {
         console.error("Anthropic API error:", data);
         res.status(response.status).json({ error: data.error?.message || "Anthropic API error" });
