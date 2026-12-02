@@ -121,6 +121,9 @@
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:700,&quot;height&quot;:800}}">
+const HH_LG = (() => { try { return localStorage.getItem("hh_lang") || "th"; } catch (e) { return "th"; } })();
+const HH_LOC = ({ th: "th-TH", en: "en-GB", ru: "ru-RU", zh: "zh-CN", de: "de-DE", no: "nb-NO", fr: "fr-FR", it: "it-IT" })[HH_LG] || "th-TH";
+const HH_SUF = HH_LG === "th" ? " น." : "";
 class Component extends DCLogic {
   state = { phase: "loading", prop: null, photoCount: 0, replyText: "", sending: false, replyError: "", msgs: [], msgsFailed: false, hasNewIncoming: false, atBottom: true };
 
@@ -279,7 +282,7 @@ class Component extends DCLogic {
 
   renderVals() {
     const p = this.state.prop || {};
-    const fmt = (t) => (t ? new Date(t).toLocaleString("th-TH", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " น." : "—");
+    const fmt = (t) => (t ? new Date(t).toLocaleString(HH_LOC, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + HH_SUF : "—");
     // Customer-facing wording — never the internal status keys.
     const statusLabels = {
       submitted: "ได้รับข้อมูลแล้ว — รอทีมงานตรวจสอบ",
@@ -317,9 +320,9 @@ class Component extends DCLogic {
           who: mine ? (en ? "You" : "คุณ") : "ทีมงาน huahin.properties",
           // Full date + time so the reader can tell the days apart.
           at: m.createdAt
-            ? new Date(m.createdAt).toLocaleDateString(en ? "en-GB" : "th-TH", { day: "numeric", month: "short" })
-              + " " + new Date(m.createdAt).toLocaleTimeString(en ? "en-GB" : "th-TH", { hour: "2-digit", minute: "2-digit" })
-              + (en ? "" : " น.")
+            ? new Date(m.createdAt).toLocaleDateString(HH_LOC, { day: "numeric", month: "short" })
+              + " " + new Date(m.createdAt).toLocaleTimeString(HH_LOC, { hour: "2-digit", minute: "2-digit" })
+              + HH_SUF
             : "—",
           // Exactly what the customer sees in the chat: their own words as
           // written, and the team's message in the customer's language.
@@ -356,7 +359,7 @@ class Component extends DCLogic {
         const yest = new Date(Date.now() - 86400000);
         const dayLabel = dayOf(m.createdAt) === today.toDateString() ? "วันนี้"
           : dayOf(m.createdAt) === yest.toDateString() ? "เมื่อวาน"
-          : d.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+          : d.toLocaleDateString(HH_LOC, { day: "numeric", month: "short", year: "numeric" });
         return {
           key: m.id || String(m.createdAt),
           showDay, dayLabel,
@@ -372,7 +375,7 @@ class Component extends DCLogic {
             : "ทีมงาน huahin.properties",
           // The customer always reads their own language.
           text: mine ? (m.originalText || "") : (m.customerText || m.originalText || ""),
-          atLabel: d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.",
+          atLabel: d.toLocaleTimeString(HH_LOC, { hour: "2-digit", minute: "2-digit" }) + HH_SUF,
           rowStyle: { display: "flex", flexDirection: "column", alignItems: mine ? "flex-end" : "flex-start", marginTop: (showDay || !sameSender) ? "8px" : "0" },
           whoStyle: { fontSize: "10.5px", fontWeight: "700", color: "oklch(52% 0.02 60)", marginBottom: "3px" },
           bubbleStyle: {
