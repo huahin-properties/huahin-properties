@@ -99,11 +99,14 @@
     <div class="hhw-wrap" style="width:100%; max-width:1100px; padding:clamp(28px,6vw,50px) clamp(18px,4vw,40px) 0; display:flex; flex-direction:column; align-items:center; text-align:center; box-sizing:border-box;">
       <img class="hhw-logo" src="logo.png" alt="huahin.properties logo" style="height:clamp(52px,8vw,82px); width:clamp(52px,8vw,82px); object-fit:contain; border-radius:50%; margin-bottom:18px; box-shadow:0 6px 20px oklch(20% 0.02 60 / 0.18);" />
       <h1 class="hhw-h1" style="font-family:'Playfair Display',serif; font-weight:500; font-size:clamp(24px,6.4vw,58px); color:oklch(32% 0.13 25); line-height:1.35; letter-spacing:-0.01em; margin:0 0 14px; white-space:normal; text-wrap:balance; overflow-wrap:anywhere; max-width:100%;">{{ w.title1 }}</h1>
+<sc-if value="{{ notChatting }}">
       <div class="hhw-sub" style="font-size:clamp(14px,2.4vw,22px); color:oklch(32% 0.02 60); margin-bottom:16px; line-height:1.4;">{{ w.title2 }}</div>
       <div class="hhw-rule" style="width:170px; height:1px; background:oklch(65% 0.1 80); position:relative; margin-bottom:22px;">
         <div style="position:absolute; left:50%; top:-3px; transform:translateX(-50%) rotate(45deg); width:6px; height:6px; background:oklch(65% 0.1 80);"></div>
       </div>
 
+</sc-if>
+<sc-if value="{{ notChatting }}">
       <div class="hhw-pick" style="width:100%; max-width:780px; margin-bottom:12px; display:flex; flex-direction:column; align-items:stretch;">
         <div onClick="{{ onSuggestToggle }}" role="button" aria-expanded="{{ suggestOpen }}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:oklch(99% 0.005 80 / 0.94); border:1px solid oklch(70% 0.06 70 / 0.45); border-radius:14px; padding:12px 16px; font-size:clamp(14px,3.6vw,15.5px); color:oklch(28% 0.02 60); cursor:pointer; box-shadow:0 2px 10px oklch(20% 0.02 60 / 0.06); text-align:left;">
           <span>💡 {{ suggestLabel }}</span>
@@ -120,7 +123,9 @@
         </sc-if>
       </div>
 
+</sc-if>
       <div class="hhw-card" style="width:100%; max-width:780px; background:oklch(99% 0.005 80 / 0.96); border:1px solid oklch(75% 0.05 75 / 0.3); border-radius:24px; box-shadow:0 16px 44px oklch(20% 0.02 60 / 0.14); box-sizing:border-box; padding:clamp(16px,3vw,26px) clamp(16px,3vw,22px) clamp(14px,2.4vw,18px); display:flex; flex-direction:column; min-height:clamp(190px,42vw,420px);">
+<sc-if value="{{ notChatting }}">
         <div class="hhw-greet" style="display:flex; align-items:flex-start; gap:10px; text-align:left; margin-bottom:16px;">
           <div style="font-size:19px; flex-shrink:0; margin-top:1px;">✨</div>
           <div>
@@ -129,6 +134,14 @@
           </div>
         </div>
 
+</sc-if>
+        <sc-if value="{{ chatting }}">
+          <div id="hhw-msgs" style="max-height:calc(100dvh - 330px); min-height:140px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; text-align:left; margin-bottom:12px; padding-right:2px;">
+            <sc-for list="{{ chatItems }}" as="m" hint-placeholder-count="3">
+              <div onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.text }}</div>
+            </sc-for>
+          </div>
+        </sc-if>
         <div class="hhw-spacer" style="flex:1;"></div>
 
         <div style="display:flex; align-items:center; gap:8px; background:white; border:1px solid oklch(82% 0.02 70); border-radius:18px; padding:clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(16px,2.4vw,22px); box-sizing:border-box;">
@@ -137,8 +150,11 @@
         </div>
       </div>
 
+<sc-if value="{{ notChatting }}">
       <div class="hhw-go" onClick="{{ onWelcomeSubmit }}" style="margin-top:16px; color:oklch(32% 0.13 25); font-size:clamp(14.5px,1.8vw,17px); font-weight:600; cursor:pointer; padding:9px 20px; border-radius:100px; background:oklch(99% 0.005 80 / 0.6);">✨ {{ w.submit }}</div>
+</sc-if>
 
+<sc-if value="{{ notChatting }}">
       <div class="hhw-ben" style="width:100%; max-width:1000px; display:grid; grid-template-columns:repeat({{ benefitCols }},1fr); gap:clamp(14px,2vw,20px); margin-top:clamp(24px,4vw,40px); text-align:center;">
         <sc-for list="{{ benefitItems }}" as="b" hint-placeholder-count="4">
           <div style="padding:12px 8px; background:oklch(99% 0.005 80 / 0.78); border-radius:14px;">
@@ -149,6 +165,7 @@
         </sc-for>
       </div>
 
+</sc-if>
       <div class="hhw-browse" onClick="{{ onWelcomeDismiss }}" style="margin-top:clamp(26px,4vw,40px); font-size:clamp(14px,1.6vw,17px); color:oklch(40% 0.03 60); cursor:pointer; text-decoration:underline; text-underline-offset:4px;">{{ w.browseSite }}</div>
     </div>
 
@@ -670,10 +687,10 @@ class Component extends DCLogic {
     } catch (e) {}
     // Hybrid: pure quick-pick keywords or a property code -> search results; anything
     // conversational ("สวัสดีครับ", "มีพูลวิลล่าไหม") -> open the AI chat popup with it.
-    let isSearch = /^HH-?\d+$/i.test(q);
+    let isSearch = !(this.state.wMsgs && this.state.wMsgs.length) && /^HH-?\d+$/i.test(q);
     try {
       const mod = this._mod, lang = this.state.lang;
-      if (!isSearch && mod) {
+      if (!isSearch && mod && !(this.state.wMsgs && this.state.wMsgs.length)) {
         const phrases = [mod.STATUS.sale[lang], mod.STATUS.rent[lang], ...mod.TYPES.map((ty) => ty.label[lang]), ...mod.AREAS.map((a) => a.label[lang])].filter(Boolean);
         let rest = q;
         phrases.sort((a, b) => b.length - a.length).forEach((p) => { rest = rest.split(p).join(" "); });
@@ -681,10 +698,21 @@ class Component extends DCLogic {
       }
     } catch (e) {}
     if (isSearch) { window.location.href = "Search Results.dc.html?q=" + encodeURIComponent(q); return; }
-    this.setState({ welcomeQuery: "" });
-    window.__hhPendingChat = q;
-    setTimeout(() => { if (window.__hhPendingChat) window.dispatchEvent(new CustomEvent("hh-open-chat", { detail: { text: q } })); }, 350);
+    this.welcomeSend(q);
   }
+  async welcomeSend(q) {
+    const hist = this.state.wMsgs || [];
+    this.setState({ wMsgs: [...hist, { role: "user", text: q, links: [] }], welcomeQuery: "", wBusy: true, welcomeSuggestOpen: false });
+    this._wScroll();
+    for (let i = 0; i < 30 && !window.hhAskAi; i++) await new Promise((r) => setTimeout(r, 200));
+    let reply = null;
+    try { reply = await window.hhAskAi(q, hist.map((m) => ({ role: m.role, text: m.text }))); } catch (e) { console.warn("welcome chat failed:", e); }
+    const lang = this.state.lang;
+    const fail = lang === "th" ? "ขออภัยค่ะ ระบบตอบกลับขัดข้องชั่วคราว ลองใหม่อีกครั้ง หรือกด \"เข้าเว็บไซต์แบบปกติแทน\" ได้เลยค่ะ" : "Sorry, the assistant is temporarily unavailable. Please try again, or browse the site normally.";
+    this.setState((st) => ({ wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links: reply ? reply.links : [] }], wBusy: false }));
+    this._wScroll();
+  }
+  _wScroll() { setTimeout(() => { const el = document.getElementById("hhw-msgs"); if (el) el.scrollTop = el.scrollHeight; }, 80); }
   goToPage(p) {
     this.setState({ page: p });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -699,7 +727,7 @@ class Component extends DCLogic {
     mobileMenuOpen: false,
     showGate: false, gatePassword: "", gateError: "",
     showWelcome: true, welcomeCheckedLogin: false, welcomeIsAdmin: false,
-    welcomeQuery: "", welcomeDismissing: false, welcomeSuggestOpen: false,
+    welcomeQuery: "", wMsgs: [], wBusy: false, welcomeDismissing: false, welcomeSuggestOpen: false,
     wantValue: "sale",
     keyword: "",
     areaValue: "",
@@ -1028,6 +1056,18 @@ class Component extends DCLogic {
       welcomeOpacity: this.state.welcomeDismissing ? 0 : 1,
       welcomeQuery: this.state.welcomeQuery, onWelcomeQuery: (e) => this.setState({ welcomeQuery: e.target.value }),
       onWelcomeSubmit: () => this.submitWelcome(),
+      chatting: (this.state.wMsgs || []).length > 0,
+      notChatting: !((this.state.wMsgs || []).length > 0),
+      chatItems: (() => {
+        const out = [];
+        (this.state.wMsgs || []).forEach((m) => {
+          const u = m.role === "user";
+          out.push({ text: m.text, onClick: () => {}, style: "align-self:" + (u ? "flex-end" : "flex-start") + "; max-width:88%; padding:9px 14px; border-radius:16px; font-size:15px; line-height:1.5; white-space:pre-wrap; background:" + (u ? "oklch(22% 0.02 60)" : "oklch(94% 0.012 75)") + "; color:" + (u ? "oklch(97% 0.01 80)" : "oklch(22% 0.02 60)") + ";" });
+          (m.links || []).forEach((l) => out.push({ text: "🏠 " + l.label + (l.priceLabel ? " · " + l.priceLabel : "") + (l.specsLabel ? " · " + l.specsLabel : ""), onClick: () => { if (l.onClick) l.onClick(); }, style: "align-self:flex-start; max-width:88%; padding:9px 14px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(32% 0.13 25); color:white;" }));
+        });
+        if (this.state.wBusy) out.push({ text: "กำลังพิมพ์…", onClick: () => {}, style: "align-self:flex-start; padding:9px 14px; border-radius:16px; font-size:14px; background:oklch(94% 0.012 75); color:oklch(45% 0.02 60);" });
+        return out;
+      })(),
       welcomeSendBg: (this.state.welcomeQuery || "").trim() ? "oklch(52% 0.19 255)" : "oklch(78% 0.01 70)",
       welcomeSendCursor: (this.state.welcomeQuery || "").trim() ? "pointer" : "default",
       onWelcomeKeyDown: (e) => { if (e.key === "Enter") this.submitWelcome(); },

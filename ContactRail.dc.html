@@ -493,6 +493,23 @@ class Component extends DCLogic {
       if (text) setTimeout(() => this.sendChat(), 250);
     };
     window.addEventListener("hh-open-chat", this._onOpenChatWithText);
+    // Welcome page (index.html) embeds the AI conversation in its own card: same brain
+    // (system prompt + listing data), no panel UI. Returns { text, links } or throws.
+    window.hhAskAi = async (text, history) => {
+      const lang = this.state.lang;
+      const system = this._buildSystemPrompt(lang, text);
+      const messages = [...(history || []).map((m) => ({ role: m.role, content: m.text })), { role: "user", content: text }];
+      let reply;
+      if (window.claude && window.claude.complete) {
+        reply = await window.claude.complete({ system, messages, model: "claude-haiku-4-5", max_tokens: 500 });
+      } else {
+        const res = await fetch(CLOUD_FN.claudeComplete, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ system, messages }) });
+        if (!res.ok) throw new Error("AI request failed: " + res.status);
+        const data = await res.json();
+        reply = data.completion || "";
+      }
+      return { text: this._cleanReply(reply), links: this._extractLinks(reply, this._detectLang(text), null) };
+    };
     if (window.__hhPendingChat) setTimeout(() => this._onOpenChatWithText(), 400);
     this._onResize = () => this.setState({ isMobile: window.innerWidth < 640 });
     window.addEventListener("resize", this._onResize);
