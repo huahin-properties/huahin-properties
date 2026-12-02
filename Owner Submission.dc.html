@@ -247,6 +247,7 @@ class Component extends DCLogic {
     this.setState({ showDevBar: isPreviewEnv || (() => { try { return localStorage.getItem("hhDevBar") === "1"; } catch (e) { return false; } })() });
     const fb0 = await import("./firebase-client.js");
     this._fb = fb0;
+    try { const tq = new URLSearchParams(window.location.search).get("txn"); if (tq === "sale" || tq === "rent") this.setState({ txnType: tq }); } catch (e) {}
     try {
       const saved = JSON.parse(localStorage.getItem("hhOwnerContact") || "null");
       if (saved && saved.phone) {

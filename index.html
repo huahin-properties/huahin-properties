@@ -149,6 +149,22 @@
                 <div onClick="{{ m.onClick }}" style="flex-shrink:0; {{ m.style }}">{{ m.text }}</div>
               </sc-if>
             </sc-for>
+          <sc-if value="{{ showIntentChips }}">
+            <div style="flex-shrink:0; background:oklch(97% 0.02 85); border:1.5px solid oklch(78% 0.07 80); border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:13.5px; font-weight:700; color:oklch(30% 0.05 60);">{{ iw.ask }}</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <sc-for list="{{ intentOptions }}" as="io" hint-placeholder-count="4">
+                  <div onClick="{{ io.onClick }}" style="padding:9px 14px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:white; color:oklch(30% 0.13 25); border:1.5px solid oklch(55% 0.1 25 / 0.6);">{{ io.label }}</div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showListChip }}">
+            <div onClick="{{ onListChip }}" style="flex-shrink:0; align-self:flex-start; max-width:92%; padding:10px 16px; border-radius:100px; font-size:14px; font-weight:700; cursor:pointer; background:oklch(32% 0.13 25); color:white;">📝 {{ listChipLabel }}</div>
+          </sc-if>
+          <sc-if value="{{ showIntentChange }}">
+            <div onClick="{{ onIntentChange }}" style="flex-shrink:0; align-self:flex-start; font-size:12.5px; color:oklch(45% 0.03 60); text-decoration:underline; cursor:pointer;">↺ {{ iw.change }} ({{ intentNow }})</div>
+          </sc-if>
           <sc-if value="{{ showLeadChip }}">
             <div onClick="{{ onLeadChip }}" style="flex-shrink:0; align-self:flex-start; max-width:88%; padding:9px 14px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(32% 0.13 25); color:white;">✉️ {{ lw.title }}</div>
           </sc-if>
@@ -708,6 +724,16 @@ const LEAD_I18N = {
   fr: { title: "Laisser vos coordonnées", sub: "Vérifiez vos besoins ci-dessous, modifiez-les si besoin, puis indiquez au moins un moyen de vous joindre.", needs: "Vos besoins", name: "Nom (facultatif)", phone: "Téléphone", line: "ID LINE", whatsapp: "WhatsApp", email: "E-mail", prefer: "Moyen de contact préféré", pPhone: "Téléphone", pLine: "LINE", pWa: "WhatsApp", pEmail: "E-mail", consent: "J'accepte que huahin.properties conserve ces informations et me contacte au sujet de cette demande.", send: "Envoyer à l'équipe", skip: "Plus tard", errNeed: "Indiquez au moins un moyen de contact.", errConsent: "Veuillez d'abord cocher le consentement.", errFail: "Envoi impossible. Réessayez.", thanks: "Merci — vos informations sont enregistrées, l'équipe vous contactera lorsqu'un bien adapté sera disponible." },
   it: { title: "Lascia i tuoi contatti", sub: "Controlla le tue esigenze qui sotto, modificale se serve e indica almeno un modo per contattarti.", needs: "Le tue esigenze", name: "Nome (facoltativo)", phone: "Telefono", line: "ID LINE", whatsapp: "WhatsApp", email: "Email", prefer: "Modo di contatto preferito", pPhone: "Telefono", pLine: "LINE", pWa: "WhatsApp", pEmail: "Email", consent: "Acconsento che huahin.properties conservi questi dati e mi contatti per questa richiesta.", send: "Invia al team", skip: "Non ora", errNeed: "Indica almeno un modo per contattarti.", errConsent: "Spunta prima il consenso.", errFail: "Invio non riuscito. Riprova.", thanks: "Grazie — i tuoi dati sono salvati e il team ti contatterà quando ci sarà un immobile adatto." },
 };
+const INTENT_I18N = {
+  th: { ask: "คุณต้องการอะไร? (แตะเพื่อยืนยัน)", buy: "ซื้อทรัพย์", rent: "เช่าทรัพย์", sell: "ฝากขายทรัพย์ของฉัน", rentout: "ฝากให้เช่าทรัพย์ของฉัน", say_buy: "ฉันต้องการซื้อทรัพย์", say_rent: "ฉันต้องการเช่าทรัพย์", say_sell: "ฉันต้องการฝากขายทรัพย์ของฉัน", say_rentout: "ฉันต้องการฝากให้เช่าทรัพย์ของฉัน", list_sell: "ไปหน้าฝากขายทรัพย์", list_rentout: "ไปหน้าฝากให้เช่าทรัพย์", change: "เปลี่ยนความต้องการ" },
+  en: { ask: "What do you want to do? (tap to confirm)", buy: "Buy a property", rent: "Rent a property", sell: "Sell my property", rentout: "Rent out my property", say_buy: "I want to buy a property", say_rent: "I want to rent a property", say_sell: "I want to sell my property", say_rentout: "I want to rent out my property", list_sell: "Go to the sell-my-property page", list_rentout: "Go to the rent-out page", change: "Change" },
+  ru: { ask: "Что вы хотите сделать? (нажмите для подтверждения)", buy: "Купить объект", rent: "Арендовать объект", sell: "Продать мой объект", rentout: "Сдать мой объект", say_buy: "Я хочу купить объект", say_rent: "Я хочу арендовать объект", say_sell: "Я хочу продать мой объект", say_rentout: "Я хочу сдать мой объект в аренду", list_sell: "Перейти к странице продажи", list_rentout: "Перейти к странице сдачи в аренду", change: "Изменить" },
+  zh: { ask: "您想做什么？（点击确认）", buy: "购买房产", rent: "租赁房产", sell: "出售我的房产", rentout: "出租我的房产", say_buy: "我想购买房产", say_rent: "我想租房", say_sell: "我想出售我的房产", say_rentout: "我想出租我的房产", list_sell: "前往委托出售页面", list_rentout: "前往委托出租页面", change: "更改" },
+  de: { ask: "Was möchten Sie tun? (zum Bestätigen antippen)", buy: "Immobilie kaufen", rent: "Immobilie mieten", sell: "Meine Immobilie verkaufen", rentout: "Meine Immobilie vermieten", say_buy: "Ich möchte eine Immobilie kaufen", say_rent: "Ich möchte eine Immobilie mieten", say_sell: "Ich möchte meine Immobilie verkaufen", say_rentout: "Ich möchte meine Immobilie vermieten", list_sell: "Zur Verkaufsseite", list_rentout: "Zur Vermietungsseite", change: "Ändern" },
+  no: { ask: "Hva vil du gjøre? (trykk for å bekrefte)", buy: "Kjøpe eiendom", rent: "Leie eiendom", sell: "Selge eiendommen min", rentout: "Leie ut eiendommen min", say_buy: "Jeg vil kjøpe en eiendom", say_rent: "Jeg vil leie en eiendom", say_sell: "Jeg vil selge eiendommen min", say_rentout: "Jeg vil leie ut eiendommen min", list_sell: "Gå til salgssiden", list_rentout: "Gå til utleiesiden", change: "Endre" },
+  fr: { ask: "Que souhaitez-vous faire ? (touchez pour confirmer)", buy: "Acheter un bien", rent: "Louer un bien", sell: "Vendre mon bien", rentout: "Mettre mon bien en location", say_buy: "Je souhaite acheter un bien", say_rent: "Je souhaite louer un bien", say_sell: "Je souhaite vendre mon bien", say_rentout: "Je souhaite mettre mon bien en location", list_sell: "Aller à la page de vente", list_rentout: "Aller à la page de location", change: "Modifier" },
+  it: { ask: "Cosa desideri fare? (tocca per confermare)", buy: "Comprare un immobile", rent: "Affittare un immobile", sell: "Vendere il mio immobile", rentout: "Affittare il mio immobile", say_buy: "Voglio comprare un immobile", say_rent: "Voglio affittare un immobile", say_sell: "Voglio vendere il mio immobile", say_rentout: "Voglio mettere in affitto il mio immobile", list_sell: "Vai alla pagina di vendita", list_rentout: "Vai alla pagina di affitto", change: "Cambia" },
+};
 const WELCOME_LOGIN = {
   th: ["✅ ล็อกอินแอดมินอยู่ → เข้าหลังบ้าน", "✅ ล็อกอินอยู่ → ไปแดชบอร์ดของฉัน"],
   en: ["✅ Signed in as admin → Back office", "✅ Signed in → Go to my dashboard"],
@@ -799,6 +825,8 @@ class Component extends DCLogic {
     try { reply = await window.hhAskAi(q, hist.map((m) => ({ role: m.role, text: m.text }))); } catch (e) { console.warn("welcome chat failed:", e); }
     const lang = this.state.lang;
     const fail = ({ ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) }).chatFail;
+    // The goal (buy / rent / sell / rentout) is confirmed only by the AI's INTENT signal or by the customer tapping a choice.
+    try { if (reply && ["buy", "rent", "sell", "rentout"].indexOf(reply.intent) >= 0) this.setState({ wIntent: reply.intent }); } catch (e) {}
     // The AI tells us which language the customer is writing in: switch the whole site (and the flag) to it.
     try {
       const sig = reply && reply.lang;
@@ -809,7 +837,7 @@ class Component extends DCLogic {
     } catch (e) { console.warn("language switch failed:", e); }
     // The contact form is opened ONLY by the customer, through the chip that appears after they have answered twice
     // (see showLeadChip). The AI's [[LEAD_FORM]] token is just removed from the text.
-    const links = (reply ? reply.links : []).filter((l) => !(l && l.isLeadForm));
+    const links = (reply ? reply.links : []).filter((l) => !(l && (l.isLeadForm || l.isListProperty)));
     this.setState((st) => ({ wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links }], wBusy: false }));
     this._wScroll();
   }
@@ -863,7 +891,7 @@ class Component extends DCLogic {
     mobileMenuOpen: false,
     showGate: false, gatePassword: "", gateError: "",
     showWelcome: true, welcomeCheckedLogin: false, welcomeIsAdmin: false,
-    welcomeQuery: "", wMsgs: [], wBusy: false, wcName: "", wcPhone: "", wcLine: "", wcWa: "", wcEmail: "", wcPref: "", wcNeeds: "", wcConsent: false, wcError: "", wcBusy: false, wcDone: false, wcSkipped: false, wcShown: false, welcomeDismissing: false, welcomeSuggestOpen: false,
+    welcomeQuery: "", wMsgs: [], wBusy: false, wcName: "", wcPhone: "", wcLine: "", wcWa: "", wcEmail: "", wcPref: "", wcNeeds: "", wcConsent: false, wcError: "", wcBusy: false, wcDone: false, wcSkipped: false, wcShown: false, wIntent: "", welcomeDismissing: false, welcomeSuggestOpen: false,
     wantValue: "sale",
     keyword: "",
     areaValue: "",
@@ -1181,6 +1209,7 @@ class Component extends DCLogic {
 
     const w = { ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) };
     const lw = { ...LEAD_I18N.en, ...(LEAD_I18N[lang] || {}) };
+    const iw = { ...INTENT_I18N.en, ...(INTENT_I18N[lang] || {}) };
     // Quick-pick phrases come from the site's own category lists (already translated into all 8 languages): status, type, area.
     const suggestPhrases = [mod.STATUS.sale[lang], mod.STATUS.rent[lang], ...mod.TYPES.map((ty) => ty.label[lang]), ...mod.AREAS.map((a) => a.label[lang])].filter(Boolean);
     return {
@@ -1197,8 +1226,17 @@ class Component extends DCLogic {
       onWelcomeSubmit: () => this.submitWelcome(),
       lw,
       showLeadCard: this.state.wcShown && !this.state.wcDone && !this.state.wcSkipped,
-      showLeadChip: (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2 && !(this.state.wMsgs || []).some((m) => (m.links || []).some((l) => l && l.isListProperty)) && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
+      showLeadChip: (this.state.wIntent === "buy" || this.state.wIntent === "rent") && (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2 && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
       onLeadChip: () => this.openLeadCard(),
+      iw,
+      intentNow: iw[this.state.wIntent] || "",
+      showIntentChips: !this.state.wIntent && !this.state.wBusy && (this.state.wMsgs || []).some((m) => m.role === "assistant"),
+      intentOptions: ["buy", "rent", "sell", "rentout"].map((k) => ({ label: iw[k], onClick: () => { this.setState({ wIntent: k }); this.welcomeSend(iw["say_" + k]); } })),
+      showListChip: (this.state.wIntent === "sell" || this.state.wIntent === "rentout") && !this.state.wBusy && (this.state.wMsgs || []).some((m) => m.role === "assistant"),
+      listChipLabel: this.state.wIntent === "rentout" ? iw.list_rentout : iw.list_sell,
+      onListChip: () => { window.location.href = "Owner Submission.dc.html?txn=" + (this.state.wIntent === "rentout" ? "rent" : "sale"); },
+      showIntentChange: !!this.state.wIntent && !this.state.wBusy,
+      onIntentChange: () => this.setState({ wIntent: "", wcShown: false }),
       wcName: this.state.wcName, wcPhone: this.state.wcPhone, wcLine: this.state.wcLine, wcWa: this.state.wcWa, wcEmail: this.state.wcEmail, wcNeeds: this.state.wcNeeds, wcError: this.state.wcError,
       onWcName: (e) => this.setState({ wcName: e.target.value }), onWcPhone: (e) => this.setState({ wcPhone: e.target.value }), onWcLine: (e) => this.setState({ wcLine: e.target.value }),
       onWcWa: (e) => this.setState({ wcWa: e.target.value }), onWcEmail: (e) => this.setState({ wcEmail: e.target.value }), onWcNeeds: (e) => this.setState({ wcNeeds: e.target.value }),
