@@ -297,6 +297,15 @@ class Component extends DCLogic {
       const rnd = new Uint8Array(24);
       (window.crypto || window.msCrypto).getRandomValues(rnd);
       const token = Array.from(rnd).map((b) => b.toString(36).padStart(2, "0")).join("").slice(0, 32);
+      // Whatever language the owner wrote the description in, translate it into all 8 site languages now (Thai is what the
+      // team reads). Never blocks the submission: if it fails or is slow, the original text is still saved.
+      let fullDesc = null;
+      try {
+        const txt = String(this.state.f_details || "").trim();
+        if (txt && this._fb.translateDescriptionAll) {
+          fullDesc = await Promise.race([this._fb.translateDescriptionAll(txt), new Promise((r) => setTimeout(() => r(null), 25000))]);
+        }
+      } catch (te) { console.warn("description translation skipped:", te); }
       await this._fb.setDoc("properties", id, {
         // DO NOT rename/overload `source` — application logic AND
         // firestore.rules (isPublicOwnerSubmission, the trackToken reply
@@ -317,6 +326,7 @@ class Component extends DCLogic {
         condition: this.state.f_condition,
         price: Number(this.state.f_price) || 0,
         description: this.state.f_details,
+        ...(fullDesc ? { fullDesc, descriptionTranslated: true } : {}),
         coordsRaw: this.state.f_coords,
         // Location is optional for the CUSTOMER but still required internally.
         // These two flags are the handover: the Staff intake workflow reads

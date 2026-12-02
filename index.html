@@ -799,6 +799,14 @@ class Component extends DCLogic {
     try { reply = await window.hhAskAi(q, hist.map((m) => ({ role: m.role, text: m.text }))); } catch (e) { console.warn("welcome chat failed:", e); }
     const lang = this.state.lang;
     const fail = ({ ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) }).chatFail;
+    // The AI tells us which language the customer is writing in: switch the whole site (and the flag) to it.
+    try {
+      const sig = reply && reply.lang;
+      if (sig && ["th", "en", "ru", "zh", "de", "no", "fr", "it"].indexOf(sig) >= 0 && sig !== this.state.lang && this._mod) {
+        this._mod.setLang(sig);
+        this.setState({ lang: sig });
+      }
+    } catch (e) { console.warn("language switch failed:", e); }
     // The contact form is opened ONLY by the customer, through the chip that appears after they have answered twice
     // (see showLeadChip). The AI's [[LEAD_FORM]] token is just removed from the text.
     const links = (reply ? reply.links : []).filter((l) => !(l && l.isLeadForm));

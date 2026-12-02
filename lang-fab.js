@@ -48,6 +48,14 @@
     });
     document.addEventListener("click", function (e) { if (!d.contains(e.target)) d.classList.remove("open"); });
     document.body.appendChild(d);
+    // When the language changes WITHOUT a reload (e.g. the chat detects the language the customer writes in), follow it:
+    // show the new flag and mark the current language in the list.
+    window.addEventListener("langchange", function () {
+      var c2 = cur(), cd2 = LANGS.filter(function (l) { return l[0] === c2; })[0] || LANGS[0];
+      var b = d.querySelector(".b");
+      if (b) b.innerHTML = flag(cd2[2], 22, 15) + '<span style="font-size:10px;color:#6b5f55;">▾</span>';
+      Array.prototype.forEach.call(d.querySelectorAll(".i"), function (it) { it.classList.toggle("on", it.getAttribute("data-l") === c2); });
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
