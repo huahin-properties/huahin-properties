@@ -495,6 +495,14 @@ class Component extends DCLogic {
     window.addEventListener("hh-open-chat", this._onOpenChatWithText);
     // Welcome page (index.html) embeds the AI conversation in its own card: same brain
     // (system prompt + listing data), no panel UI. Returns { text, links } or throws.
+    window.hhCaptureContact = async (payload) => {
+      // Same order as _initConversationBackend: app initialised -> auth warm-up -> conversation module.
+      const fb = await import("./firebase-client.js");
+      if (fb.whenFirebaseReady) await fb.whenFirebaseReady();
+      if (fb.warmUpAuthPersistence) await fb.warmUpAuthPersistence();
+      const fs = this._convFS || (await import("./conversation-firestore.js"));
+      return fs.captureContact(payload);
+    };
     window.hhAskAi = async (text) => {
       // Drive the REAL chat pipeline (same as typing in the chat panel): Reception persistence (leads),
       // qualification questions, property links. Only the rendering differs (welcome card vs panel).

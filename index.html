@@ -137,10 +137,26 @@
 
 </sc-if>
         <sc-if value="{{ chatting }}">
-          <div id="hhw-msgs" style="max-height:calc(100dvh - 330px); min-height:140px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; text-align:left; margin-bottom:12px; padding-right:2px;">
+          <div id="hhw-msgs" style="max-height:{{ msgsMaxH }}; min-height:100px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; text-align:left; margin-bottom:12px; padding-right:2px;">
             <sc-for list="{{ chatItems }}" as="m" hint-placeholder-count="3">
               <div onClick="{{ m.onClick }}" style="{{ m.style }}">{{ m.text }}</div>
             </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{ showContactCard }}">
+          <div style="text-align:left; background:oklch(97% 0.015 80); border:1px solid oklch(80% 0.05 75 / 0.5); border-radius:16px; padding:12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:14px; font-weight:600; color:oklch(26% 0.02 60);">{{ w.contactTitle }}</div>
+            <input value="{{ wcName }}" onChange="{{ onWcName }}" placeholder="{{ w.contactName }}" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0;" />
+            <input value="{{ wcPhone }}" onChange="{{ onWcPhone }}" placeholder="{{ w.contactPhone }}" inputmode="tel" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0;" />
+            <input value="{{ wcLine }}" onChange="{{ onWcLine }}" placeholder="{{ w.contactLine }}" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0;" />
+            <div onClick="{{ onWcConsent }}" role="checkbox" aria-checked="{{ wcConsent }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:13px; color:oklch(38% 0.02 60); line-height:1.4;">
+              <span style="font-size:17px; line-height:1;">{{ wcConsentMark }}</span><span>{{ w.contactConsent }}</span>
+            </div>
+            <sc-if value="{{ wcError }}"><div style="font-size:13px; color:oklch(45% 0.18 25);">{{ wcError }}</div></sc-if>
+            <div style="display:flex; gap:8px;">
+              <div onClick="{{ onWcSubmit }}" style="flex:1; text-align:center; background:oklch(32% 0.13 25); color:white; border-radius:100px; padding:10px; font-size:14.5px; font-weight:600; cursor:pointer;">{{ wcSendLabel }}</div>
+              <div onClick="{{ onWcSkip }}" style="text-align:center; padding:10px 14px; font-size:14px; color:oklch(45% 0.02 60); cursor:pointer;">{{ w.contactSkip }}</div>
+            </div>
           </div>
         </sc-if>
         <div class="hhw-spacer" style="flex:1;"></div>
@@ -635,7 +651,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 const WELCOME_I18N = {
-  en: { kicker: "huahin.properties", title1: "Welcome to Hua Hin Properties", title2: "Find your perfect property with AI.",
+  en: { contactTitle: "Want our team to contact you?", contactName: "Name (optional)", contactPhone: "Phone number", contactLine: "LINE ID (optional)", contactConsent: "I agree that huahin.properties may store this and contact me about my enquiry", contactSend: "Send to our team", contactSkip: "Not now", contactThanks: "Thank you! Our team has your details and will be in touch soon.", contactErrNeed: "Please enter a phone number or LINE ID", contactErrConsent: "Please tick the consent box first", contactErrFail: "Could not send. Please try again.", kicker: "huahin.properties", title1: "Welcome to Hua Hin Properties", title2: "Find your perfect property with AI.",
     chatGreeting: "Hi! What kind of property are you looking for?", chatSub: "You can type or speak to tell me your needs.",
     chips: [
       { icon: "🏠", label: "3 bedroom pool villa under 9M" },
@@ -649,7 +665,7 @@ const WELCOME_I18N = {
       { icon: "🗺️", title: "Local Expertise", desc: "In-depth knowledge of the Hua Hin market." },
     ],
     pickLabel: "Quick picks — choose one or more", placeholder: "Type your message here... — e.g. \"3 bedroom pool villa under 9M\"", sample: "3 bedroom pool villa under 9M", submit: "Search with AI", browseSite: "Browse the full site instead →" },
-  th: { kicker: "huahin.properties", title1: "ยินดีต้อนรับสู่หัวหิน พร็อพเพอร์ตี้", title2: "บอกความต้องการ แล้วให้ AI ค้นหาทรัพย์ที่ใช่ให้คุณ", pickLabel: "เลือกคำค้นแนะนำ (เลือกได้หลายอย่าง)", placeholder: "บอกสิ่งที่คุณต้องการ — เช่น \"พูลวิลล่า 3 ห้องนอน ไม่เกิน 9 ล้าน\"", sample: "พูลวิลล่า 3 ห้องนอน ไม่เกิน 9 ล้าน", submit: "ค้นหาด้วย AI", browseSite: "เข้าเว็บไซต์แบบปกติแทน →", chatGreeting: "สวัสดีค่ะ! กำลังมองหาทรัพย์แบบไหนอยู่คะ?", chatSub: "พิมพ์หรือพูดบอกความต้องการของคุณได้เลย",
+  th: { contactTitle: "ให้ทีมงานติดต่อกลับ", contactName: "ชื่อ (ไม่บังคับ)", contactPhone: "เบอร์โทร", contactLine: "LINE ID (ไม่บังคับ)", contactConsent: "ยินยอมให้ huahin.properties เก็บข้อมูลนี้และติดต่อกลับเรื่องที่ปรึกษา", contactSend: "ส่งให้ทีมงาน", contactSkip: "ไว้ก่อน", contactThanks: "ขอบคุณค่ะ ทีมงานได้รับข้อมูลแล้ว และจะติดต่อกลับโดยเร็วค่ะ", contactErrNeed: "กรุณากรอกเบอร์โทรหรือ LINE ID อย่างน้อยหนึ่งอย่าง", contactErrConsent: "กรุณาติ๊กยินยอมก่อนส่งค่ะ", contactErrFail: "ส่งไม่สำเร็จ ลองใหม่อีกครั้งค่ะ", kicker: "huahin.properties", title1: "ยินดีต้อนรับสู่หัวหิน พร็อพเพอร์ตี้", title2: "บอกความต้องการ แล้วให้ AI ค้นหาทรัพย์ที่ใช่ให้คุณ", pickLabel: "เลือกคำค้นแนะนำ (เลือกได้หลายอย่าง)", placeholder: "บอกสิ่งที่คุณต้องการ — เช่น \"พูลวิลล่า 3 ห้องนอน ไม่เกิน 9 ล้าน\"", sample: "พูลวิลล่า 3 ห้องนอน ไม่เกิน 9 ล้าน", submit: "ค้นหาด้วย AI", browseSite: "เข้าเว็บไซต์แบบปกติแทน →", chatGreeting: "สวัสดีค่ะ! กำลังมองหาทรัพย์แบบไหนอยู่คะ?", chatSub: "พิมพ์หรือพูดบอกความต้องการของคุณได้เลย",
     chips: [
       { icon: "🏠", label: "พูลวิลล่า 3 ห้องนอน ไม่เกิน 9 ล้าน" },
       { icon: "🌊", label: "วิลล่าใกล้ทะเล" },
@@ -701,6 +717,22 @@ class Component extends DCLogic {
     if (isSearch) { window.location.href = "Search Results.dc.html?q=" + encodeURIComponent(q); return; }
     this.welcomeSend(q);
   }
+  async submitWelcomeContact() {
+    const st = this.state, w = { ...WELCOME_I18N.en, ...(WELCOME_I18N[st.lang] || {}) };
+    if (st.wcBusy) return;
+    if (!(st.wcPhone || "").trim() && !(st.wcLine || "").trim()) { this.setState({ wcError: w.contactErrNeed }); return; }
+    if (!st.wcConsent) { this.setState({ wcError: w.contactErrConsent }); return; }
+    this.setState({ wcBusy: true, wcError: "" });
+    try {
+      for (let i = 0; i < 30 && !window.hhCaptureContact; i++) await new Promise((r) => setTimeout(r, 200));
+      await window.hhCaptureContact({ name: st.wcName, phone: st.wcPhone, lineId: st.wcLine, consent: true, channel: "welcome_chat" });
+      this.setState((s2) => ({ wcBusy: false, wcDone: true, wMsgs: [...(s2.wMsgs || []), { role: "assistant", text: w.contactThanks, links: [] }] }));
+      this._wScroll();
+    } catch (e) {
+      console.warn("captureContact failed:", e);
+      this.setState({ wcBusy: false, wcError: w.contactErrFail });
+    }
+  }
   async welcomeSend(q) {
     const hist = this.state.wMsgs || [];
     this.setState({ wMsgs: [...hist, { role: "user", text: q, links: [] }], welcomeQuery: "", wBusy: true, welcomeSuggestOpen: false });
@@ -728,7 +760,7 @@ class Component extends DCLogic {
     mobileMenuOpen: false,
     showGate: false, gatePassword: "", gateError: "",
     showWelcome: true, welcomeCheckedLogin: false, welcomeIsAdmin: false,
-    welcomeQuery: "", wMsgs: [], wBusy: false, welcomeDismissing: false, welcomeSuggestOpen: false,
+    welcomeQuery: "", wMsgs: [], wBusy: false, wcName: "", wcPhone: "", wcLine: "", wcConsent: false, wcError: "", wcBusy: false, wcDone: false, wcSkipped: false, welcomeDismissing: false, welcomeSuggestOpen: false,
     wantValue: "sale",
     keyword: "",
     areaValue: "",
@@ -1058,6 +1090,15 @@ class Component extends DCLogic {
       welcomeOpacity: this.state.welcomeDismissing ? 0 : 1,
       welcomeQuery: this.state.welcomeQuery, onWelcomeQuery: (e) => this.setState({ welcomeQuery: e.target.value }),
       onWelcomeSubmit: () => this.submitWelcome(),
+      showContactCard: !this.state.wcDone && !this.state.wcSkipped && (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2,
+      wcName: this.state.wcName, wcPhone: this.state.wcPhone, wcLine: this.state.wcLine, wcConsent: this.state.wcConsent, wcError: this.state.wcError,
+      wcConsentMark: this.state.wcConsent ? "☑" : "☐",
+      wcSendLabel: this.state.wcBusy ? "…" : w.contactSend,
+      onWcName: (e) => this.setState({ wcName: e.target.value }), onWcPhone: (e) => this.setState({ wcPhone: e.target.value }), onWcLine: (e) => this.setState({ wcLine: e.target.value }),
+      onWcConsent: () => this.setState({ wcConsent: !this.state.wcConsent, wcError: "" }),
+      onWcSubmit: () => this.submitWelcomeContact(),
+      onWcSkip: () => this.setState({ wcSkipped: true }),
+      msgsMaxH: (!this.state.wcDone && !this.state.wcSkipped && (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2) ? "calc(100dvh - 640px)" : "calc(100dvh - 330px)",
       chatting: (this.state.wMsgs || []).length > 0,
       notChatting: !((this.state.wMsgs || []).length > 0),
       chatItems: (() => {
