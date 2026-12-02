@@ -52,6 +52,18 @@
         <div style="font-family:'Playfair Display',serif; font-size:17px; color:oklch(20% 0.02 60); margin-bottom:4px;">1. พิกัดแผนที่ (ถ้ามี)</div>
         <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:14px;">วางพิกัดบ้านแบบตัวเลข เช่น <b>12.558940,99.909039</b> (ตัวอย่างนี้ — ใช้รูปแบบนี้เสมอ) AI จะค้นหาสถานที่ใกล้เคียงที่มีคนค้นหาบ่อย พร้อมระยะทาง/เวลาขับรถอัตโนมัติ</div>
         <input value="{{ mapsLink }}" onChange="{{ onMapsLink }}" placeholder="12.558940,99.909039" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:10px 12px; font-size:14px; font-family:inherit;" />
+        <div style="font-size:12px; color:oklch(50% 0.02 60); margin:14px 0 6px;">🗺️ ลูกค้าจะเห็นแผนที่แบบไหนบนหน้าบ้าน (เปลี่ยนทีหลังได้ในหน้าแก้ไข)</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <sc-for list="{{ mapModes }}" as="m" hint-placeholder-count="3">
+            <div onClick="{{ m.onPick }}" style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:8px; cursor:pointer; border:2px solid {{ m.border }}; background:{{ m.bg }};">
+              <div style="font-size:22px; line-height:1.2;">{{ m.icon }}</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:14px; font-weight:700; color:oklch(25% 0.02 60);">{{ m.mark }} {{ m.title }}</div>
+                <div style="font-size:12px; color:oklch(45% 0.02 60); line-height:1.4; margin-top:2px;">{{ m.desc }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
         <sc-if value="{{ landmarksLoading }}">
           <div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:8px;">⏳ กำลังค้นหาสถานที่ใกล้เคียง…</div>
         </sc-if>
@@ -599,7 +611,7 @@ class Component extends DCLogic {
     fbFooterPanelOpen: false, fbFooterDraft: "", fbFooterSavedMsg: "",
     ownerName: "", ownerPhone: "", ownerEmail: "", ownerLine: "", ownerNotes: "", ownerError: "",
     ownerPhoto1: null, ownerPhoto2: null,
-    mapsLink: "", landmarksLoading: false, landmarksError: "", landmarks: null,
+    mapsLink: "", mapDisplayMode: "area", landmarksLoading: false, landmarksError: "", landmarks: null,
   };
 
   async componentDidMount() {
@@ -996,7 +1008,7 @@ class Component extends DCLogic {
         landSize: Number(d.landSize) || null, livingArea: Number(d.livingArea) || null,
         bedrooms: Number(d.bedrooms) || 0, bathrooms: Number(d.bathrooms) || 0, parking: Number(d.parking) || 0,
         pool: d.pool, furnished: d.furnished, ownership: d.ownership,
-        distanceBeach: Number(d.distanceBeach) || 0, distanceTown: Number(d.distanceTown) || 0, mapLink: this.state.mapsLink || "",
+        distanceBeach: Number(d.distanceBeach) || 0, distanceTown: Number(d.distanceTown) || 0, mapLink: this.state.mapsLink || "", mapDisplayMode: this.state.mapDisplayMode || "area",
         features: d.features,
         title: { th: (t.th && t.th.title) || d.masterEn.title, en: d.masterEn.title, ru: (t.ru && t.ru.title) || d.masterEn.title, zh: (t.zh && t.zh.title) || d.masterEn.title, de: (t.de && t.de.title) || d.masterEn.title, no: (t.no && t.no.title) || d.masterEn.title, fr: (t.fr && t.fr.title) || d.masterEn.title, it: (t.it && t.it.title) || d.masterEn.title },
         shortDesc: { th: (t.th && t.th.shortDesc) || d.masterEn.shortDesc, en: d.masterEn.shortDesc, ru: (t.ru && t.ru.shortDesc) || d.masterEn.shortDesc, zh: (t.zh && t.zh.shortDesc) || d.masterEn.shortDesc, de: (t.de && t.de.shortDesc) || d.masterEn.shortDesc, no: (t.no && t.no.shortDesc) || d.masterEn.shortDesc, fr: (t.fr && t.fr.shortDesc) || d.masterEn.shortDesc, it: (t.it && t.it.shortDesc) || d.masterEn.shortDesc },
@@ -1118,7 +1130,7 @@ class Component extends DCLogic {
       transcript: "", generating: false, genError: "", draft: null,
       refineText: "", refining: false, refineError: "", publishing: false, newPropertyId: "",
       fbCaption: "", fbCaptionLoading: false, fbCaptionError: "", fbCaptionCopied: false,
-      mapsLink: "", landmarksLoading: false, landmarksError: "", landmarks: null,
+      mapsLink: "", mapDisplayMode: "area", landmarksLoading: false, landmarksError: "", landmarks: null,
     });
   }
 
@@ -1187,6 +1199,11 @@ class Component extends DCLogic {
         onRemove: () => this.removeDoc(i),
       })),
       onDocFile: (e) => this.onDocFile(e),
+      mapModes: ["none", "area", "exact"].map((id) => {
+        const meta = { none: ["🚫", "ซ่อนแผนที่", "ไม่โชว์แผนที่เลย ลูกค้าเห็นแค่ชื่อทำเลเป็นตัวหนังสือ"], area: ["⭕", "คลุมพื้นที่ (แนะนำ)", "โชว์วงเส้นประคลุมทั้งตำบล ไม่บอกจุดที่ตั้งจริง"], exact: ["📍", "ปักหมุดตรงพิกัด", "โชว์หมุดตรงตำแหน่งบ้านจริงบนแผนที่"] }[id];
+        const on = (this.state.mapDisplayMode || "area") === id;
+        return { icon: meta[0], title: meta[1], desc: meta[2], mark: on ? "✅" : "", border: on ? "oklch(40% 0.13 25)" : "oklch(88% 0.01 70)", bg: on ? "oklch(96% 0.03 25)" : "white", onPick: () => this.setState({ mapDisplayMode: id }) };
+      }),
       mapsLink: this.state.mapsLink,
       onMapsLink: (e) => this.setState({ mapsLink: e.target.value, landmarks: null, landmarksError: "" }),
       landmarksLoading: this.state.landmarksLoading,

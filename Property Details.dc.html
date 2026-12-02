@@ -212,6 +212,7 @@
 
         <div>
           <div style="font-family:'Playfair Display',serif; font-size:21px; color:oklch(20% 0.02 60); margin-bottom:14px;">{{ t.property_location }}</div>
+          <sc-if value="{{ p.showMap }}" hint-placeholder-val="{{ true }}">
           <div style="aspect-ratio:16/7; border-radius:6px; overflow:hidden; position:relative; background:oklch(93% 0.015 75);">
             <div ref="{{ zoneMapRef }}" style="width:100%; height:100%;"></div>
             <div style="position:absolute; top:12px; left:12px; background:oklch(99% 0.005 80 / 0.92); border-radius:4px; padding:6px 12px; font-size:12px; color:oklch(30% 0.02 60);">{{ p.locationBadgeLabel }}</div>
@@ -220,6 +221,13 @@
             <div>{{ p.distanceBeachLabel }}</div>
             <div>{{ p.distanceTownLabel }}</div>
           </div>
+          </sc-if>
+          <sc-if value="{{ p.hideMap }}" hint-placeholder-val="{{ false }}">
+          <div style="border-radius:6px; background:oklch(95% 0.012 75); border:1px solid oklch(90% 0.01 70); padding:22px; text-align:center; color:oklch(35% 0.02 60);">
+            <div style="font-size:15px; font-weight:600;">{{ p.hiddenMapTitle }}</div>
+            <div style="font-size:13px; color:oklch(48% 0.02 60); margin-top:6px;">{{ p.hiddenMapNote }}</div>
+          </div>
+          </sc-if>
         </div>
       </div>
 
@@ -670,6 +678,7 @@ class Component extends DCLogic {
     if (!raw || !mod) return;
     this._lastZoneMapRaw = raw; this._lastZoneMapMod = mod;
     if (!this._zoneMapEl || this._zoneMapBusy) return;
+    if (raw.mapDisplayMode === "none") return;
     const mode = raw.mapDisplayMode === "exact" ? "exact" : "area";
     const exactCoords = parseLatLngHH(raw.mapLink);
     const zone = (raw.zone && typeof raw.zone === "object") ? raw.zone.th : raw.zone;
@@ -866,6 +875,13 @@ class Component extends DCLogic {
         const km = (exact && ref) ? haversineKm(exact.lat, exact.lng, ref.town.lat, ref.town.lng).toFixed(1) : raw.distanceTown;
         return `${km} ${t.km_to} ${t.town}`;
       })(),
+      showMap: raw.mapDisplayMode !== "none",
+      hideMap: raw.mapDisplayMode === "none",
+      hiddenMapTitle: (() => {
+        const zoneText = (raw.zone && typeof raw.zone === "object") ? (raw.zone[lang] || raw.zone.th) : raw.zone;
+        return (lang === "th" ? "ทำเล: " : "Area: ") + areaLabelOf(raw.area) + (zoneText ? " · " + zoneText : "");
+      })(),
+      hiddenMapNote: lang === "th" ? "ตำแหน่งที่ตั้งเปิดเผยเมื่อติดต่อทีมงาน" : "The exact location is shared when you contact our team.",
       locationBadgeLabel: (() => {
         const zoneText = (raw.zone && typeof raw.zone === "object") ? (raw.zone[lang] || raw.zone.th) : raw.zone;
         const exact = parseLatLngHH(raw.mapLink);
