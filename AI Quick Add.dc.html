@@ -271,7 +271,8 @@
           </div>
         </sc-if>
 
-        <div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:14px;">✓ แปลแล้วครบ 6 ภาษา (TH · EN · RU · ZH · DE · NO) — จะบันทึกพร้อมกันตอนเผยแพร่</div>
+        <sc-if value="{{ allLangsOk }}"><div style="font-size:12px; color:oklch(40% 0.12 145); margin-top:14px;">✓ แปลครบ 8 ภาษา (TH · EN · RU · ZH · DE · NO · FR · IT) — จะบันทึกพร้อมกันตอนเผยแพร่</div></sc-if>
+        <sc-if value="{{ hasMissingLangs }}"><div style="font-size:12px; color:oklch(45% 0.14 60); margin-top:14px;">⚠️ แปลยังไม่ครบ 8 ภาษา — ดูข้อความเตือนด้านล่าง</div></sc-if>
         <div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:6px;">ℹ️ ข้อมูลเจ้าของทรัพย์ (ชื่อ/เบอร์โทร/Line) ยังไม่ได้กรอก — เพิ่มได้ภายหลังจากหน้าแก้ไขทรัพย์ในแดชบอร์ด</div>
       </div>
 
@@ -1230,6 +1231,7 @@ class Component extends DCLogic {
         onRemove: () => this.removeDoc(i),
       })),
       onDocFile: (e) => this.onDocFile(e),
+      allLangsOk: !(this.state.draft && this.state.draft.missingLangs && this.state.draft.missingLangs.length),
       hasMissingLangs: !!(this.state.draft && this.state.draft.missingLangs && this.state.draft.missingLangs.length),
       missingLangsCount: (this.state.draft && this.state.draft.missingLangs || []).length,
       missingLangsLabel: (this.state.draft && this.state.draft.missingLangs || []).map((c) => ({ th: "ไทย", ru: "รัสเซีย", zh: "จีน", de: "เยอรมัน", no: "นอร์เวย์", fr: "ฝรั่งเศส", it: "อิตาลี" }[c] || c)).join(", "),
