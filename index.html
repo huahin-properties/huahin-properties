@@ -121,7 +121,19 @@
 </sc-if>
       <sc-if value="{{ chatting }}"><div style="height:12px; flex-shrink:0;"></div></sc-if>
       <div class="hhw-card" style="width:100%; max-width:780px; background:oklch(99% 0.005 80 / 0.96); border:1px solid oklch(75% 0.05 75 / 0.3); border-radius:24px; box-shadow:0 16px 44px oklch(20% 0.02 60 / 0.14); box-sizing:border-box; padding:clamp(16px,3vw,26px) clamp(16px,3vw,22px) clamp(14px,2.4vw,18px); display:flex; flex-direction:column; min-height:clamp(190px,42vw,420px);">
-<sc-if value="{{ notChatting }}">
+<sc-if value="{{ showChooseTabs }}">
+        <div class="hhw-choose" style="text-align:left; margin-bottom:14px;">
+          <div style="font-size:clamp(16px,2vw,19px); font-weight:700; color:oklch(24% 0.02 60);">{{ iw.choose_title }}</div>
+          <div style="font-size:13px; color:oklch(48% 0.02 60); margin:3px 0 10px;">{{ iw.choose_sub }}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <sc-for list="{{ chooseTabs }}" as="ct" hint-placeholder-count="4">
+              <div onClick="{{ ct.onClick }}" style="{{ ct.style }}"><div style="font-size:24px; line-height:1;">{{ ct.icon }}</div><div style="font-size:14.5px; font-weight:700; margin-top:6px; line-height:1.25;">{{ ct.label }}</div></div>
+            </sc-for>
+          </div>
+          <div onClick="{{ onChooseOther }}" style="margin-top:10px; font-size:13px; color:oklch(45% 0.03 60); text-decoration:underline; cursor:pointer; text-align:center;">{{ iw.other }}</div>
+        </div>
+</sc-if>
+<sc-if value="{{ greetOn }}">
         <div class="hhw-greet" style="display:flex; align-items:flex-start; gap:10px; text-align:left; margin-bottom:16px;">
           <div style="font-size:19px; flex-shrink:0; margin-top:1px;">✨</div>
           <div>
@@ -200,7 +212,7 @@
         <div class="hhw-spacer" style="flex:1;"></div>
 
         <div style="display:flex; align-items:center; gap:8px; background:white; border:1px solid oklch(82% 0.02 70); border-radius:18px; padding:clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(16px,2.4vw,22px); box-sizing:border-box;">
-          <input value="{{ welcomeQuery }}" onChange="{{ onWelcomeQuery }}" onKeyDown="{{ onWelcomeKeyDown }}" placeholder="{{ w.placeholder }}" style="flex:1; min-width:0; width:0; border:none; outline:none; font-size:clamp(13.5px,1.7vw,16px); font-family:inherit; background:transparent; color:oklch(20% 0.02 60);" />
+          <input value="{{ welcomeQuery }}" onChange="{{ onWelcomeQuery }}" onKeyDown="{{ onWelcomeKeyDown }}" placeholder="{{ inputPlaceholder }}" style="flex:1; min-width:0; width:0; border:none; outline:none; font-size:clamp(13.5px,1.7vw,16px); font-family:inherit; background:transparent; color:oklch(20% 0.02 60);" />
           <div onClick="{{ onWelcomeSubmit }}" title="{{ w.sendTitle }}" style="width:clamp(38px,5vw,48px); height:clamp(38px,5vw,48px); border-radius:50%; background:{{ welcomeSendBg }}; color:white; display:flex; align-items:center; justify-content:center; cursor:{{ welcomeSendCursor }}; flex-shrink:0; transition:background .2s;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         </div>
       </div>
@@ -725,14 +737,14 @@ const LEAD_I18N = {
   it: { title: "Lascia i tuoi contatti", sub: "Controlla le tue esigenze qui sotto, modificale se serve e indica almeno un modo per contattarti.", needs: "Le tue esigenze", name: "Nome (facoltativo)", phone: "Telefono", line: "ID LINE", whatsapp: "WhatsApp", email: "Email", prefer: "Modo di contatto preferito", pPhone: "Telefono", pLine: "LINE", pWa: "WhatsApp", pEmail: "Email", consent: "Acconsento che huahin.properties conservi questi dati e mi contatti per questa richiesta.", send: "Invia al team", skip: "Non ora", errNeed: "Indica almeno un modo per contattarti.", errConsent: "Spunta prima il consenso.", errFail: "Invio non riuscito. Riprova.", thanks: "Grazie — i tuoi dati sono salvati e il team ti contatterà quando ci sarà un immobile adatto." },
 };
 const INTENT_I18N = {
-  th: { ask: "คุณต้องการอะไร? (แตะเพื่อยืนยัน)", buy: "ซื้อทรัพย์", rent: "เช่าทรัพย์", sell: "ฝากขายทรัพย์ของฉัน", rentout: "ฝากให้เช่าทรัพย์ของฉัน", say_buy: "ฉันต้องการซื้อทรัพย์", say_rent: "ฉันต้องการเช่าทรัพย์", say_sell: "ฉันต้องการฝากขายทรัพย์ของฉัน", say_rentout: "ฉันต้องการฝากให้เช่าทรัพย์ของฉัน", list_sell: "ไปหน้าฝากขายทรัพย์", list_rentout: "ไปหน้าฝากให้เช่าทรัพย์", change: "เปลี่ยนความต้องการ" },
-  en: { ask: "What do you want to do? (tap to confirm)", buy: "Buy a property", rent: "Rent a property", sell: "Sell my property", rentout: "Rent out my property", say_buy: "I want to buy a property", say_rent: "I want to rent a property", say_sell: "I want to sell my property", say_rentout: "I want to rent out my property", list_sell: "Go to the sell-my-property page", list_rentout: "Go to the rent-out page", change: "Change" },
-  ru: { ask: "Что вы хотите сделать? (нажмите для подтверждения)", buy: "Купить объект", rent: "Арендовать объект", sell: "Продать мой объект", rentout: "Сдать мой объект", say_buy: "Я хочу купить объект", say_rent: "Я хочу арендовать объект", say_sell: "Я хочу продать мой объект", say_rentout: "Я хочу сдать мой объект в аренду", list_sell: "Перейти к странице продажи", list_rentout: "Перейти к странице сдачи в аренду", change: "Изменить" },
-  zh: { ask: "您想做什么？（点击确认）", buy: "购买房产", rent: "租赁房产", sell: "出售我的房产", rentout: "出租我的房产", say_buy: "我想购买房产", say_rent: "我想租房", say_sell: "我想出售我的房产", say_rentout: "我想出租我的房产", list_sell: "前往委托出售页面", list_rentout: "前往委托出租页面", change: "更改" },
-  de: { ask: "Was möchten Sie tun? (zum Bestätigen antippen)", buy: "Immobilie kaufen", rent: "Immobilie mieten", sell: "Meine Immobilie verkaufen", rentout: "Meine Immobilie vermieten", say_buy: "Ich möchte eine Immobilie kaufen", say_rent: "Ich möchte eine Immobilie mieten", say_sell: "Ich möchte meine Immobilie verkaufen", say_rentout: "Ich möchte meine Immobilie vermieten", list_sell: "Zur Verkaufsseite", list_rentout: "Zur Vermietungsseite", change: "Ändern" },
-  no: { ask: "Hva vil du gjøre? (trykk for å bekrefte)", buy: "Kjøpe eiendom", rent: "Leie eiendom", sell: "Selge eiendommen min", rentout: "Leie ut eiendommen min", say_buy: "Jeg vil kjøpe en eiendom", say_rent: "Jeg vil leie en eiendom", say_sell: "Jeg vil selge eiendommen min", say_rentout: "Jeg vil leie ut eiendommen min", list_sell: "Gå til salgssiden", list_rentout: "Gå til utleiesiden", change: "Endre" },
-  fr: { ask: "Que souhaitez-vous faire ? (touchez pour confirmer)", buy: "Acheter un bien", rent: "Louer un bien", sell: "Vendre mon bien", rentout: "Mettre mon bien en location", say_buy: "Je souhaite acheter un bien", say_rent: "Je souhaite louer un bien", say_sell: "Je souhaite vendre mon bien", say_rentout: "Je souhaite mettre mon bien en location", list_sell: "Aller à la page de vente", list_rentout: "Aller à la page de location", change: "Modifier" },
-  it: { ask: "Cosa desideri fare? (tocca per confermare)", buy: "Comprare un immobile", rent: "Affittare un immobile", sell: "Vendere il mio immobile", rentout: "Affittare il mio immobile", say_buy: "Voglio comprare un immobile", say_rent: "Voglio affittare un immobile", say_sell: "Voglio vendere il mio immobile", say_rentout: "Voglio mettere in affitto il mio immobile", list_sell: "Vai alla pagina di vendita", list_rentout: "Vai alla pagina di affitto", change: "Cambia" },
+  th: { pick_first: "เลือกด้านบนก่อน แล้วพิมพ์คุยต่อได้", choose_title: "คุณต้องการทำอะไรกับเรา?", choose_sub: "เลือกหนึ่งข้อเพื่อเริ่ม — ระบบจะถามข้อมูลที่ตรงกับคุณ", other: "สอบถามเรื่องอื่น", ask: "คุณต้องการอะไร? (แตะเพื่อยืนยัน)", buy: "ซื้อทรัพย์", rent: "เช่าทรัพย์", sell: "ฝากขายทรัพย์ของฉัน", rentout: "ฝากให้เช่าทรัพย์ของฉัน", say_buy: "ฉันต้องการซื้อทรัพย์", say_rent: "ฉันต้องการเช่าทรัพย์", say_sell: "ฉันต้องการฝากขายทรัพย์ของฉัน", say_rentout: "ฉันต้องการฝากให้เช่าทรัพย์ของฉัน", list_sell: "ไปหน้าฝากขายทรัพย์", list_rentout: "ไปหน้าฝากให้เช่าทรัพย์", change: "เปลี่ยนความต้องการ" },
+  en: { pick_first: "Choose above first, then type to continue", choose_title: "How can we help you?", choose_sub: "Pick one to start — we will ask the right questions", other: "Something else", ask: "What do you want to do? (tap to confirm)", buy: "Buy a property", rent: "Rent a property", sell: "Sell my property", rentout: "Rent out my property", say_buy: "I want to buy a property", say_rent: "I want to rent a property", say_sell: "I want to sell my property", say_rentout: "I want to rent out my property", list_sell: "Go to the sell-my-property page", list_rentout: "Go to the rent-out page", change: "Change" },
+  ru: { pick_first: "Сначала выберите выше, затем пишите", choose_title: "Чем мы можем помочь?", choose_sub: "Выберите один пункт — мы зададим подходящие вопросы", other: "Другое", ask: "Что вы хотите сделать? (нажмите для подтверждения)", buy: "Купить объект", rent: "Арендовать объект", sell: "Продать мой объект", rentout: "Сдать мой объект", say_buy: "Я хочу купить объект", say_rent: "Я хочу арендовать объект", say_sell: "Я хочу продать мой объект", say_rentout: "Я хочу сдать мой объект в аренду", list_sell: "Перейти к странице продажи", list_rentout: "Перейти к странице сдачи в аренду", change: "Изменить" },
+  zh: { pick_first: "请先在上方选择，再继续输入", choose_title: "我们能为您做什么？", choose_sub: "请选择一项开始 — 我们会询问相应的问题", other: "其他咨询", ask: "您想做什么？（点击确认）", buy: "购买房产", rent: "租赁房产", sell: "出售我的房产", rentout: "出租我的房产", say_buy: "我想购买房产", say_rent: "我想租房", say_sell: "我想出售我的房产", say_rentout: "我想出租我的房产", list_sell: "前往委托出售页面", list_rentout: "前往委托出租页面", change: "更改" },
+  de: { pick_first: "Zuerst oben wählen, dann weiterschreiben", choose_title: "Wie können wir helfen?", choose_sub: "Wählen Sie eine Option — wir stellen die passenden Fragen", other: "Etwas anderes", ask: "Was möchten Sie tun? (zum Bestätigen antippen)", buy: "Immobilie kaufen", rent: "Immobilie mieten", sell: "Meine Immobilie verkaufen", rentout: "Meine Immobilie vermieten", say_buy: "Ich möchte eine Immobilie kaufen", say_rent: "Ich möchte eine Immobilie mieten", say_sell: "Ich möchte meine Immobilie verkaufen", say_rentout: "Ich möchte meine Immobilie vermieten", list_sell: "Zur Verkaufsseite", list_rentout: "Zur Vermietungsseite", change: "Ändern" },
+  no: { pick_first: "Velg ovenfor først, deretter skriv videre", choose_title: "Hva kan vi hjelpe deg med?", choose_sub: "Velg ett alternativ — vi stiller de riktige spørsmålene", other: "Noe annet", ask: "Hva vil du gjøre? (trykk for å bekrefte)", buy: "Kjøpe eiendom", rent: "Leie eiendom", sell: "Selge eiendommen min", rentout: "Leie ut eiendommen min", say_buy: "Jeg vil kjøpe en eiendom", say_rent: "Jeg vil leie en eiendom", say_sell: "Jeg vil selge eiendommen min", say_rentout: "Jeg vil leie ut eiendommen min", list_sell: "Gå til salgssiden", list_rentout: "Gå til utleiesiden", change: "Endre" },
+  fr: { pick_first: "Choisissez d'abord ci-dessus, puis écrivez", choose_title: "Comment pouvons-nous vous aider ?", choose_sub: "Choisissez une option — nous poserons les bonnes questions", other: "Autre demande", ask: "Que souhaitez-vous faire ? (touchez pour confirmer)", buy: "Acheter un bien", rent: "Louer un bien", sell: "Vendre mon bien", rentout: "Mettre mon bien en location", say_buy: "Je souhaite acheter un bien", say_rent: "Je souhaite louer un bien", say_sell: "Je souhaite vendre mon bien", say_rentout: "Je souhaite mettre mon bien en location", list_sell: "Aller à la page de vente", list_rentout: "Aller à la page de location", change: "Modifier" },
+  it: { pick_first: "Scegli prima qui sopra, poi scrivi", choose_title: "Come possiamo aiutarti?", choose_sub: "Scegli un'opzione — faremo le domande giuste", other: "Altro", ask: "Cosa desideri fare? (tocca per confermare)", buy: "Comprare un immobile", rent: "Affittare un immobile", sell: "Vendere il mio immobile", rentout: "Affittare il mio immobile", say_buy: "Voglio comprare un immobile", say_rent: "Voglio affittare un immobile", say_sell: "Voglio vendere il mio immobile", say_rentout: "Voglio mettere in affitto il mio immobile", list_sell: "Vai alla pagina di vendita", list_rentout: "Vai alla pagina di affitto", change: "Cambia" },
 };
 const WELCOME_LOGIN = {
   th: ["✅ ล็อกอินแอดมินอยู่ → เข้าหลังบ้าน", "✅ ล็อกอินอยู่ → ไปแดชบอร์ดของฉัน"],
@@ -809,6 +821,7 @@ class Component extends DCLogic {
       }
     } catch (e) {}
     if (isSearch) { window.location.href = "Search Results.dc.html?q=" + encodeURIComponent(q); return; }
+    if (!this.state.wIntent && !(this.state.wMsgs && this.state.wMsgs.length)) { this.setState({ wNudge: true }); return; }
     this.welcomeSend(q);
   }
   _statusStyle(kind) {
@@ -891,7 +904,7 @@ class Component extends DCLogic {
     mobileMenuOpen: false,
     showGate: false, gatePassword: "", gateError: "",
     showWelcome: true, welcomeCheckedLogin: false, welcomeIsAdmin: false,
-    welcomeQuery: "", wMsgs: [], wBusy: false, wcName: "", wcPhone: "", wcLine: "", wcWa: "", wcEmail: "", wcPref: "", wcNeeds: "", wcConsent: false, wcError: "", wcBusy: false, wcDone: false, wcSkipped: false, wcShown: false, wIntent: "", welcomeDismissing: false, welcomeSuggestOpen: false,
+    welcomeQuery: "", wMsgs: [], wBusy: false, wcName: "", wcPhone: "", wcLine: "", wcWa: "", wcEmail: "", wcPref: "", wcNeeds: "", wcConsent: false, wcError: "", wcBusy: false, wcDone: false, wcSkipped: false, wcShown: false, wIntent: "", wNudge: false, welcomeDismissing: false, welcomeSuggestOpen: false,
     wantValue: "sale",
     keyword: "",
     areaValue: "",
@@ -1229,6 +1242,11 @@ class Component extends DCLogic {
       showLeadChip: (this.state.wIntent === "buy" || this.state.wIntent === "rent") && (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2 && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
       onLeadChip: () => this.openLeadCard(),
       iw,
+      showChooseTabs: !this.state.wIntent && !(this.state.wMsgs || []).length,
+      greetOn: !!this.state.wIntent && !(this.state.wMsgs || []).length,
+      inputPlaceholder: (!this.state.wIntent && !(this.state.wMsgs || []).length) ? iw.pick_first : w.placeholder,
+      chooseTabs: [["buy", "🏡"], ["rent", "🔑"], ["sell", "💰"], ["rentout", "📋"]].map(([k, icon]) => ({ icon, label: iw[k], onClick: () => { this.markWelcomeSeen(); this.setState({ wIntent: k, wNudge: false }); this.welcomeSend(iw["say_" + k]); }, style: "cursor:pointer; text-align:center; padding:14px 8px; border-radius:14px; background:white; color:oklch(28% 0.13 25); border:2px solid " + (this.state.wNudge ? "oklch(55% 0.2 25)" : "oklch(72% 0.07 70 / 0.7)") + "; box-shadow:0 2px 8px oklch(20% 0.02 60 / 0.08);" })),
+      onChooseOther: () => this.setState({ wIntent: "other", wNudge: false }),
       intentNow: iw[this.state.wIntent] || "",
       showIntentChips: !this.state.wIntent && !this.state.wBusy && (this.state.wMsgs || []).some((m) => m.role === "assistant"),
       intentOptions: ["buy", "rent", "sell", "rentout"].map((k) => ({ label: iw[k], onClick: () => { this.setState({ wIntent: k }); this.welcomeSend(iw["say_" + k]); } })),
