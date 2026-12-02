@@ -1020,7 +1020,7 @@ export function hasSiteBypass() {
 // The security rules protect one document in this collection (projectDashboard), and Firestore cannot prove that to a
 // whole-collection query — so listing "siteContent" is refused for everyone (homepage AND admin). Read the public
 // documents one by one instead: the hero photo and the three area cards.
-const SITE_CONTENT_PUBLIC_IDS = ["hero", "area-hua-hin", "area-pranburi", "area-cha-am", "collection-villa", "collection-beachfront", "collection-mountain", "collection-investment", "collection-family", "collection-luxury"];
+const SITE_CONTENT_PUBLIC_IDS = ["hero", "area-hua-hin", "area-pranburi", "area-cha-am", "collection-villa", "collection-beachfront", "collection-mountain", "collection-investment", "collection-family", "collection-luxury", "homeSections"];
 export async function fetchSiteContent() {
   const byId = {};
   await Promise.all(SITE_CONTENT_PUBLIC_IDS.map(async (id) => {
@@ -1030,6 +1030,13 @@ export async function fetchSiteContent() {
     } catch (e) { console.warn("siteContent/" + id + " read failed:", e); }
   }));
   return byId;
+}
+
+// Homepage section on/off switches (e.g. { showMap: false }). Missing flag = shown.
+export async function saveHomeSections(patch) {
+  const existing = await db().collection("siteContent").doc("homeSections").get();
+  const prior = existing.exists ? existing.data() : {};
+  await setDoc("siteContent", "homeSections", { ...prior, ...patch });
 }
 
 export async function saveSiteContentText(id, desc) {

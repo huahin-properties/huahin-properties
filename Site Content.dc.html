@@ -101,6 +101,16 @@
       </div>
     </sc-for>
 
+    <!-- HOMEPAGE SECTIONS ON/OFF -->
+    <div style="background:oklch(99% 0.005 80); border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:20px; margin-bottom:20px;">
+      <div style="font-family:'Playfair Display',serif; font-size:18px; color:oklch(20% 0.02 60); margin-bottom:6px;">เปิด/ซ่อน ส่วนบนหน้าแรก</div>
+      <div style="font-size:13px; color:oklch(50% 0.02 60); margin-bottom:14px;">กล่องแผนที่ ("สำรวจบนแผนที่") ตอนนี้ยังเป็นที่เว้นไว้ เขียนว่า "เร็วๆ นี้" ซ่อนไว้ก่อนได้ แล้วค่อยเปิดเมื่อแผนที่พร้อม</div>
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <div onClick="{{ onToggleMap }}" style="{{ mapToggleStyle }}">{{ mapToggleLabel }}</div>
+        <div style="font-size:14px; font-weight:600; color:{{ mapStatusColor }};">{{ mapStatus }}</div>
+      </div>
+    </div>
+
     <!-- CURATED COLLECTION TILES (homepage "ชุดทรัพย์คัดสรร") -->
     <div style="background:oklch(99% 0.005 80); border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:20px; margin-bottom:20px;">
       <div style="font-family:'Playfair Display',serif; font-size:18px; color:oklch(20% 0.02 60); margin-bottom:6px;">ชุดทรัพย์คัดสรร (6 กล่องบนหน้าแรก)</div>
@@ -454,7 +464,7 @@ class Component extends DCLogic {
     heroUrl: "", heroUploading: false,
     areaContent: {}, uploadingAreaId: null,
     descDrafts: {},
-    pendingPhoto: {}, photoStatus: {}, descStatus: {},
+    pendingPhoto: {}, photoStatus: {}, descStatus: {}, mapStatus: null, mapBusy: false,
     saveMsg: "",
     accUsername: "", accPassword: "", accEmail: "", accPhone: "", accMsg: "",
     fbFooter: "", fbFooterMsg: "",
@@ -857,6 +867,23 @@ class Component extends DCLogic {
     }
   }
 
+  async toggleMapSection() {
+    if (this.state.mapBusy) return;
+    const showNow = (((this.state.areaContent.homeSections || {}).showMap) !== false);
+    const next = !showNow;
+    this.setState({ mapBusy: true, mapStatus: { kind: "info", text: "⏳ กำลังบันทึก…" } });
+    try {
+      await this._fb.saveHomeSections({ showMap: next });
+      const fresh = await this._fb.fetchSiteContent();
+      const saved = ((fresh.homeSections || {}).showMap) !== false;
+      if (saved !== next) throw new Error("บันทึกแล้วแต่อ่านกลับไม่ตรง");
+      this.setState((s) => ({ areaContent: { ...s.areaContent, homeSections: { ...(s.areaContent.homeSections || {}), showMap: next } }, mapStatus: { kind: "ok", text: next ? "✅ เปิดแล้ว — หน้าแรกจะแสดงกล่องแผนที่" : "✅ ซ่อนแล้ว — หน้าแรกจะไม่แสดงกล่องแผนที่ (รีเฟรชหน้าแรกเพื่อดู)" } }));
+    } catch (e) {
+      console.warn("Map toggle failed:", e);
+      this.setState({ mapStatus: { kind: "err", text: "❌ บันทึกไม่สำเร็จ: " + ((e && (e.message || e.code)) || "ไม่ทราบสาเหตุ") } });
+    } finally { this.setState({ mapBusy: false }); }
+  }
+
   async saveAreaDesc(areaId) {
     const desc = this.state.descDrafts[areaId];
     const set = (kind, text) => this.setState((s) => ({ descStatus: { ...s.descStatus, [areaId]: text ? { kind, text } : null } }));
@@ -878,6 +905,8 @@ class Component extends DCLogic {
 
     const stColor = (k) => k === "ok" ? "oklch(40% 0.14 145)" : k === "err" ? "oklch(50% 0.2 25)" : "oklch(40% 0.03 60)";
     const heroPendingUrl = this.state.pendingPhoto.hero || "";
+    const mapShown = (((this.state.areaContent.homeSections || {}).showMap) !== false);
+    const mapSt = this.state.mapStatus || {};
     const COLS = [["villa", "พูลวิลล่า"], ["beachfront", "ริมชายหาด"], ["mountain", "วิวเขา"], ["investment", "เพื่อการลงทุน"], ["family", "บ้านครอบครัว"], ["luxury", "บ้านหรู"]];
     const colTiles = COLS.map(([k, label]) => {
       const key = "collection-" + k;
@@ -943,6 +972,11 @@ class Component extends DCLogic {
       heroStatus: (this.state.photoStatus.hero || {}).text || "",
       heroStatusColor: stColor((this.state.photoStatus.hero || {}).kind),
       areas,
+      onToggleMap: () => this.toggleMapSection(),
+      mapToggleLabel: mapShown ? "🙈 ซ่อนกล่องแผนที่" : "👁 เปิดกล่องแผนที่",
+      mapToggleStyle: { display: "inline-flex", alignItems: "center", padding: "10px 20px", borderRadius: "100px", fontSize: "14px", fontWeight: 600, cursor: "pointer", background: mapShown ? "oklch(40% 0.14 20)" : "oklch(22% 0.02 60)", color: "#fff" },
+      mapStatus: mapSt.text || (mapShown ? "สถานะ: กำลังแสดงบนหน้าแรก" : "สถานะ: ซ่อนอยู่"),
+      mapStatusColor: mapSt.kind === "ok" ? "oklch(40% 0.14 145)" : mapSt.kind === "err" ? "oklch(50% 0.2 25)" : "oklch(40% 0.03 60)",
       colTiles,
       accUsername: this.state.accUsername, onAccUsername: (e) => this.setState({ accUsername: e.target.value }),
       accPassword: this.state.accPassword, onAccPassword: (e) => this.setState({ accPassword: e.target.value }),

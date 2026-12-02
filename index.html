@@ -467,6 +467,7 @@
   </div>
 
   <!-- ============ PROPERTY MAP ============ -->
+  <sc-if value="{{ showMapSection }}">
   <div style="padding:clamp(32px,5vw,64px) clamp(20px,4vw,56px);">
     <div style="max-width:1000px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:28px; align-items:center;">
       <div>
@@ -477,6 +478,7 @@
       <div style="aspect-ratio:16/10; border-radius:12px; background:oklch(93% 0.02 220); display:flex; align-items:center; justify-content:center; color:oklch(50% 0.03 220); font-size:13px; text-align:center; padding:20px;">🗺️ {{ t.map_placeholder }}</div>
     </div>
   </div>
+  </sc-if>
 
   <!-- ============ TALK HUB (3 separate systems) ============ -->
   <div style="padding:clamp(32px,5vw,56px) clamp(20px,4vw,56px); background:oklch(96% 0.015 75);">
@@ -1190,6 +1192,7 @@ class Component extends DCLogic {
       onFeaturedPrevPage: () => this.goToPage(Math.max(1, featuredPage - 1)),
       onFeaturedNextPage: () => this.goToPage(Math.min(totalFeaturedPages, featuredPage + 1)),
       areaCards,
+      showMapSection: !((sc.homeSections || {}).showMap === false),
       hasProjects: false, noProjects: true,
       quickActions: (() => {
         const qa = {
