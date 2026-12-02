@@ -23,10 +23,9 @@
     var c = cur(), cd = LANGS.filter(function (l) { return l[0] === c; })[0] || LANGS[0];
     var st = document.createElement("style");
     st.textContent =
-      "#hh-lang-fab{position:fixed;top:calc(88px + env(safe-area-inset-top,0px));right:10px;z-index:2147483000;font-family:'Work Sans',system-ui,sans-serif}" +
-      "body:has(.hhw-wrap) #hh-lang-fab{top:calc(8px + env(safe-area-inset-top,0px));right:12px}" +
-      "#hh-lang-fab .b{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:100px;background:#fff;border:1px solid rgba(0,0,0,.14);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}" +
-      "#hh-lang-fab .m{position:absolute;right:0;top:46px;min-width:160px;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.25);overflow:hidden;display:none}" +
+      "#hh-lang-fab{position:fixed;top:calc(24px + env(safe-area-inset-top,0px));right:82px;z-index:2147483000;font-family:'Work Sans',system-ui,sans-serif}" +
+            "#hh-lang-fab .b{display:flex;align-items:center;gap:6px;height:32px;padding:0 9px;border-radius:100px;background:#fff;border:1px solid rgba(0,0,0,.14);box-shadow:0 3px 10px rgba(0,0,0,.18);cursor:pointer}" +
+      "#hh-lang-fab .m{position:absolute;right:-60px;top:38px;min-width:160px;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.25);overflow:hidden;display:none}" +
       "#hh-lang-fab.open .m{display:block}" +
       "#hh-lang-fab .i{display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14px;color:#2a2420;cursor:pointer}" +
       "#hh-lang-fab .i:hover,#hh-lang-fab .i.on{background:#f4ece4}" +
@@ -34,7 +33,7 @@
     document.head.appendChild(st);
     var d = document.createElement("div");
     d.id = "hh-lang-fab";
-    d.innerHTML = '<div class="b" role="button" aria-label="Language" aria-haspopup="listbox">' + flag(cd[2], 26, 18) + '<span style="font-size:10px;color:#6b5f55;">▾</span></div><div class="m" role="listbox">' +
+    d.innerHTML = '<div class="b" role="button" aria-label="Language" aria-haspopup="listbox">' + flag(cd[2], 22, 15) + '<span style="font-size:10px;color:#6b5f55;">▾</span></div><div class="m" role="listbox">' +
       LANGS.map(function (l) { return '<div class="i' + (l[0] === c ? " on" : "") + '" role="option" data-l="' + l[0] + '">' + flag(l[2], 24, 16) + "<span>" + l[1] + "</span></div>"; }).join("") + "</div>";
     d.addEventListener("click", function (e) {
       var item = e.target.closest ? e.target.closest(".i") : null;
