@@ -160,6 +160,15 @@ export async function receptionTurn({ system, messages, customerText, seedMessag
   return data;
 }
 
+// Unified Contact Store (step 3) — the visitor leaves name / phone / LINE / e-mail with explicit consent.
+// Server: functions/contact-capture-fn.js (captureContact). Never creates a `leads` document.
+export async function captureContact(payload) {
+  await getVisitorId(); // callable requires an authenticated caller
+  const fn = (await functionsAsync()).httpsCallable("captureContact");
+  const { data } = await fn(payload || {});
+  return data; // { ok, conversationId }
+}
+
 // C4.3 Phase 2A-2 — READ-ONLY fetch of the visitor's own property draft.
 //
 // Used only to restore the Progress indicator after a page reload. Sends NO

@@ -917,6 +917,9 @@ function rxLog(fields) {
   } catch (e) { /* logging must never break a turn */ }
 }
 
+// captureContact — Unified Contact Store step 2 (own module: functions/contact-capture-fn.js)
+exports.captureContact = require("./contact-capture-fn").captureContact;
+
 // receptionTurn: the ONLY write path for Reception AI conversations.
 //
 // Why a callable and not a client write: firestore.rules sets
