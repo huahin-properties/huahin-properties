@@ -124,6 +124,7 @@
       </div>
 
 </sc-if>
+      <sc-if value="{{ chatting }}"><div style="height:12px; flex-shrink:0;"></div></sc-if>
       <div class="hhw-card" style="width:100%; max-width:780px; background:oklch(99% 0.005 80 / 0.96); border:1px solid oklch(75% 0.05 75 / 0.3); border-radius:24px; box-shadow:0 16px 44px oklch(20% 0.02 60 / 0.14); box-sizing:border-box; padding:clamp(16px,3vw,26px) clamp(16px,3vw,22px) clamp(14px,2.4vw,18px); display:flex; flex-direction:column; min-height:clamp(190px,42vw,420px);">
 <sc-if value="{{ notChatting }}">
         <div class="hhw-greet" style="display:flex; align-items:flex-start; gap:10px; text-align:left; margin-bottom:16px;">
@@ -629,7 +630,7 @@
     </div>
   </sc-if>
 
-<sc-if value="{{ showRail }}"><dc-import name="ContactRail" hint-size="0,0"></dc-import></sc-if>
+<sc-if value="{{ showRail }}"><div style="visibility:{{ railVis }};"><dc-import name="ContactRail" hint-size="0,0"></dc-import></div></sc-if>
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
@@ -835,6 +836,7 @@ class Component extends DCLogic {
       showDevBar: this.state.showDevBar,
       showGate: this.state.showGate,
       showRail: !this.state.showGate,
+      railVis: this.state.showWelcome ? "hidden" : "visible",
       showChrome: !this.state.showGate && !(this.state.showWelcome && !this.state.isLoggedIn),
       gatePassword: this.state.gatePassword,
       gateInputRef: (el) => { this._gateInputEl = el; },

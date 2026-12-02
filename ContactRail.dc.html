@@ -508,7 +508,18 @@ class Component extends DCLogic {
         const data = await res.json();
         reply = data.completion || "";
       }
-      return { text: this._cleanReply(reply), links: this._extractLinks(reply, this._detectLang(text), null) };
+      const clean = this._cleanReply(reply);
+      const links = this._extractLinks(reply, this._detectLang(text), null);
+      // Mirror the exchange into the main chat panel's own history so both views show one conversation.
+      try {
+        const userB = this._buildBubble("user", text);
+        const aiB = { ...this._buildBubble("assistant", clean), links };
+        const seed = this.state.chatMessages.length ? this.state.chatMessages : [];
+        const next = [...seed, userB, aiB];
+        this.setState({ chatMessages: next });
+        this._persistHistory(next);
+      } catch (e) {}
+      return { text: clean, links };
     };
     if (window.__hhPendingChat) setTimeout(() => this._onOpenChatWithText(), 400);
     this._onResize = () => this.setState({ isMobile: window.innerWidth < 640 });
