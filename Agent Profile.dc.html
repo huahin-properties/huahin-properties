@@ -16,10 +16,10 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <title>เว็บไซต์ทรัพย์ของฉัน — huahin.properties</title>
+  <title>เว็บไซต์บ้านของฉัน — huahin.properties</title>
   <meta property="og:site_name" content="huahin.properties">
-  <meta property="og:title" content="เว็บไซต์ทรัพย์ส่วนตัว — huahin.properties">
-  <meta property="og:description" content="ดูรายการทรัพย์และติดต่อโดยตรงผ่าน huahin.properties">
+  <meta property="og:title" content="เว็บไซต์บ้านส่วนตัว — huahin.properties">
+  <meta property="og:description" content="ดูรายการบ้านและติดต่อโดยตรงผ่าน huahin.properties">
   <meta property="og:image" content="https://huahin.properties/logo.png">
   <link rel="icon" type="image/png" href="./logo.png">
   <style>
@@ -269,11 +269,11 @@ const UI_I18N = {
     allZones: "ทุกโซน", allBeds: "ห้องนอนทั้งหมด", bed1: "1+ ห้องนอน", bed2: "2+ ห้องนอน", bed3: "3+ ห้องนอน", bed4: "4+ ห้องนอน",
     allPrices: "ทุกช่วงราคา", under5: "ต่ำกว่า 5 ล้าน", p5to10: "5-10 ล้าน", p10to20: "10-20 ล้าน", over20: "มากกว่า 20 ล้าน",
     bedrooms: "ห้องนอน", bathrooms: "ห้องน้ำ", sqm: "ตร.ม.", contact: "ติดต่อสอบถาม", chatBtn: "แชทสอบถาม", close: "ปิด",
-    shareTooltip: "แชร์", addPropertyTooltip: "เพิ่มทรัพย์", myMapTooltip: "แผนที่ทรัพย์ของฉัน", settingsTooltip: "ตั้งค่า", logoutTooltip: "ออกจากระบบ",
-    aboutLabel: "เกี่ยวกับ", editSaveBtn: "แก้ไขและบันทึก", myMapTitle: "🔒 แผนที่ทรัพย์ของฉัน (ส่วนตัว)", myMapDesc: "แสดงพิกัดจริงของทุกทรัพย์ที่คุณลงไว้ — ไม่แสดงต่อสาธารณะ เห็นเฉพาะคุณ",
+    shareTooltip: "แชร์", addPropertyTooltip: "เพิ่มบ้าน", myMapTooltip: "แผนที่บ้านของฉัน", settingsTooltip: "ตั้งค่า", logoutTooltip: "ออกจากระบบ",
+    aboutLabel: "เกี่ยวกับ", editSaveBtn: "แก้ไขและบันทึก", myMapTitle: "🔒 แผนที่บ้านของฉัน (ส่วนตัว)", myMapDesc: "แสดงพิกัดจริงของทุกบ้านที่คุณลงไว้ — ไม่แสดงต่อสาธารณะ เห็นเฉพาะคุณ",
     filterModalTitle: "กรองตัวเลือก", viewResults: "ดูผลลัพธ์",
-    allProperties: "ทรัพย์ทั้งหมด", noProperties: "ยังไม่มีทรัพย์ที่โพสต์", perMonth: "/เดือน", personalSite: "เว็บไซต์ส่วนตัวของ", filterProperties: "กรองทรัพย์", poweredBy: "ขับเคลื่อนโดย",
-    forSale: "ประกาศขาย", forRent: "ประกาศเช่า", greeting: "สวัสดีค่ะ/ครับ สนใจทรัพย์ของ{name}สอบถามได้เลยค่ะ/ครับ" },
+    allProperties: "บ้านทั้งหมด", noProperties: "ยังไม่มีบ้านที่โพสต์", perMonth: "/เดือน", personalSite: "เว็บไซต์ส่วนตัวของ", filterProperties: "กรองบ้าน", poweredBy: "ขับเคลื่อนโดย",
+    forSale: "ประกาศขาย", forRent: "ประกาศเช่า", greeting: "สวัสดีค่ะ/ครับ สนใจบ้านของ{name}สอบถามได้เลยค่ะ/ครับ" },
   en: { allTypes: "All types", villa: "Pool Villa", house: "House", condo: "Condo", land: "Land", commercial: "Commercial",
     allZones: "All zones", allBeds: "All bedrooms", bed1: "1+ bed", bed2: "2+ beds", bed3: "3+ beds", bed4: "4+ beds",
     allPrices: "All prices", under5: "Under ฿5M", p5to10: "฿5-10M", p10to20: "฿10-20M", over20: "Over ฿20M",
@@ -635,7 +635,7 @@ class Component extends DCLogic {
     const canSocialLinks = isTrial || tier === "pro" || tier === "agency" || tier === "level3" || tier === "level4";
     const brandColor = "oklch(40% 0.13 25)";
     const theme = (canCustomTheme && lister.themeColor) ? lister.themeColor : brandColor;
-    const displayName = lister.displayName || lister.name || "เจ้าของทรัพย์";
+    const displayName = lister.displayName || lister.name || "เจ้าของบ้าน";
     const areaLabels = AREA_LABELS_BY_LANG[this.state.lang] || AREA_LABELS_BY_LANG.th;
     const t = UI_I18N[this.state.lang] || UI_I18N.th;
     const typeLabels = { villa: t.villa, house: t.house, condo: t.condo, land: t.land, commercial: t.commercial };
@@ -689,7 +689,7 @@ class Component extends DCLogic {
       isVerifiedVip: !!lister.vipTier,
       vipBadgeLabel: { silver: "🥈 Verified VIP", gold: "🥇 Verified VIP", diamond: "💎 Verified VIP" }[lister.vipTier] || "",
       vipBadgeStyle: { fontSize: "12px", fontWeight: "700", padding: "4px 12px", borderRadius: "100px", background: "oklch(30% 0.02 60)", color: "oklch(85% 0.13 95)" },
-      displayName, propCountLabel: `${properties.length} ${this.state.lang === "th" ? "รายการทรัพย์" : t.allProperties}`,
+      displayName, propCountLabel: `${properties.length} ${this.state.lang === "th" ? "รายการบ้าน" : t.allProperties}`,
       hasBio: !!(lister.bioText && (typeof lister.bioText === "object" ? (lister.bioText[this.state.lang] || lister.bioText.en || lister.bioText.th) : lister.bioText.trim())),
       bioText: (lister.bioText && typeof lister.bioText === "object") ? (lister.bioText[this.state.lang] || lister.bioText.en || lister.bioText.th || "") : (lister.bioText || ""),
       socialIcons: [

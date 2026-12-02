@@ -85,7 +85,7 @@
       <div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:18px; word-break:break-all;">{{ listerEmail }}</div>
 
       <sc-if value="{{ showEdit }}" hint-placeholder-val="{{ false }}">
-        <div onClick="{{ onBackToList }}" style="display:inline-flex; align-items:center; gap:8px; background:oklch(40% 0.13 25); color:white; padding:11px 20px; border-radius:100px; font-size:15px; font-weight:700; cursor:pointer; margin-bottom:18px; white-space:nowrap;" style-hover="background:oklch(33% 0.13 25);">← กลับไปหน้ารายการทรัพย์</div>
+        <div onClick="{{ onBackToList }}" style="display:inline-flex; align-items:center; gap:8px; background:oklch(40% 0.13 25); color:white; padding:11px 20px; border-radius:100px; font-size:15px; font-weight:700; cursor:pointer; margin-bottom:18px; white-space:nowrap;" style-hover="background:oklch(33% 0.13 25);">← กลับไปหน้ารายการบ้าน</div>
       </sc-if>
 
       <div style="background:white; border-radius:8px; padding:14px 16px; margin-bottom:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -110,7 +110,7 @@
       <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div style="font-size:11px; color:oklch(55% 0.02 60); margin-bottom:8px; text-align:center;">💡 {{ dt.followOrderHint }}</div></sc-if>
       <sc-if value="{{ isStaffOnlyAccount }}" hint-placeholder-val="{{ false }}">
         <div style="background:oklch(97% 0.015 80); border:1px solid oklch(88% 0.02 75); border-radius:8px; padding:12px 16px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <div style="font-size:12.5px; color:oklch(40% 0.02 60); line-height:1.6;">🛠 บัญชีทีมงาน — บันทึกทรัพย์ที่ได้จากลูกค้าหรือที่คุณสำรวจเอง แล้วส่งให้ Owner อนุมัติ</div>
+          <div style="font-size:12.5px; color:oklch(40% 0.02 60); line-height:1.6;">🛠 บัญชีทีมงาน — บันทึกบ้านที่ได้จากลูกค้าหรือที่คุณสำรวจเอง แล้วส่งให้ Owner อนุมัติ</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <a href="Leads.dc.html" style="background:oklch(40% 0.13 25); color:white; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap;">👥 ลูกค้า</a>
             <a href="Performance.dc.html" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap;">📊 ผลงาน</a>
@@ -316,11 +316,11 @@
         </div>
         <sc-if value="{{ showColBuilder }}">
           <div style="margin-top:18px; display:flex; flex-direction:column; gap:18px;">
-            <div style="font-size:12px; color:oklch(50% 0.02 60); line-height:1.6;">กรองทรัพย์ที่ต้องการ แล้วบันทึกเป็นคอลเลกชัน ตั้งชื่อได้เอง (เช่น "คุณเจน") จากนั้นแชร์ลิงก์ให้ลูกค้าดูได้เลยโดยไม่ต้องล็อกอิน — หรือกดดาว ♥ ที่ทรัพย์แต่ละรายการเพื่อเก็บทีละหลังแทน</div>
+            <div style="font-size:12px; color:oklch(50% 0.02 60); line-height:1.6;">กรองบ้านที่ต้องการ แล้วบันทึกเป็นคอลเลกชัน ตั้งชื่อได้เอง (เช่น "คุณเจน") จากนั้นแชร์ลิงก์ให้ลูกค้าดูได้เลยโดยไม่ต้องล็อกอิน — หรือกดดาว ♥ ที่บ้านแต่ละรายการเพื่อเก็บทีละหลังแทน</div>
 
             <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:oklch(30% 0.02 60); cursor:pointer;">
               <input type="checkbox" checked="{{ colScopeAll }}" onChange="{{ onToggleColScope }}" style="width:16px; height:16px; accent-color:oklch(40% 0.13 25);" />
-              รวมทรัพย์ทั้งหมดในเว็บ (ไม่ใช่แค่ของฉัน)
+              รวมบ้านทั้งหมดในเว็บ (ไม่ใช่แค่ของฉัน)
             </label>
 
             <div style="border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:18px;">
@@ -376,8 +376,8 @@
 
             <div style="border:1px solid oklch(88% 0.03 250); background:oklch(98% 0.015 250); border-radius:8px; padding:16px;">
               <div style="font-size:13px; font-weight:700; color:oklch(35% 0.1 250); margin-bottom:2px;">📩 ลูกค้าจองเข้ามา ({{ customerApptCount }})</div>
-              <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:12px;">เกิดขึ้นอัตโนมัติเมื่อลูกค้ากด "นัดชมทรัพย์" จากเว็บไซต์ของคุณ</div>
-              <sc-if value="{{ hasNoCustomerAppts }}"><div style="font-size:13px; color:oklch(55% 0.02 60); line-height:1.6;">ยังไม่มีลูกค้าจองเข้ามา — เมื่อลูกค้ากด "นัดชมทรัพย์" จากเว็บไซต์ของคุณ รายการจะขึ้นที่นี่อัตโนมัติพร้อมชื่อ/เบอร์โทร ไม่ต้องคอยเช็คแชทเอง</div></sc-if>
+              <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:12px;">เกิดขึ้นอัตโนมัติเมื่อลูกค้ากด "นัดชมบ้าน" จากเว็บไซต์ของคุณ</div>
+              <sc-if value="{{ hasNoCustomerAppts }}"><div style="font-size:13px; color:oklch(55% 0.02 60); line-height:1.6;">ยังไม่มีลูกค้าจองเข้ามา — เมื่อลูกค้ากด "นัดชมบ้าน" จากเว็บไซต์ของคุณ รายการจะขึ้นที่นี่อัตโนมัติพร้อมชื่อ/เบอร์โทร ไม่ต้องคอยเช็คแชทเอง</div></sc-if>
               <div style="display:flex; flex-direction:column; gap:10px;">
                 <sc-for list="{{ customerApptRows }}" as="a" hint-placeholder-count="0">
                   <div style="border:1px solid oklch(85% 0.03 250); border-radius:8px; padding:12px 14px; background:white; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
@@ -403,7 +403,7 @@
                   <input type="date" value="{{ apptDate }}" onChange="{{ onApptDate }}" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:8px 9px; font-size:13px; font-family:inherit; flex:1; min-width:120px;" />
                   <input type="time" value="{{ apptTime }}" onChange="{{ onApptTime }}" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:8px 9px; font-size:13px; font-family:inherit; flex:1; min-width:100px;" />
                 </div>
-                <input value="{{ apptPropertyId }}" onChange="{{ onApptPropertyId }}" placeholder="รหัสทรัพย์ (เช่น HH-101)" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:8px 9px; font-size:13px; font-family:inherit;" />
+                <input value="{{ apptPropertyId }}" onChange="{{ onApptPropertyId }}" placeholder="รหัสบ้าน (เช่น HH-101)" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:8px 9px; font-size:13px; font-family:inherit;" />
                 <input value="{{ apptCustomerName }}" onChange="{{ onApptCustomerName }}" placeholder="ชื่อลูกค้า" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:8px 9px; font-size:13px; font-family:inherit;" />
                 <input value="{{ apptCustomerPhone }}" onChange="{{ onApptCustomerPhone }}" placeholder="เบอร์โทรลูกค้า" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:8px 9px; font-size:13px; font-family:inherit;" />
                 <input value="{{ apptNote }}" onChange="{{ onApptNote }}" placeholder="หมายเหตุ (ถ้ามี)" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:8px 9px; font-size:13px; font-family:inherit;" />
@@ -480,21 +480,21 @@
         <div style="background:white; border-radius:8px; padding:16px 20px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
           <div>
             <div style="font-family:'Playfair Display',serif; font-size:16px; color:oklch(20% 0.02 60);">เริ่มต้นเลย — ลงประกาศแรกของคุณ</div>
-            <div style="font-size:12px; color:oklch(50% 0.02 60);">เพิ่มทรัพย์แรก แล้วให้ AI ช่วยร่างโพสต์ขายให้อัตโนมัติ</div>
+            <div style="font-size:12px; color:oklch(50% 0.02 60);">เพิ่มบ้านแรก แล้วให้ AI ช่วยร่างโพสต์ขายให้อัตโนมัติ</div>
           </div>
-          <div onClick="{{ onNewProperty }}" style="display:inline-block; background:oklch(22% 0.02 60); color:white; padding:10px 22px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap;">+ เพิ่มทรัพย์ใหม่</div>
+          <div onClick="{{ onNewProperty }}" style="display:inline-block; background:oklch(22% 0.02 60); color:white; padding:10px 22px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap;">+ เพิ่มบ้านใหม่</div>
         </div>
       </sc-if>
 
       <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
-          <div style="font-size:15px; font-weight:600; color:oklch(25% 0.02 60);">ทรัพย์ของฉัน ({{ propCount }})</div>
+          <div style="font-size:15px; font-weight:600; color:oklch(25% 0.02 60);">บ้านของฉัน ({{ propCount }})</div>
           <div style="display:flex; align-items:center; gap:10px;">
             <div style="display:flex; border:1px solid oklch(88% 0.01 70); border-radius:6px; overflow:hidden;">
               <div onClick="{{ onSetListLayout }}" style="padding:8px 12px; font-size:12px; cursor:pointer; background:{{ listBtnBg }}; color:{{ listBtnColor }};">☰ รายการ</div>
               <div onClick="{{ onSetGridLayout }}" style="padding:8px 12px; font-size:12px; cursor:pointer; background:{{ gridBtnBg }}; color:{{ gridBtnColor }};">⊞ การ์ด</div>
             </div>
-            <div onClick="{{ onNewProperty }}" style="{{ newPropertyBtnStyle }}">+ เพิ่มทรัพย์ใหม่</div>
+            <div onClick="{{ onNewProperty }}" style="{{ newPropertyBtnStyle }}">+ เพิ่มบ้านใหม่</div>
           </div>
         </div>
 
@@ -515,7 +515,7 @@
         </sc-if>
 
         <sc-if value="{{ hasNoProps }}">
-          <div style="background:white; border-radius:8px; padding:32px 20px; text-align:center; font-size:13px; color:oklch(50% 0.02 60);">ยังไม่มีทรัพย์ในระบบ — กด "เพิ่มทรัพย์ใหม่" เพื่อเริ่มลงประกาศ</div>
+          <div style="background:white; border-radius:8px; padding:32px 20px; text-align:center; font-size:13px; color:oklch(50% 0.02 60);">ยังไม่มีบ้านในระบบ — กด "เพิ่มบ้านใหม่" เพื่อเริ่มลงประกาศ</div>
         </sc-if>
 
         <sc-if value="{{ isGridLayout }}">
@@ -657,7 +657,7 @@
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:16px;">
             <div>
-              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">ประเภททรัพย์</div>
+              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">ประเภทบ้าน</div>
               <select value="{{ f_type }}" onChange="{{ onFType }}" style="width:100%; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 12px; font-size:14px; font-family:inherit; background:white;">
                 <sc-for list="{{ typeOptions }}" as="ty" hint-placeholder-count="5"><option value="{{ ty.id }}">{{ ty.label }}</option></sc-for>
               </select>
@@ -722,7 +722,7 @@
                   </div>
                 </div>
               </div>
-              <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-top:6px;">ตัวอย่างแผนที่ด้านบน — กรอกพิกัดในช่อง "พิกัดบ้าน" ด้านบนเพื่อดูตำแหน่งจริงของทรัพย์นี้</div>
+              <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-top:6px;">ตัวอย่างแผนที่ด้านบน — กรอกพิกัดในช่อง "พิกัดบ้าน" ด้านบนเพื่อดูตำแหน่งจริงของบ้านนี้</div>
             </div>
             <div>
               <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">สถานะ</div>
@@ -759,7 +759,7 @@
             </sc-if>
             <sc-if value="{{ showConditionYear }}" hint-placeholder-val="{{ true }}">
               <div>
-                <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">สภาพทรัพย์</div>
+                <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">สภาพบ้าน</div>
                 <select value="{{ f_condition }}" onChange="{{ onFCondition }}" style="width:100%; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 12px; font-size:14px; font-family:inherit; background:white;">
                   <option value="">— เลือก —</option>
                   <option value="new_in_project">ใหม่ในโครงการ</option>
@@ -981,11 +981,11 @@
           </div>
 
           <div style="margin-bottom:20px; position:relative;">
-            <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">🔍 แท็ก SEO — หน้ารวมคีย์เวิร์ดที่ทรัพย์นี้จะไปแสดง (เลือกได้หลายข้อ)</div>
+            <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">🔍 แท็ก SEO — หน้ารวมคีย์เวิร์ดที่บ้านนี้จะไปแสดง (เลือกได้หลายข้อ)</div>
             <div onClick="{{ onToggleSeoTagMenu }}" data-multiselect="1" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 12px; font-size:14px; font-family:inherit; background:white; cursor:pointer;">{{ seoTagSummary }}</div>
             <sc-if value="{{ seoTagMenuOpen }}" hint-placeholder-val="{{ false }}">
               <div data-multiselect="1" style="position:absolute; top:100%; left:0; right:0; z-index:6; background:white; border:1px solid oklch(80% 0.01 70); border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,0.12); padding:12px 14px; margin-top:4px; max-height:320px; overflow-y:auto;">
-                <div style="font-size:11px; color:oklch(58% 0.02 60); line-height:1.5; margin-bottom:10px;">เลือกเฉพาะที่ตรงกับทรัพย์จริง 3–5 อัน — ทรัพย์จะไปแสดงในหน้ารวมคีย์เวิร์ดนั้น และหน้าทรัพย์จะมีลิงก์กลับ ช่วยอันดับ Google</div>
+                <div style="font-size:11px; color:oklch(58% 0.02 60); line-height:1.5; margin-bottom:10px;">เลือกเฉพาะที่ตรงกับบ้านจริง 3–5 อัน — บ้านจะไปแสดงในหน้ารวมคีย์เวิร์ดนั้น และหน้าบ้านจะมีลิงก์กลับ ช่วยอันดับ Google</div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:4px 12px;">
                   <sc-for list="{{ seoTagOptions }}" as="st" hint-placeholder-count="15">
                     <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:oklch(30% 0.02 60); cursor:pointer; padding:4px 0;">
@@ -1018,7 +1018,7 @@
               <div style="background:white; border-radius:12px; padding:26px 24px; max-width:440px; box-shadow:0 20px 60px oklch(20% 0.02 60 / 0.3);">
                 <div style="font-size:34px; text-align:center; margin-bottom:10px;">📝</div>
                 <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(30% 0.02 60); text-align:center; margin-bottom:10px;">AI ร่างให้เรียบร้อยแล้ว</div>
-                <div style="font-size:13.5px; color:oklch(40% 0.02 60); line-height:1.75; margin-bottom:18px;">กรุณา<strong>ตรวจทานและแก้ไข</strong>ชื่อประกาศและข้อความประกาศให้ถูกต้องก่อนบันทึก — ข้อความนี้ AI ร่างจากข้อมูลที่คุณกรอกไว้ อาจมีจุดที่ต้องปรับให้ตรงกับทรัพย์จริงของคุณ เช่น ราคาต่อรอง เงื่อนไขพิเศษ หรือถ้อยคำที่คุณต้องการสื่อเอง</div>
+                <div style="font-size:13.5px; color:oklch(40% 0.02 60); line-height:1.75; margin-bottom:18px;">กรุณา<strong>ตรวจทานและแก้ไข</strong>ชื่อประกาศและข้อความประกาศให้ถูกต้องก่อนบันทึก — ข้อความนี้ AI ร่างจากข้อมูลที่คุณกรอกไว้ อาจมีจุดที่ต้องปรับให้ตรงกับบ้านจริงของคุณ เช่น ราคาต่อรอง เงื่อนไขพิเศษ หรือถ้อยคำที่คุณต้องการสื่อเอง</div>
                 <div onClick="{{ onCloseReviewNotice }}" style="background:oklch(40% 0.13 25); color:white; padding:12px; border-radius:8px; font-size:14px; font-weight:600; text-align:center; cursor:pointer;">เข้าใจแล้ว — ไปตรวจทาน</div>
               </div>
             </div>
@@ -1052,7 +1052,7 @@
       <sc-if value="{{ showSaved }}">
         <div style="background:white; border-radius:8px; padding:clamp(20px,4vw,30px);">
           <div onClick="{{ onGoToList }}" style="font-size:13px; color:oklch(50% 0.02 60); cursor:pointer; margin-bottom:14px;">← กลับไปหน้ารายการ</div>
-          <div style="font-family:'Playfair Display',serif; font-size:19px; color:oklch(20% 0.02 60); margin-bottom:6px;">ทรัพย์ {{ savedId }}</div>
+          <div style="font-family:'Playfair Display',serif; font-size:19px; color:oklch(20% 0.02 60); margin-bottom:6px;">บ้าน {{ savedId }}</div>
           <div style="font-size:13px; color:oklch(50% 0.02 60); margin-bottom:22px;">ข้อความโพสต์ + ตัวเลือกให้ทีมช่วยขาย</div>
 
           <div style="background:oklch(97% 0.01 80); border:1px dashed oklch(82% 0.02 60); border-radius:6px; padding:16px 18px; display:flex; flex-direction:column; gap:10px; margin-bottom:22px;">
@@ -1122,8 +1122,8 @@
       <sc-if value="{{ showDeleteConfirm }}">
         <div style="position:fixed; inset:0; background:rgba(0,0,0,0.4); display:flex; align-items:center; justify-content:center; z-index:100;" onClick="{{ onCancelDelete }}">
           <div style="background:white; border-radius:10px; padding:24px; width:min(380px,90vw);" onClick="{{ stopProp }}">
-            <div style="font-family:'Playfair Display',serif; font-size:17px; color:oklch(20% 0.02 60); margin-bottom:6px;">ลบทรัพย์ {{ deleteTargetId }} ทั้งใบ?</div>
-            <div style="font-size:13px; color:oklch(45% 0.02 60); margin-bottom:18px; line-height:1.6;">การลบนี้ถาวร ไม่สามารถกู้คืนได้ — รูปภาพและข้อมูลทั้งหมดของทรัพย์นี้จะถูกลบออกจากระบบทันที</div>
+            <div style="font-family:'Playfair Display',serif; font-size:17px; color:oklch(20% 0.02 60); margin-bottom:6px;">ลบบ้าน {{ deleteTargetId }} ทั้งใบ?</div>
+            <div style="font-size:13px; color:oklch(45% 0.02 60); margin-bottom:18px; line-height:1.6;">การลบนี้ถาวร ไม่สามารถกู้คืนได้ — รูปภาพและข้อมูลทั้งหมดของบ้านนี้จะถูกลบออกจากระบบทันที</div>
             <div style="display:flex; gap:10px;">
               <div onClick="{{ onCancelDelete }}" style="flex:1; text-align:center; background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:11px; border-radius:6px; font-size:13px; cursor:pointer;">ยกเลิก</div>
               <div onClick="{{ onConfirmDelete }}" style="flex:1; text-align:center; background:oklch(50% 0.18 30); color:white; padding:11px; border-radius:6px; font-size:13px; cursor:pointer;">{{ deleteConfirmLabel }}</div>
@@ -1206,11 +1206,11 @@ const LD_LANG_OPTIONS = [
 ];
 const DASH_I18N = {
   th: { logout: "ออกจากระบบ", workspaceTitle: "หน้าทำงานของฉัน", greeting: "สวัสดีคุณ", trialActive: "กำลังทดลองใช้ฟรี",
-    tabSettings: "ตั้งค่าระบบ", tabList: "รายการทรัพย์", tabCollections: "คอลเลกชัน", tabAppt: "นัดหมาย",
+    tabSettings: "ตั้งค่าระบบ", tabList: "รายการบ้าน", tabCollections: "คอลเลกชัน", tabAppt: "นัดหมาย",
     hintSettings: "เติมข้อมูลตรงนี้ครั้งเดียว ระบบจะดึงไปใช้ซ้ำอัตโนมัติทุกประกาศ — ให้เว็บไซต์และโปรไฟล์ของคุณดูมืออาชีพตั้งแต่วินาทีแรกที่ลูกค้าเห็น",
-    hintList: "ไม่ต้องนั่งเขียนเอง — เพิ่มทรัพย์แล้วปล่อยให้ AI ร่างประกาศขายให้ครบ 8 ภาษาในไม่กี่วินาที พร้อมโพสต์ได้ทันที",
-    hintCollections: "คัดทรัพย์ที่ใช่ส่งให้ลูกค้าคนนั้นด้วยลิงก์เดียว — ดูเป็นมืออาชีพ ปิดการขายไวขึ้น ไม่ต้องส่งทีละลิงก์ให้ลูกค้าไล่หาเอง",
-    hintAppt: "นัดชมทรัพย์กับลูกค้า ไม่พลาดคิวนัด — เพิ่ม แก้ไข และทำเครื่องหมายเสร็จได้ในที่เดียว",
+    hintList: "ไม่ต้องนั่งเขียนเอง — เพิ่มบ้านแล้วปล่อยให้ AI ร่างประกาศขายให้ครบ 8 ภาษาในไม่กี่วินาที พร้อมโพสต์ได้ทันที",
+    hintCollections: "คัดบ้านที่ใช่ส่งให้ลูกค้าคนนั้นด้วยลิงก์เดียว — ดูเป็นมืออาชีพ ปิดการขายไวขึ้น ไม่ต้องส่งทีละลิงก์ให้ลูกค้าไล่หาเอง",
+    hintAppt: "นัดชมบ้านกับลูกค้า ไม่พลาดคิวนัด — เพิ่ม แก้ไข และทำเครื่องหมายเสร็จได้ในที่เดียว",
     currentPackage: "แพ็กเกจปัจจุบัน", mySite: "เว็บไซต์ของฉัน", choosePackage: "เลือก Package",
     followOrderHint: "แนะนำให้ทำตามลำดับ ① ➜ ② ➜ ③ เพื่อให้ประกาศของคุณพร้อมและดูมืออาชีพที่สุด",
     profileCompleteness: "ความสมบูรณ์ของเว็บไซต์และโปรไฟล์",
@@ -1319,19 +1319,19 @@ const DASH_I18N = {
     tiers: { trial: "🎁 Prova gratuita", basic: "① Gratis", pro: "② Livello 1", agency: "② Livello 1", level3: "③ Livello 2", level4: "④ Livello 3" } },
 };
 const SETTINGS_I18N = {
-  th: { sectionDesc: "ตั้งค่านี้ใช้กับเว็บไซต์ส่วนตัวของคุณเท่านั้น (หน้าที่รวมทรัพย์ทั้งหมดของคุณ แชร์ให้ลูกค้าดูได้) ไม่กระทบประกาศในเว็บหลัก",
+  th: { sectionDesc: "ตั้งค่านี้ใช้กับเว็บไซต์ส่วนตัวของคุณเท่านั้น (หน้าที่รวมบ้านทั้งหมดของคุณ แชร์ให้ลูกค้าดูได้) ไม่กระทบประกาศในเว็บหลัก",
     emailLocked: "อีเมลที่ใช้สมัคร (แก้ไขไม่ได้)", newPasswordLabel: "ตั้งรหัสผ่านใหม่", newPasswordPh: "รหัสผ่านใหม่", confirmPasswordPh: "ยืนยันรหัสผ่าน", changePasswordBtn: "เปลี่ยนรหัสผ่าน",
     profilePhotoLabel: "รูปโปรไฟล์ (โลโก้/รูปของคุณ)", changePhoto: "เปลี่ยนรูป", choosePhoto: "เลือกรูป",
     coverPhotoLabel: "ภาพปก (เหมือน Facebook cover)", changeCover: "เปลี่ยนภาพปก", chooseCover: "เลือกภาพปก",
     themeColorLabel: "สีธีมเว็บไซต์ของคุณ", customColor: "กำหนดเอง", selectedTheme: "สีธีมที่เลือก",
-    livePreview: "ตัวอย่างสด", propertiesCount: "รายการทรัพย์",
+    livePreview: "ตัวอย่างสด", propertiesCount: "รายการบ้าน",
     coverFreePreview: "ดูตัวอย่างได้ฟรี (รวมช่วงทดลองใช้) — บันทึกภาพปกจริงได้เฉพาะแพ็กเกจที่ชำระเงินเท่านั้น", upgradePackage: "อัปเกรดแพ็กเกจ",
     socialLinksLabel: "ลิงก์โซเชียลมีเดีย (โชว์เป็นไอคอนบนเว็บไซต์ของคุณ)",
     socialLockTrial: "ใส่ลิงก์ได้จริงตั้งแต่แพ็กเกจ 1 ขึ้นไป — ตอนนี้แสดงเป็นตัวอย่างเฉยๆ", socialLockFree: "เพิ่มลิงก์โซเชียลได้ตั้งแต่แพ็กเกจ 1 ขึ้นไป",
     bioSectionLabel: "ข้อความแนะนำตัว (โชว์บนเว็บไซต์ส่วนตัวของคุณ)",
-    bioHint: "เขียนสั้นๆ ให้ลูกค้าอ่านแล้วรู้จักคุณทันที — ใครก็ได้ ไม่ต้องเก่งเขียน แค่ตอบ 3 อย่าง: คุณเป็นใคร/ทำมากี่ปี, ถนัดโซนไหน/ทรัพย์แบบไหน, จุดเด่นที่ทำให้ลูกค้าเลือกคุณ",
+    bioHint: "เขียนสั้นๆ ให้ลูกค้าอ่านแล้วรู้จักคุณทันที — ใครก็ได้ ไม่ต้องเก่งเขียน แค่ตอบ 3 อย่าง: คุณเป็นใคร/ทำมากี่ปี, ถนัดโซนไหน/บ้านแบบไหน, จุดเด่นที่ทำให้ลูกค้าเลือกคุณ",
     aiPersonaLabel: "บุคลิก AI ผู้ช่วยของคุณ",
-    aiPersonaHint: "สิ่งที่คุณกรอกตรงนี้ AI จะนำไปใช้ตอบลูกค้าที่ทักเข้ามาในเว็บไซต์ส่วนตัวของคุณ ให้ AI \"เป็นคุณ\" ได้จริง เขียนแบบเล่าให้เพื่อนฟัง — บอกว่าคุณเป็นใคร (ชื่อ/เพศ/นิสัย), พูดจาแบบไหน, ทักทายลูกค้ายังไงเป็นประโยคแรก, เชี่ยวชาญโซน/ทรัพย์แบบไหนเป็นพิเศษ ถ้าไม่กรอก AI จะใช้ชื่อ+เบอร์ติดต่อของคุณจากตอนสมัครแทน",
+    aiPersonaHint: "สิ่งที่คุณกรอกตรงนี้ AI จะนำไปใช้ตอบลูกค้าที่ทักเข้ามาในเว็บไซต์ส่วนตัวของคุณ ให้ AI \"เป็นคุณ\" ได้จริง เขียนแบบเล่าให้เพื่อนฟัง — บอกว่าคุณเป็นใคร (ชื่อ/เพศ/นิสัย), พูดจาแบบไหน, ทักทายลูกค้ายังไงเป็นประโยคแรก, เชี่ยวชาญโซน/บ้านแบบไหนเป็นพิเศษ ถ้าไม่กรอก AI จะใช้ชื่อ+เบอร์ติดต่อของคุณจากตอนสมัครแทน",
     saveSettingsBtn: "บันทึกการตั้งค่า", kpiTotalViews: "ยอดเข้าชมรวม", kpiActiveListings: "ประกาศที่กำลังแสดง", kpiTrialDaysLeft: "วันทดลองใช้เหลือ", displayNameLabel: "ชื่อที่แสดงให้ลูกค้าเห็น", daysUnit: "วัน" },
   en: { sectionDesc: "This applies only to your personal website (the page listing all your properties, shareable with customers) — it doesn't affect listings on the main site.",
     emailLocked: "Sign-up email (cannot be changed)", newPasswordLabel: "Set new password", newPasswordPh: "New password", confirmPasswordPh: "Confirm password", changePasswordBtn: "Change Password",
@@ -1571,7 +1571,7 @@ class Component extends DCLogic {
     document.removeEventListener("mousedown", this._onDocClick);
   }
 
-  // Agent Profile's "+" (เพิ่มทรัพย์) icon links here with ?new=1 so it opens
+  // Agent Profile's "+" (เพิ่มบ้าน) icon links here with ?new=1 so it opens
   // straight into the add-property form instead of the plain dashboard list
   // (which is what the ⚙ settings icon does). Checked in componentDidUpdate
   // (not inline in componentDidMount's async chain) so it only fires once
@@ -1601,10 +1601,10 @@ class Component extends DCLogic {
       new URLSearchParams(window.location.search).get("new") === "1"
     ) {
       this._handledNewParam = true;
-      // Per CEO decision: "+" (เพิ่มทรัพย์) from Agent Profile lands on the
+      // Per CEO decision: "+" (เพิ่มบ้าน) from Agent Profile lands on the
       // property LIST (with existing properties visible, approved or not),
       // never the blank add-form directly — the form only opens when the
-      // "+ เพิ่มทรัพย์ใหม่" button inside that list is clicked.
+      // "+ เพิ่มบ้านใหม่" button inside that list is clicked.
       this.setState({ dashTab: "list" });
     }
   }
@@ -1691,7 +1691,7 @@ class Component extends DCLogic {
       await this._fb.submitForApproval(p.id, merged, { staffPending: this.state.adminRole === "staff" });
       if (this.state.adminRole) {
         const t = p.title && typeof p.title === "object" ? (p.title.th || p.title.en) : p.title;
-        await this._fb.logActivity({ type: "property_submitted", propertyId: p.id, summary: `ส่งทรัพย์ ${t || p.id} ให้อนุมัติ` });
+        await this._fb.logActivity({ type: "property_submitted", propertyId: p.id, summary: `ส่งบ้าน ${t || p.id} ให้อนุมัติ` });
       }
       await this.refreshProperties();
     } catch (e) { console.warn("submitListing failed:", e); }
@@ -1714,7 +1714,7 @@ class Component extends DCLogic {
   startNew() {
     const limit = this.tierLimit((this.state.lister || {}).tier);
     if ((this.state.properties || []).length >= limit) {
-      this.setState({ quotaMsg: `คุณใช้โควตาแพ็กเกจปัจจุบันครบแล้ว (${this.state.properties.length}/${limit} รายการ) — อัปเกรดแพ็กเกจเพื่อเพิ่มทรัพย์ได้อีก` });
+      this.setState({ quotaMsg: `คุณใช้โควตาแพ็กเกจปัจจุบันครบแล้ว (${this.state.properties.length}/${limit} รายการ) — อัปเกรดแพ็กเกจเพื่อเพิ่มบ้านได้อีก` });
       return;
     }
     this.pushViewHistory();
@@ -1879,7 +1879,7 @@ class Component extends DCLogic {
     else if (s.f_type === "house") opener = `บ้าน${isRent ? "ให้เช่า" : ""}หลังนี้เหมาะกับครอบครัวที่ต้องการพื้นที่ส่วนตัว อยู่สบาย และอยู่ในทำเลที่เดินทางสะดวก`;
     else if (s.f_type === "condo") opener = `คอนโด${isRent ? "ให้เช่า" : ""}ห้องนี้ตอบโจทย์คนที่ต้องการความสะดวก ดูแลง่าย พร้อมเข้าอยู่ และอยู่ใกล้สิ่งอำนวยความสะดวกครบครัน`;
     else if (s.f_type === "land") opener = `ที่ดินแปลงนี้เหมาะสำหรับผู้ที่มองหาการลงทุนระยะยาว หรือต้องการสร้างบ้านในฝันบนทำเลที่เลือกเอง`;
-    else opener = `ทรัพย์ทำเลธุรกิจ${isRent ? "ให้เช่า" : ""}ชิ้นนี้เหมาะกับผู้ที่มองหาพื้นที่ค้าขายหรือขยายกิจการในทำเลที่มีผู้คนสัญจรจริง`;
+    else opener = `บ้านทำเลธุรกิจ${isRent ? "ให้เช่า" : ""}ชิ้นนี้เหมาะกับผู้ที่มองหาพื้นที่ค้าขายหรือขยายกิจการในทำเลที่มีผู้คนสัญจรจริง`;
     out.push(opener);
 
     const highlights = [];
@@ -1898,10 +1898,10 @@ class Component extends DCLogic {
 
     if (areaMood) out.push(areaMood);
 
-    if (f.includes("good_rental_yield")) out.push("นอกจากอยู่เองได้สบาย ทรัพย์ในทำเลนี้ยังปล่อยเช่าได้ดี เหมาะกับผู้ที่มองทั้งการพักผ่อนและผลตอบแทนไปพร้อมกัน");
-    else if (!isRent) out.push("ทรัพย์ในทำเลนี้เป็นที่ต้องการต่อเนื่อง ทั้งจากผู้ซื้ออยู่เองและนักลงทุน — แนะนำให้นัดชมก่อนตัดสินใจ");
+    if (f.includes("good_rental_yield")) out.push("นอกจากอยู่เองได้สบาย บ้านในทำเลนี้ยังปล่อยเช่าได้ดี เหมาะกับผู้ที่มองทั้งการพักผ่อนและผลตอบแทนไปพร้อมกัน");
+    else if (!isRent) out.push("บ้านในทำเลนี้เป็นที่ต้องการต่อเนื่อง ทั้งจากผู้ซื้ออยู่เองและนักลงทุน — แนะนำให้นัดชมก่อนตัดสินใจ");
 
-    out.push(isRent ? "สนใจเข้าชมหรือสอบถามเงื่อนไขการเช่า ติดต่อได้ตามช่องทางด้านล่างครับ" : "สนใจนัดชมทรัพย์หรือสอบถามรายละเอียดเพิ่มเติม ติดต่อได้ตามช่องทางด้านล่างครับ");
+    out.push(isRent ? "สนใจเข้าชมหรือสอบถามเงื่อนไขการเช่า ติดต่อได้ตามช่องทางด้านล่างครับ" : "สนใจนัดชมบ้านหรือสอบถามรายละเอียดเพิ่มเติม ติดต่อได้ตามช่องทางด้านล่างครับ");
     return out.join("\n\n");
   }
 
@@ -1910,7 +1910,7 @@ class Component extends DCLogic {
     const typeLabel = ((this._mod && this._mod.TYPES) || []).find((t) => t.id === s.f_type);
     const areaLabel = ((this._mod && this._mod.AREAS) || []).find((a) => a.id === s.f_area);
     const lines = [];
-    const title = (s.f_title || "").trim() || `${typeLabel ? typeLabel.label.th : "ทรัพย์"}${s.f_subdistrict ? " ตำบล" + s.f_subdistrict : ""} ${s.f_zone || ""} ${areaLabel ? areaLabel.label.th : ""}`.replace(/\s+/g, " ").trim();
+    const title = (s.f_title || "").trim() || `${typeLabel ? typeLabel.label.th : "บ้าน"}${s.f_subdistrict ? " ตำบล" + s.f_subdistrict : ""} ${s.f_zone || ""} ${areaLabel ? areaLabel.label.th : ""}`.replace(/\s+/g, " ").trim();
     lines.push(title);
     lines.push("");
     lines.push(this._buildNarrative());
@@ -1932,7 +1932,7 @@ class Component extends DCLogic {
     }
     if (facts.length) { lines.push(facts.join(" · ")); lines.push(""); }
     const featureLabels = (s.f_features || []).map((fid) => (this._mod && this._mod.FEATURES && this._mod.FEATURES[fid]) ? this._mod.FEATURES[fid].th : fid);
-    if (featureLabels.length) { lines.push("✨ จุดเด่นของทรัพย์: " + featureLabels.join(", ")); lines.push(""); }
+    if (featureLabels.length) { lines.push("✨ จุดเด่นของบ้าน: " + featureLabels.join(", ")); lines.push(""); }
     const kitchenLabels = { thai_kitchen: "ครัวไทย", european_kitchen: "ครัวยุโรป", no_separate_kitchen: "ไม่มีครัวแยก", unknown: "" };
     // "unknown" maps to an empty label on purpose: an unanswered concept must
     // never appear as marketing copy. Filter before deciding to push a line.
@@ -1945,7 +1945,7 @@ class Component extends DCLogic {
     if ((s.f_purchaseOptions || []).length) lines.push("💳 รองรับการซื้อ: " + s.f_purchaseOptions.map((p) => purchaseLabels[p] || p).join(", "));
     if (kitchenPost.length || deedPost || s.f_purchaseOptions.length) lines.push("");
     if (s.f_type !== "land" && s.f_condition) {
-      const conditionLabels = { new_in_project: "🆕 ทรัพย์ใหม่ ในโครงการ", new_outside_project: "🆕 ทรัพย์ใหม่ นอกโครงการ", resale_in_project: "🏠 มือสอง ในโครงการ", resale_outside_project: "🏠 มือสอง นอกโครงการ" };
+      const conditionLabels = { new_in_project: "🆕 บ้านใหม่ ในโครงการ", new_outside_project: "🆕 บ้านใหม่ นอกโครงการ", resale_in_project: "🏠 มือสอง ในโครงการ", resale_outside_project: "🏠 มือสอง นอกโครงการ" };
       lines.push((conditionLabels[s.f_condition] || "") + (s.f_yearBuilt ? ` (สร้างปี ${s.f_yearBuilt})` : ""));
     }
     if (s.f_type === "condo") {
@@ -1986,13 +1986,13 @@ class Component extends DCLogic {
       withDist.forEach((lm) => lines.push(`• ${lm.name} — ประมาณ ${lm.km.toFixed(1)} กม. (${lm.mins} นาที)`));
       lines.push("");
     }
-    lines.push(`📞 สนใจติดต่อ ${lister.displayName || lister.name || lister.email || "เจ้าของทรัพย์"} ${lister.phone ? "โทร " + lister.phone : ""}`.trim());
+    lines.push(`📞 สนใจติดต่อ ${lister.displayName || lister.name || lister.email || "เจ้าของบ้าน"} ${lister.phone ? "โทร " + lister.phone : ""}`.trim());
     const sl = lister.socialLinks || {};
     if (sl.facebook) lines.push(`Facebook: ${sl.facebook}`);
     if (sl.instagram) lines.push(`Instagram: ${sl.instagram}`);
     if (sl.tiktok) lines.push(`TikTok: ${sl.tiktok}`);
     if (sl.youtube) lines.push(`YouTube: ${sl.youtube}`);
-    lines.push(`🔖 รหัสทรัพย์: ${s.editingId || "(จะได้รับหลังบันทึก)"}`);
+    lines.push(`🔖 รหัสบ้าน: ${s.editingId || "(จะได้รับหลังบันทึก)"}`);
     lines.push("");
     lines.push(this.buildHashtags(s, typeLabel, areaLabel));
     return lines.filter((l) => l !== undefined).join("\n");
@@ -2014,7 +2014,7 @@ class Component extends DCLogic {
 
   _typeLabelTh() {
     const m = { villa: "พูลวิลล่า", house: "บ้านเดี่ยว", condo: "คอนโด", land: "ที่ดิน", commercial: "อาคารพาณิชย์" };
-    return m[this.state.f_type] || "ทรัพย์";
+    return m[this.state.f_type] || "บ้าน";
   }
   _priceLabelTh() {
     const p = Number(this.state.f_price) || 0;
@@ -2242,7 +2242,7 @@ class Component extends DCLogic {
       if (descText) { lines.push(""); lines.push(descText); }
     }
     lines.push("");
-    lines.push(`รหัสทรัพย์: ${this.state.savedId}`);
+    lines.push(`รหัสบ้าน: ${this.state.savedId}`);
     lines.push(`ดูรายละเอียดเพิ่มเติม 👉 ${window.location.origin}/Property Details.dc.html?id=${this.state.savedId}`);
     lines.push("");
     const lister = this.state.lister || {};
@@ -2529,7 +2529,7 @@ class Component extends DCLogic {
     const name = (this.state.colName || "").trim();
     if (!name) { this.setState({ colMsg: "กรุณาตั้งชื่อคอลเลกชันก่อนบันทึก" }); return; }
     const ids = this.colFilteredProperties().map((p) => p.id);
-    if (!ids.length) { this.setState({ colMsg: "ไม่มีทรัพย์ตรงกับตัวกรองนี้" }); return; }
+    if (!ids.length) { this.setState({ colMsg: "ไม่มีบ้านตรงกับตัวกรองนี้" }); return; }
     const lister = this.state.lister;
     await this._fb.saveCollection({ ownerType: "lister", ownerId: lister.id, ownerLabel: lister.displayName || lister.name || lister.email || "", name, propertyIds: ids });
     this.setState({ colName: "", colMsg: "บันทึกแล้ว ✓" });
@@ -2964,7 +2964,7 @@ class Component extends DCLogic {
       listBtnColor: this.state.listLayout === "list" ? "white" : "oklch(40% 0.02 60)",
       gridBtnBg: this.state.listLayout === "grid" ? "oklch(22% 0.02 60)" : "white",
       gridBtnColor: this.state.listLayout === "grid" ? "white" : "oklch(40% 0.02 60)",
-      editTitle: this.state.editingId ? `แก้ไขทรัพย์ ${this.state.editingId}` : "เพิ่มทรัพย์ใหม่",
+      editTitle: this.state.editingId ? `แก้ไขบ้าน ${this.state.editingId}` : "เพิ่มบ้านใหม่",
       // Return-to-conversation control, shown only when Staff actually came
       // from a case. The destination is a fixed internal page; only the case
       // id is carried, so this can never become an open redirect.

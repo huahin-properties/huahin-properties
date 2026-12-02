@@ -58,7 +58,7 @@ export function computeMortgage({ price, downPct, years, rate }) {
   const safeRate = Number.isFinite(rate) && rate >= 0 ? rate : 6.5;
 
   if (safePrice <= 0) {
-    return { monthly: 0, principal: 0, valid: false, error: "ไม่มีราคาทรัพย์สำหรับคำนวณ" };
+    return { monthly: 0, principal: 0, valid: false, error: "ไม่มีราคาบ้านสำหรับคำนวณ" };
   }
 
   const principal = safePrice * (1 - safeDownPct / 100);
