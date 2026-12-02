@@ -71,7 +71,7 @@ exports.notifyNewLead = onDocumentCreated(
           from: "huahin.properties <notify@huahin.properties>",
           to: [toEmail],
           subject: `มีลูกค้าติดต่อเข้ามาใหม่ — ${title}`,
-          html: `<p>มีลูกค้าทักเข้ามาเกี่ยวกับทรัพย์: <b>${title}</b></p>
+          html: `<p>มีลูกค้าทักเข้ามาเกี่ยวกับบ้าน: <b>${title}</b></p>
                  <p>ชื่อ: ${lead.name || "-"}<br/>โทร: ${lead.phone || "-"}<br/>อีเมล: ${lead.email || "-"}</p>
                  <p>ข้อความ: ${lead.message || "-"}</p>
                  <p><a href="https://huahin.properties/Lister%20Dashboard.dc.html">เปิด Dashboard เพื่อตอบกลับ →</a></p>`,
@@ -1636,7 +1636,7 @@ exports.createCaseFromConversation = onCall(
             visibility: "internal",
             text:
               "เคสนี้สร้างจากการสนทนากับผู้ช่วย AI (ลูกค้ายืนยันเปิดเคสแล้ว)\n" +
-              "ประเภททรัพย์: " + (pb2.kind || "-") + "\n" +
+              "ประเภทบ้าน: " + (pb2.kind || "-") + "\n" +
               "พื้นที่: " + (pb2.area || "-") + "\n" +
               "ขนาด/ราคาที่ลูกค้าระบุ: " + (pb2.scale || "-") + "\n" +
               "ความต้องการ: " + (d2.requirementsSummary || "-") + "\n" +
@@ -2144,7 +2144,7 @@ exports.agentProfileMeta = onRequest(
       const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
       const title = "huahin.properties";
       const description = name === FALLBACK
-        ? "ติดต่อเจ้าของทรัพย์โดยตรง ที่ปรึกษาอสังหาริมทรัพย์หัวหิน"
+        ? "ติดต่อเจ้าของบ้านโดยตรง ที่ปรึกษาอสังหาริมทรัพย์หัวหิน"
         : `ติดต่อ ${name} โดยตรง ที่ปรึกษาอสังหาริมทรัพย์หัวหิน`;
       photo = `https://asia-southeast1-huahin-properties-5f1b5.cloudfunctions.net/shareCard?id=${encodeURIComponent(id)}&v=${cardV}`;
       const ua = String(req.headers["user-agent"] || "").toLowerCase();
@@ -2240,7 +2240,7 @@ exports.shareCard = onRequest(
       try { await ensureThaiFont(); } catch (e) { console.error("proceeding without Thai font:", e); }
       const FONT_FAMILY = "NotoSansThai, sans-serif";
       const id = String(req.query.id || "");
-      const FALLBACK = "เจ้าของทรัพย์";
+      const FALLBACK = "เจ้าของบ้าน";
       let name = FALLBACK;
       let photoUrl = "";
       let bgColor = "#7a1f2b";
@@ -2335,8 +2335,8 @@ exports.shareCard = onRequest(
       ctx.fillText("P R O P E R T Y   P A G E", cx, y);
 
       const descText = name === FALLBACK
-        ? "ดูทรัพย์ทั้งหมด และติดต่อเจ้าของทรัพย์ได้โดยตรง"
-        : `ดูทรัพย์ทั้งหมด และติดต่อ ${name} ได้โดยตรง`;
+        ? "ดูบ้านทั้งหมด และติดต่อเจ้าของบ้านได้โดยตรง"
+        : `ดูบ้านทั้งหมด และติดต่อ ${name} ได้โดยตรง`;
       const descLines = wrapByWords(descText, `400 ${descSize}px ${FONT_FAMILY}`, W - 200).slice(0, 2);
       y += pageSize * 0.7 + descSize * 1.05;
       ctx.font = `400 ${descSize}px ${FONT_FAMILY}`;
