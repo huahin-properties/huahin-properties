@@ -503,6 +503,9 @@ class Component extends DCLogic {
       const fs = this._convFS || (await import("./conversation-firestore.js"));
       return fs.captureContact(payload);
     };
+    // The welcome page starts a NEW conversation: forget the chat remembered from an earlier visit/test so the AI does not
+    // answer from old answers (it would otherwise skip its questions).
+    window.hhNewChat = () => { try { this._discardLocalTranscripts(); } catch (e) {} };
     window.hhAskAi = async (text) => {
       // Drive the REAL chat pipeline (same as typing in the chat panel): Reception persistence (leads),
       // qualification questions, property links. Only the rendering differs (welcome card vs panel).

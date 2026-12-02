@@ -788,6 +788,7 @@ class Component extends DCLogic {
   }
   async welcomeSend(q) {
     const hist = this.state.wMsgs || [];
+    if (!hist.length) { for (let i = 0; i < 30 && !window.hhNewChat; i++) await new Promise((r) => setTimeout(r, 200)); try { window.hhNewChat && window.hhNewChat(); } catch (e) {} }
     this.setState({ wMsgs: [...hist, { role: "user", text: q, links: [] }], welcomeQuery: "", wBusy: true, welcomeSuggestOpen: false });
     this._wScroll();
     for (let i = 0; i < 30 && !window.hhAskAi; i++) await new Promise((r) => setTimeout(r, 200));
