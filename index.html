@@ -828,6 +828,8 @@ class Component extends DCLogic {
       await fb.saveLead({
         name: (st.wcName || "").trim(), phone: (st.wcPhone || "").trim(), email: (st.wcEmail || "").trim(),
         line: (st.wcLine || "").trim(), whatsapp: (st.wcWa || "").trim(), preferredChannel: st.wcPref || "",
+        // Copy of the whole conversation, so the team can read it later from the Leads page (the customer agreed to be contacted).
+        transcript: (st.wMsgs || []).filter((m) => m && m.text).slice(-60).map((m) => ({ role: m.role === "user" ? "customer" : "ai", text: String(m.text).slice(0, 800) })),
         message, source: "ai_chat", lang: st.lang, consent: true, consentAt: Date.now(),
         propertyId: null, favoritedPropertyIds: [], intentScore: 0, hot: false,
       });

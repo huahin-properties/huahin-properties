@@ -84,6 +84,16 @@
                 <sc-if value="{{ r.hasMessage }}">
                   <div style="background:oklch(97% 0.008 80); border-radius:6px; padding:9px 11px; margin-top:8px; font-size:12px; color:oklch(40% 0.02 60); line-height:1.6;">💬 {{ r.message }}</div>
                 </sc-if>
+                <sc-if value="{{ r.hasTranscript }}">
+                  <div onClick="{{ r.onToggleChat }}" style="display:inline-block; margin-top:8px; background:oklch(40% 0.13 25); color:white; padding:8px 14px; border-radius:100px; font-size:12.5px; font-weight:600; cursor:pointer;">💬 ดูแชต ({{ r.transcriptCount }} ข้อความ) {{ r.chatArrow }}</div>
+                  <sc-if value="{{ r.chatOpen }}">
+                    <div style="margin-top:8px; background:oklch(98% 0.006 80); border:1px solid oklch(90% 0.01 70); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; max-height:420px; overflow-y:auto;">
+                      <sc-for list="{{ r.chatLines }}" as="cl" hint-placeholder-count="2">
+                        <div style="{{ cl.style }}"><div style="font-size:10.5px; opacity:.7; margin-bottom:2px;">{{ cl.who }}</div>{{ cl.text }}</div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </sc-if>
               </div>
               <div style="display:flex; flex-direction:column; gap:6px; min-width:150px;">
                 <sc-if value="{{ r.hasPhone }}">
@@ -164,7 +174,7 @@ const STATUS_MAP = {
 class Component extends DCLogic {
   state = {
     loaded: false, allowed: false, adminRole: null, showDevBar: false,
-    leads: [], filter: "all", openNoteId: "", drafts: {}, savingId: "",
+    leads: [], filter: "all", openNoteId: "", openChatId: "", drafts: {}, savingId: "",
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
@@ -418,7 +428,22 @@ class Component extends DCLogic {
       const history = (l.callHistory || []).slice(0, 6).map((h) => ({
         when: fmt(h.at), who: h.by || "ทีมงาน", text: h.text || "",
       }));
+      const tr = Array.isArray(l.transcript) ? l.transcript : [];
+      const chatLines = tr.map((m) => {
+        const cust = m.role === "customer";
+        return {
+          who: cust ? "ลูกค้า" : "AI",
+          text: String(m.text || ""),
+          style: "white-space:pre-wrap; font-size:12.5px; line-height:1.55; padding:7px 11px; border-radius:12px; max-width:92%; " + (cust ? "align-self:flex-end; background:oklch(22% 0.02 60); color:oklch(97% 0.01 80);" : "align-self:flex-start; background:oklch(93% 0.012 75); color:oklch(25% 0.02 60);"),
+        };
+      });
       return {
+        hasTranscript: chatLines.length > 0,
+        transcriptCount: chatLines.length,
+        chatOpen: this.state.openChatId === l.id,
+        chatArrow: this.state.openChatId === l.id ? "▴" : "▾",
+        chatLines,
+        onToggleChat: () => this.setState((s2) => ({ openChatId: s2.openChatId === l.id ? "" : l.id })),
         id: l.id,
         name: l.name || "ไม่ระบุชื่อ",
         statusLabel: st.label,
