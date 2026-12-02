@@ -36,6 +36,10 @@ conversations/{id}
 - ทรัพย์ที่เจ้าของฝาก (`properties`) ยังอยู่ที่เดิม; thread เก็บแค่ลิงก์ไป (ทรัพย์คือ property truth ไม่ใช่ข้อมูลผู้ติดต่อ)
 - `buyerRegistrations` **คงไว้เป็นทะเบียนธุรกิจแยก** (กฎคุ้มครอง 60 วัน) แต่ให้ผู้ซื้อที่ลงทะเบียนมี thread ลิงก์ไปด้วย
 
+### 2.1 ผลตรวจเพิ่มเติม (ขั้น 2) — ฟิลด์ที่มีอยู่แล้ว ไม่ต้องสร้างซ้ำ
+`receptionTurn` เขียนลง `conversations/reception__{uid}` อยู่แล้ว มี `customerName`, `contact` (ข้อความ), `primaryIntent`, `conversationStage` (general/advisory/qualified), `status`, `requirementsSummary`, `propertyBasics`, `linkedCaseIds` ดังนั้นสิ่งที่ **เพิ่มจริง** มีแค่: `contactInfo {name, phone, email, lineId}` (โครงสร้าง), `channel`, `followUp {status, nextAction, nextActionAt, assignedTo}`, `contactNote` — และ `intent` ใช้ `primaryIntent` เดิม
+ฟังก์ชันใหม่ `captureContact` (functions/contact-capture.js + index.js) เป็นทางเขียนเดียวของข้อมูลติดต่อ: ต้องล็อกอิน (anonymous ได้) ต้องมี consent ชัดเจน ต้องมีอย่างน้อยหนึ่งช่องทางติดต่อ ตรวจรูปแบบเบอร์/อีเมล/LINE จำกัดความยาว ไม่สร้างเอกสารใน `leads` และกันยิงถี่ (1 ครั้ง/5 วินาที) · **ยังไม่ได้ deploy**
+
 ## 3. มุมมอง (ดึงจากที่เก็บเดียว)
 - หน้า Leads = กรอง thread ที่ `contact.phone/lineId/email` มีค่า หรือ intent ≠ GENERAL
 - ผู้ซื้อ / ผู้ขาย / ให้เช่า / เช่า = กรองตาม `intent`
