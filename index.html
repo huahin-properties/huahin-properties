@@ -827,10 +827,10 @@ class Component extends DCLogic {
     const c = { sale: "oklch(48% 0.19 25)", rent: "oklch(46% 0.15 250)", rented: "oklch(50% 0.02 60)", sold: "oklch(50% 0.02 60)", reserved: "oklch(60% 0.15 70)" }[kind] || "oklch(48% 0.19 25)";
     return "flex-shrink:0; background:" + c + "; color:white; font-size:15px; font-weight:700; line-height:1.2; padding:2px 10px; border-radius:100px; white-space:nowrap;";
   }
-  async welcomeSend(q) {
+  async welcomeSend(q, isPill) {
     const hist = this.state.wMsgs || [];
     if (!hist.length) { for (let i = 0; i < 30 && !window.hhNewChat; i++) await new Promise((r) => setTimeout(r, 200)); try { window.hhNewChat && window.hhNewChat(); } catch (e) {} }
-    this.setState({ wMsgs: [...hist, { role: "user", text: q, links: [] }], welcomeQuery: "", wBusy: true, welcomeSuggestOpen: false });
+    this.setState({ wMsgs: [...hist, { role: "user", text: q, links: [], pill: !!isPill }], welcomeQuery: "", wBusy: true, welcomeSuggestOpen: false });
     this._wScroll();
     for (let i = 0; i < 30 && !window.hhAskAi; i++) await new Promise((r) => setTimeout(r, 200));
     let reply = null;
@@ -1238,7 +1238,7 @@ class Component extends DCLogic {
       onWelcomeSubmit: () => this.submitWelcome(),
       lw,
       showLeadCard: this.state.wcShown && !this.state.wcDone && !this.state.wcSkipped,
-      showLeadChip: (this.state.wIntent === "buy" || this.state.wIntent === "rent") && (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2 && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
+      showLeadChip: (this.state.wIntent === "buy" || this.state.wIntent === "rent") && (this.state.wMsgs || []).filter((m) => m.role === "user" && !m.pill).length >= 3 && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
       onLeadChip: () => this.openLeadCard(),
       iw,
       showChooseTabs: false,
@@ -1248,7 +1248,7 @@ class Component extends DCLogic {
       onChooseOther: () => this.setState({ wIntent: "other", wNudge: false }),
       intentNow: iw[this.state.wIntent] || "",
       showIntentChips: !this.state.wIntent && !this.state.wBusy && (this.state.wMsgs || []).some((m) => m.role === "assistant"),
-      intentOptions: ["buy", "rent", "sell", "rentout"].map((k) => ({ label: iw[k], onClick: () => { this.setState({ wIntent: k }); this.welcomeSend(iw["say_" + k]); } })).concat([{ label: iw.other, onClick: () => this.setState({ wIntent: "other" }) }]),
+      intentOptions: ["buy", "rent", "sell", "rentout"].map((k) => ({ label: iw[k], onClick: () => { this.setState({ wIntent: k }); this.welcomeSend(iw["say_" + k], true); } })).concat([{ label: iw.other, onClick: () => this.setState({ wIntent: "other" }) }]),
       showListChip: (this.state.wIntent === "sell" || this.state.wIntent === "rentout") && !this.state.wBusy && (this.state.wMsgs || []).some((m) => m.role === "assistant"),
       listChipLabel: this.state.wIntent === "rentout" ? iw.list_rentout : iw.list_sell,
       onListChip: () => { window.location.href = "Owner Submission.dc.html?txn=" + (this.state.wIntent === "rentout" ? "rent" : "sale"); },
