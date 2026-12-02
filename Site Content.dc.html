@@ -61,7 +61,17 @@
           <input type="file" accept="image/*" onChange="{{ onHeroFile }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
           <sc-if value="{{ heroUploading }}"><span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:oklch(45% 0.02 60);">Uploading…</span></sc-if>
         </label>
-        <div style="font-size:13px; color:oklch(50% 0.02 60); flex:1; min-width:200px;">Click the image to upload a new hero photo for the homepage. Saves instantly.</div>
+        <div style="font-size:13px; color:oklch(50% 0.02 60); flex:1; min-width:200px;">
+          <div style="margin-bottom:10px;">แตะที่รูปเพื่อเลือกรูปใหม่ แล้วกดปุ่ม <b>บันทึกรูป</b> (รูปยังไม่ขึ้นหน้าเว็บจนกว่าจะกดบันทึก)</div>
+          <sc-if value="{{ heroPending }}">
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <div onClick="{{ onHeroSave }}" style="display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(40% 0.14 20); color:#fff;">💾 บันทึกรูป</div>
+              <div onClick="{{ onHeroCancel }}" style="display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(94% 0.01 70); color:oklch(30% 0.02 60); font-weight:500;">ยกเลิก</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ heroStatus }}"><div style="font-size:14px; font-weight:600; color:{{ heroStatusColor }};">{{ heroStatus }}</div></sc-if>
+          <a href="index.html" target="_blank" style="display:inline-block; margin-top:8px; font-size:13px; color:oklch(40% 0.14 20);">เปิดดูหน้าแรก ↗</a>
+        </div>
       </div>
     </div>
 
@@ -74,11 +84,20 @@
             <input type="file" accept="image/*" onChange="{{ a.onFile }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
             <sc-if value="{{ a.uploading }}"><span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:oklch(45% 0.02 60);">Uploading…</span></sc-if>
           </label>
-          <div style="font-size:13px; color:oklch(50% 0.02 60); flex:1; min-width:200px;">Click the image to upload a new photo for this area card.</div>
+          <div style="font-size:13px; color:oklch(50% 0.02 60); flex:1; min-width:200px;">
+            <div style="margin-bottom:10px;">แตะที่รูปเพื่อเลือกรูปใหม่ แล้วกดปุ่ม <b>บันทึกรูป</b></div>
+            <sc-if value="{{ a.pending }}">
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                <div onClick="{{ a.onSavePhoto }}" style="display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(40% 0.14 20); color:#fff;">💾 บันทึกรูป</div>
+                <div onClick="{{ a.onCancelPhoto }}" style="display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(94% 0.01 70); color:oklch(30% 0.02 60); font-weight:500;">ยกเลิก</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ a.photoStatus }}"><div style="font-size:14px; font-weight:600; color:{{ a.photoStatusColor }};">{{ a.photoStatus }}</div></sc-if>
+          </div>
         </div>
         <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">Description (shown on homepage — English text used across all languages)</div>
         <textarea value="{{ a.desc }}" onChange="{{ a.onDescChange }}" rows="2" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:10px 12px; font-size:14px; font-family:inherit; resize:vertical; margin-bottom:10px;"></textarea>
-        <div onClick="{{ a.onSaveDesc }}" style="display:inline-block; background:oklch(22% 0.02 60); color:oklch(97% 0.01 80); padding:9px 20px; border-radius:100px; font-size:13px; cursor:pointer;">Save Description</div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;"><div onClick="{{ a.onSaveDesc }}" style="display:inline-block; background:oklch(22% 0.02 60); color:oklch(97% 0.01 80); padding:9px 20px; border-radius:100px; font-size:13px; cursor:pointer;">💾 Save Description</div><sc-if value="{{ a.descStatus }}"><span style="font-size:13px; font-weight:600; color:{{ a.descStatusColor }};">{{ a.descStatus }}</span></sc-if></div>
       </div>
     </sc-for>
 
@@ -412,6 +431,7 @@ class Component extends DCLogic {
     heroUrl: "", heroUploading: false,
     areaContent: {}, uploadingAreaId: null,
     descDrafts: {},
+    pendingPhoto: {}, photoStatus: {}, descStatus: {},
     saveMsg: "",
     accUsername: "", accPassword: "", accEmail: "", accPhone: "", accMsg: "",
     fbFooter: "", fbFooterMsg: "",
@@ -776,43 +796,54 @@ class Component extends DCLogic {
     setTimeout(() => this.setState({ saveMsg: "" }), 2500);
   }
 
-  async uploadHero(file) {
+  // Photos: choose → preview → explicit "บันทึกรูป" → upload → read back from the database to prove it was stored.
+  setPhotoStatus(key, kind, text) { this.setState((s) => ({ photoStatus: { ...s.photoStatus, [key]: text ? { kind, text } : null } })); }
+
+  async choosePhoto(key, file, maxDim) {
     if (!file) return;
-    this.setState({ heroUploading: true });
+    this.setPhotoStatus(key, "info", "กำลังเตรียมรูป…");
     try {
-      const dataUrl = await this._fb.fileToDataUrl(file, 1400);
-      await this._fb.saveSiteContentPhoto("hero", dataUrl);
-      this.setState((s) => ({ areaContent: { ...s.areaContent, hero: { ...(s.areaContent.hero || {}), photoUrl: dataUrl } } }));
-      this.flashSaved("Hero photo saved.");
+      const dataUrl = await this._fb.fileToDataUrl(file, maxDim);
+      this.setState((s) => ({ pendingPhoto: { ...s.pendingPhoto, [key]: dataUrl } }));
+      this.setPhotoStatus(key, "info", "เลือกรูปแล้ว — กดปุ่ม 💾 บันทึกรูป เพื่อใช้บนหน้าเว็บ");
     } catch (e) {
-      console.warn("Hero upload failed:", e);
-    } finally {
-      this.setState({ heroUploading: false });
+      console.warn("Photo prepare failed:", e);
+      this.setPhotoStatus(key, "err", "❌ อ่านรูปนี้ไม่ได้ ลองเลือกรูปอื่น");
     }
   }
 
-  async uploadAreaPhoto(areaId, file) {
-    if (!file) return;
-    this.setState({ uploadingAreaId: areaId });
+  cancelPhoto(key) {
+    this.setState((s) => { const p = { ...s.pendingPhoto }; delete p[key]; return { pendingPhoto: p }; });
+    this.setPhotoStatus(key, "info", "");
+  }
+
+  async savePhoto(key) {
+    const dataUrl = this.state.pendingPhoto[key];
+    if (!dataUrl) return;
+    this.setPhotoStatus(key, "info", "⏳ กำลังบันทึก… อย่าเพิ่งปิดหน้านี้");
     try {
-      const dataUrl = await this._fb.fileToDataUrl(file, 1200);
-      await this._fb.saveSiteContentPhoto("area-" + areaId, dataUrl);
-      this.setState((s) => ({ areaContent: { ...s.areaContent, ["area-" + areaId]: { ...(s.areaContent["area-" + areaId] || {}), photoUrl: dataUrl } } }));
-      this.flashSaved("Area photo saved.");
+      await this._fb.saveSiteContentPhoto(key, dataUrl);
+      const fresh = await this._fb.fetchSiteContent();           // read back: proves the website's database really holds it
+      const url = fresh[key] && fresh[key].photoUrl;
+      if (!url) throw new Error("บันทึกแล้วแต่อ่านกลับไม่พบ");
+      this.setState((s) => { const p = { ...s.pendingPhoto }; delete p[key]; return { pendingPhoto: p, areaContent: { ...s.areaContent, [key]: { ...(s.areaContent[key] || {}), photoUrl: url } } }; });
+      this.setPhotoStatus(key, "ok", "✅ บันทึกแล้ว และตรวจยืนยันในระบบแล้ว — หน้าแรกจะแสดงรูปนี้ (รีเฟรชหน้าแรกเพื่อดู)");
     } catch (e) {
-      console.warn("Area photo upload failed:", e);
-    } finally {
-      this.setState({ uploadingAreaId: null });
+      console.warn("Photo save failed:", e);
+      this.setPhotoStatus(key, "err", "❌ บันทึกไม่สำเร็จ: " + ((e && (e.code || e.message)) || "ไม่ทราบสาเหตุ") + " — กดบันทึกรูปอีกครั้ง หรือส่งข้อความนี้ให้ผม");
     }
   }
 
   async saveAreaDesc(areaId) {
     const desc = this.state.descDrafts[areaId];
+    const set = (kind, text) => this.setState((s) => ({ descStatus: { ...s.descStatus, [areaId]: text ? { kind, text } : null } }));
+    set("info", "⏳ กำลังบันทึก…");
     try {
       await this._fb.saveSiteContentText("area-" + areaId, desc);
-      this.flashSaved("Description saved.");
+      set("ok", "✅ บันทึกคำอธิบายแล้ว");
     } catch (e) {
       console.warn("Description save failed:", e);
+      set("err", "❌ บันทึกไม่สำเร็จ: " + ((e && (e.code || e.message)) || "ไม่ทราบสาเหตุ"));
     }
   }
 
@@ -822,6 +853,8 @@ class Component extends DCLogic {
     const t = mod.I18N[this.state.lang];
     const heroUrl = (this.state.areaContent.hero && this.state.areaContent.hero.photoUrl) || "";
 
+    const stColor = (k) => k === "ok" ? "oklch(40% 0.14 145)" : k === "err" ? "oklch(50% 0.2 25)" : "oklch(40% 0.03 60)";
+    const heroPendingUrl = this.state.pendingPhoto.hero || "";
     const areas = mod.AREAS.map((a) => {
       const content = this.state.areaContent["area-" + a.id] || {};
       return {
@@ -829,10 +862,17 @@ class Component extends DCLogic {
         label: a.label.en,
         photoStyle: {
           position: "relative", width: "160px", height: "100px", borderRadius: "6px", overflow: "hidden", cursor: "pointer", flexShrink: 0,
-          background: content.photoUrl ? `url('${content.photoUrl}') center/cover` : "oklch(90% 0.01 70)",
+          background: (this.state.pendingPhoto["area-" + a.id] || content.photoUrl) ? `url('${this.state.pendingPhoto["area-" + a.id] || content.photoUrl}') center/cover` : "oklch(90% 0.01 70)",
         },
-        uploading: this.state.uploadingAreaId === a.id,
-        onFile: (e) => this.uploadAreaPhoto(a.id, e.target.files && e.target.files[0]),
+        uploading: false,
+        onFile: (e) => this.choosePhoto("area-" + a.id, e.target.files && e.target.files[0], 1200),
+        pending: !!this.state.pendingPhoto["area-" + a.id],
+        onSavePhoto: () => this.savePhoto("area-" + a.id),
+        onCancelPhoto: () => this.cancelPhoto("area-" + a.id),
+        photoStatus: (this.state.photoStatus["area-" + a.id] || {}).text || "",
+        photoStatusColor: stColor((this.state.photoStatus["area-" + a.id] || {}).kind),
+        descStatus: (this.state.descStatus[a.id] || {}).text || "",
+        descStatusColor: stColor((this.state.descStatus[a.id] || {}).kind),
         desc: this.state.descDrafts[a.id] || "",
         onDescChange: (e) => this.setState((s) => ({ descDrafts: { ...s.descDrafts, [a.id]: e.target.value } })),
         onSaveDesc: () => this.saveAreaDesc(a.id),
@@ -855,10 +895,15 @@ class Component extends DCLogic {
       maintenanceStatusLabel: this.state.maintenanceOn ? "🔴 ปิดกั้นอยู่ — เห็นเฉพาะคุณเท่านั้น" : "🟢 เปิดให้ทุกคนดูได้แล้ว",
       heroStyle: {
         position: "relative", width: "220px", height: "130px", borderRadius: "6px", overflow: "hidden", cursor: "pointer", flexShrink: 0,
-        background: heroUrl ? `url('${heroUrl}') center/cover` : "oklch(90% 0.01 70)",
+        background: (heroPendingUrl || heroUrl) ? `url('${heroPendingUrl || heroUrl}') center/cover` : "oklch(90% 0.01 70)",
       },
       heroUploading: this.state.heroUploading,
-      onHeroFile: (e) => this.uploadHero(e.target.files && e.target.files[0]),
+      onHeroFile: (e) => this.choosePhoto("hero", e.target.files && e.target.files[0], 1400),
+      heroPending: !!heroPendingUrl,
+      onHeroSave: () => this.savePhoto("hero"),
+      onHeroCancel: () => this.cancelPhoto("hero"),
+      heroStatus: (this.state.photoStatus.hero || {}).text || "",
+      heroStatusColor: stColor((this.state.photoStatus.hero || {}).kind),
       areas,
       accUsername: this.state.accUsername, onAccUsername: (e) => this.setState({ accUsername: e.target.value }),
       accPassword: this.state.accPassword, onAccPassword: (e) => this.setState({ accPassword: e.target.value }),
