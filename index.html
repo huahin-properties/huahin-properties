@@ -612,7 +612,7 @@
     </div>
   </sc-if>
 
-<sc-if value="{{ showChrome }}"><dc-import name="ContactRail" hint-size="0,0"></dc-import></sc-if>
+<sc-if value="{{ showRail }}"><dc-import name="ContactRail" hint-size="0,0"></dc-import></sc-if>
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
@@ -682,7 +682,6 @@ class Component extends DCLogic {
     } catch (e) {}
     if (isSearch) { window.location.href = "Search Results.dc.html?q=" + encodeURIComponent(q); return; }
     this.setState({ welcomeQuery: "" });
-    this.dismissWelcome();
     window.__hhPendingChat = q;
     setTimeout(() => { if (window.__hhPendingChat) window.dispatchEvent(new CustomEvent("hh-open-chat", { detail: { text: q } })); }, 350);
   }
@@ -803,9 +802,11 @@ class Component extends DCLogic {
   }
 
   renderVals() {
+    window.__hhWelcomeOpen = !!this.state.showWelcome;
     const gateVals = {
       showDevBar: this.state.showDevBar,
       showGate: this.state.showGate,
+      showRail: !this.state.showGate,
       showChrome: !this.state.showGate && !(this.state.showWelcome && !this.state.isLoggedIn),
       gatePassword: this.state.gatePassword,
       gateInputRef: (el) => { this._gateInputEl = el; },

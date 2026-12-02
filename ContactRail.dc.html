@@ -174,7 +174,7 @@
 
   <!-- ============ AI CHAT MODAL ============ -->
   <sc-if value="{{ chatPanelOpen }}">
-    <div style="position:fixed; inset:0; z-index:85; display:flex; align-items:flex-end; justify-content:flex-end; padding:{{ chatOverlayPadding }}; pointer-events:none;">
+    <div style="position:fixed; inset:0; z-index:{{ chatOverlayZ }}; display:flex; align-items:flex-end; justify-content:flex-end; padding:{{ chatOverlayPadding }}; pointer-events:none;">
       <div onClick="{{ stopProp }}" style="background:oklch(99% 0.005 80); border-radius:{{ chatPanelRadius }}; width:100%; max-width:{{ chatPanelMaxWidth }}; height:{{ chatPanelHeight }}; display:flex; flex-direction:row; box-shadow:0 20px 60px oklch(0% 0 0 / 0.35); overflow:hidden; pointer-events:auto;">
 
         <!-- ===== CONVERSATION LIST toggle (left column) — Owner Mode only. Customers who arrive via a shared Collection link never see this (no sidebar, no other customers, no Owner CRM). Distinct open/closed icon + label so it's unmistakably a toggle button, not decoration. ===== -->
@@ -2201,9 +2201,10 @@ ${context}${this._buildNotesContext() ? `\n\nADDITIONAL CURRENT NOTES FROM THE A
       chatBarRight: this.state.isMobile ? "16px" : "20px",
       chatBarLeft: "auto",
       chatOverlayPadding: (this.state.isMobile || this.state.customerMode) ? "0" : "20px",
-      chatPanelRadius: (this.state.isMobile || this.state.customerMode) ? "0" : "10px",
+      chatPanelRadius: window.__hhWelcomeOpen && this.state.isMobile ? "20px 20px 0 0" : (this.state.isMobile || this.state.customerMode) ? "0" : "10px",
       chatPanelMaxWidth: (this.state.isMobile || this.state.customerMode) ? "100%" : "520px",
-      chatPanelHeight: (this.state.isMobile || this.state.customerMode) ? "100dvh" : "min(560px, 80vh)",
+      chatOverlayZ: window.__hhWelcomeOpen ? 9500 : 85,
+      chatPanelHeight: window.__hhWelcomeOpen ? (this.state.isMobile ? "calc(100dvh - 150px)" : "min(560px, 80vh)") : (this.state.isMobile || this.state.customerMode) ? "100dvh" : "min(560px, 80vh)",
       chatBarOpen: this.state.chatOpen && this.state.chatMinimized,
       chatBarMaxWidth: this.state.isMobile ? "52px" : "260px",
       onMinimizeChat: () => this.setState({ chatMinimized: true }),
