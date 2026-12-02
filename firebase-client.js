@@ -1030,12 +1030,22 @@ export async function saveSiteContentText(id, desc) {
   await setDoc("siteContent", id, { ...prior, desc });
 }
 
+// Each step is tagged so a failure says WHICH door refused (picture storage vs. database) and who was signed in.
 export async function saveSiteContentPhoto(id, dataUrl) {
-  const blob = await dataUrlToBlob(dataUrl);
-  const url = await uploadImage(blob, `siteContent/${id}.webp`);
-  const existing = await db().collection("siteContent").doc(id).get();
-  const prior = existing.exists ? existing.data() : {};
-  await setDoc("siteContent", id, { ...prior, photoUrl: url });
+  const a = authApp();
+  const u = a && a.currentUser;
+  const who = u ? ("uid=" + String(u.uid).slice(0, 6) + "…, " + (u.email || (u.isAnonymous ? "anonymous" : "no-email"))) : "NOT signed in";
+  const tag = (step, e) => { const err = new Error("[" + step + "] " + ((e && (e.code || e.message)) || e) + " | " + who); err.code = e && e.code; return err; };
+  let url;
+  try {
+    const blob = await dataUrlToBlob(dataUrl);
+    url = await uploadImage(blob, `siteContent/${id}.webp`);
+  } catch (e) { throw tag("step1-storage-upload", e); }
+  try {
+    const existing = await db().collection("siteContent").doc(id).get();
+    const prior = existing.exists ? existing.data() : {};
+    await setDoc("siteContent", id, { ...prior, photoUrl: url });
+  } catch (e) { throw tag("step2-database-write", e); }
 }
 
 // Generic reference-photo storage for owner/tenant contact cards (2 photos

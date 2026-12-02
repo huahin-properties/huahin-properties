@@ -830,7 +830,7 @@ class Component extends DCLogic {
       this.setPhotoStatus(key, "ok", "✅ บันทึกแล้ว และตรวจยืนยันในระบบแล้ว — หน้าแรกจะแสดงรูปนี้ (รีเฟรชหน้าแรกเพื่อดู)");
     } catch (e) {
       console.warn("Photo save failed:", e);
-      this.setPhotoStatus(key, "err", "❌ บันทึกไม่สำเร็จ: " + ((e && (e.code || e.message)) || "ไม่ทราบสาเหตุ") + " — กดบันทึกรูปอีกครั้ง หรือส่งข้อความนี้ให้ผม");
+      this.setPhotoStatus(key, "err", "❌ บันทึกไม่สำเร็จ: " + ((e && (e.message || e.code)) || "ไม่ทราบสาเหตุ") + " — ถ่ายภาพหน้าจอนี้ส่งให้ผม");
     }
   }
 
