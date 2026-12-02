@@ -38,7 +38,7 @@ cat > "$WORK/fn/index.js" <<'JS'
 exports.captureContact = require("./contact-capture-fn").captureContact;
 JS
 cat > "$WORK/fn/package.json" <<'JSON'
-{ "name": "fn", "engines": { "node": "20" }, "main": "index.js", "private": true,
+{ "name": "fn", "engines": { "node": "22" }, "main": "index.js", "private": true,
   "dependencies": { "firebase-functions": "^5.0.0", "firebase-admin": "^12.0.0" } }
 JSON
 cat > "$WORK/firebase.json" <<'JSON'
