@@ -2,7 +2,7 @@
 // (the text changes with every update). It is a development aid: set SHOW to false (or add ?nover=1 to the address) to hide it.
 // Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 (function () {
-  var VERSION = "v2026.12.02-2";
+  var VERSION = "v2026.12.02-3";
   var SHOW = true;
   try { window.HH_VERSION = VERSION; } catch (e) {}
   try { if (/[?&]nover=1(&|$)/.test(window.location.search)) SHOW = false; } catch (e) {}

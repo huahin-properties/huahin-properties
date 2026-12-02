@@ -38,6 +38,34 @@
     body { margin: 0; background: oklch(98% 0.01 80); font-family: 'Work Sans', sans-serif; }
     a { color: oklch(42% 0.12 25); }
     a:hover { color: oklch(32% 0.13 25); }
+    /* Welcome gateway on phones: everything fits one screen (no scrolling) — compact spacing, benefit descriptions hidden. */
+    @media (max-width: 700px) {
+      .hhw-wrap { padding-top: 12px !important; flex: 1 1 auto; justify-content: center; }
+      .hhw-logo { height: 44px !important; width: 44px !important; margin-bottom: 8px !important; }
+      .hhw-h1 { font-size: 22px !important; margin: 0 0 4px !important; line-height: 1.25 !important; }
+      .hhw-sub { font-size: 13.5px !important; margin-bottom: 8px !important; line-height: 1.3 !important; }
+      .hhw-rule { margin-bottom: 10px !important; }
+      .hhw-pick { margin-bottom: 8px !important; }
+      .hhw-card { min-height: 0 !important; padding: 10px 12px !important; }
+      .hhw-greet { margin-bottom: 8px !important; }
+      .hhw-spacer { display: none !important; }
+      .hhw-go { margin-top: 8px !important; padding: 7px 18px !important; }
+      .hhw-ben { margin-top: 10px !important; gap: 8px !important; }
+      .hhw-ben > div { padding: 8px 6px !important; }
+      .hhw-bicon { font-size: 20px !important; margin-bottom: 2px !important; }
+      .hhw-bdesc { display: none !important; }
+      .hhw-browse { margin-top: 10px !important; font-size: 14px !important; }
+      .hhw-login { margin-top: 10px !important; padding: 14px 16px !important; }
+    }
+    @media (max-width: 700px) and (max-height: 690px) {
+      .hhw-bicon { display: none !important; }
+      .hhw-btitle { font-size: 13px !important; margin: 0 !important; line-height: 1.25 !important; }
+      .hhw-ben { margin-top: 8px !important; gap: 6px !important; }
+      .hhw-login { padding: 12px 16px !important; margin-top: 8px !important; }
+      .hhw-browse { margin-top: 8px !important; }
+      .hhw-go { margin-top: 6px !important; }
+    }
+    @media (max-width: 700px) and (max-height: 600px) { .hhw-ben { display: none !important; } }
   </style>
 </helmet>
 
@@ -60,15 +88,15 @@
 
 <sc-if value="{{ showWelcome }}" hint-placeholder-val="{{ false }}">
   <div style="position:fixed; inset:0; z-index:9000; overflow-y:auto; overflow-x:hidden; opacity:{{ welcomeOpacity }}; transition:opacity 0.3s ease; background-image:linear-gradient(180deg, oklch(98% 0.02 75 / 0.55) 0%, oklch(96% 0.02 70 / 0.65) 55%, oklch(93% 0.02 65 / 0.78) 100%), url('https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?q=80&amp;w=2000&amp;auto=format&amp;fit=crop'); background-size:cover; background-position:center; display:flex; flex-direction:column; align-items:center;">
-    <div style="width:100%; max-width:1100px; padding:clamp(28px,6vw,50px) clamp(18px,4vw,40px) 0; display:flex; flex-direction:column; align-items:center; text-align:center; box-sizing:border-box;">
-      <img src="logo.png" alt="huahin.properties logo" style="height:clamp(52px,8vw,82px); width:clamp(52px,8vw,82px); object-fit:contain; border-radius:50%; margin-bottom:18px; box-shadow:0 6px 20px oklch(20% 0.02 60 / 0.18);" />
-      <h1 style="font-family:'Playfair Display',serif; font-weight:500; font-size:clamp(24px,6.4vw,58px); color:oklch(32% 0.13 25); line-height:1.35; letter-spacing:-0.01em; margin:0 0 14px; white-space:normal; text-wrap:balance; overflow-wrap:anywhere; max-width:100%;">{{ w.title1 }}</h1>
-      <div style="font-size:clamp(14px,2.4vw,22px); color:oklch(32% 0.02 60); margin-bottom:16px; line-height:1.4;">{{ w.title2 }}</div>
-      <div style="width:170px; height:1px; background:oklch(65% 0.1 80); position:relative; margin-bottom:22px;">
+    <div class="hhw-wrap" style="width:100%; max-width:1100px; padding:clamp(28px,6vw,50px) clamp(18px,4vw,40px) 0; display:flex; flex-direction:column; align-items:center; text-align:center; box-sizing:border-box;">
+      <img class="hhw-logo" src="logo.png" alt="huahin.properties logo" style="height:clamp(52px,8vw,82px); width:clamp(52px,8vw,82px); object-fit:contain; border-radius:50%; margin-bottom:18px; box-shadow:0 6px 20px oklch(20% 0.02 60 / 0.18);" />
+      <h1 class="hhw-h1" style="font-family:'Playfair Display',serif; font-weight:500; font-size:clamp(24px,6.4vw,58px); color:oklch(32% 0.13 25); line-height:1.35; letter-spacing:-0.01em; margin:0 0 14px; white-space:normal; text-wrap:balance; overflow-wrap:anywhere; max-width:100%;">{{ w.title1 }}</h1>
+      <div class="hhw-sub" style="font-size:clamp(14px,2.4vw,22px); color:oklch(32% 0.02 60); margin-bottom:16px; line-height:1.4;">{{ w.title2 }}</div>
+      <div class="hhw-rule" style="width:170px; height:1px; background:oklch(65% 0.1 80); position:relative; margin-bottom:22px;">
         <div style="position:absolute; left:50%; top:-3px; transform:translateX(-50%) rotate(45deg); width:6px; height:6px; background:oklch(65% 0.1 80);"></div>
       </div>
 
-      <div style="width:100%; max-width:780px; margin-bottom:12px; display:flex; flex-direction:column; align-items:stretch;">
+      <div class="hhw-pick" style="width:100%; max-width:780px; margin-bottom:12px; display:flex; flex-direction:column; align-items:stretch;">
         <div onClick="{{ onSuggestToggle }}" role="button" aria-expanded="{{ suggestOpen }}" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:oklch(99% 0.005 80 / 0.94); border:1px solid oklch(70% 0.06 70 / 0.45); border-radius:14px; padding:12px 16px; font-size:clamp(14px,3.6vw,15.5px); color:oklch(28% 0.02 60); cursor:pointer; box-shadow:0 2px 10px oklch(20% 0.02 60 / 0.06); text-align:left;">
           <span>💡 {{ suggestLabel }}</span>
           <span style="color:oklch(40% 0.03 60); flex-shrink:0;">{{ suggestArrow }}</span>
@@ -84,8 +112,8 @@
         </sc-if>
       </div>
 
-      <div style="width:100%; max-width:780px; background:oklch(99% 0.005 80 / 0.96); border:1px solid oklch(75% 0.05 75 / 0.3); border-radius:24px; box-shadow:0 16px 44px oklch(20% 0.02 60 / 0.14); box-sizing:border-box; padding:clamp(16px,3vw,26px) clamp(16px,3vw,22px) clamp(14px,2.4vw,18px); display:flex; flex-direction:column; min-height:clamp(190px,42vw,420px);">
-        <div style="display:flex; align-items:flex-start; gap:10px; text-align:left; margin-bottom:16px;">
+      <div class="hhw-card" style="width:100%; max-width:780px; background:oklch(99% 0.005 80 / 0.96); border:1px solid oklch(75% 0.05 75 / 0.3); border-radius:24px; box-shadow:0 16px 44px oklch(20% 0.02 60 / 0.14); box-sizing:border-box; padding:clamp(16px,3vw,26px) clamp(16px,3vw,22px) clamp(14px,2.4vw,18px); display:flex; flex-direction:column; min-height:clamp(190px,42vw,420px);">
+        <div class="hhw-greet" style="display:flex; align-items:flex-start; gap:10px; text-align:left; margin-bottom:16px;">
           <div style="font-size:19px; flex-shrink:0; margin-top:1px;">✨</div>
           <div>
             <div style="font-size:clamp(15px,1.8vw,17px); font-weight:600; color:oklch(24% 0.02 60);">{{ w.chatGreeting }}</div>
@@ -93,7 +121,7 @@
           </div>
         </div>
 
-        <div style="flex:1;"></div>
+        <div class="hhw-spacer" style="flex:1;"></div>
 
         <div style="display:flex; align-items:center; gap:8px; background:white; border:1px solid oklch(82% 0.02 70); border-radius:18px; padding:clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(16px,2.4vw,22px); box-sizing:border-box;">
           <input value="{{ welcomeQuery }}" onChange="{{ onWelcomeQuery }}" onKeyDown="{{ onWelcomeKeyDown }}" placeholder="{{ w.placeholder }}" style="flex:1; min-width:0; width:0; border:none; outline:none; font-size:clamp(13.5px,1.7vw,16px); font-family:inherit; background:transparent; color:oklch(20% 0.02 60);" />
@@ -101,22 +129,22 @@
         </div>
       </div>
 
-      <div onClick="{{ onWelcomeSubmit }}" style="margin-top:16px; color:oklch(32% 0.13 25); font-size:clamp(14.5px,1.8vw,17px); font-weight:600; cursor:pointer; padding:9px 20px; border-radius:100px; background:oklch(99% 0.005 80 / 0.6);">✨ {{ w.submit }}</div>
+      <div class="hhw-go" onClick="{{ onWelcomeSubmit }}" style="margin-top:16px; color:oklch(32% 0.13 25); font-size:clamp(14.5px,1.8vw,17px); font-weight:600; cursor:pointer; padding:9px 20px; border-radius:100px; background:oklch(99% 0.005 80 / 0.6);">✨ {{ w.submit }}</div>
 
-      <div style="width:100%; max-width:1000px; display:grid; grid-template-columns:repeat({{ benefitCols }},1fr); gap:clamp(14px,2vw,20px); margin-top:clamp(24px,4vw,40px); text-align:center;">
+      <div class="hhw-ben" style="width:100%; max-width:1000px; display:grid; grid-template-columns:repeat({{ benefitCols }},1fr); gap:clamp(14px,2vw,20px); margin-top:clamp(24px,4vw,40px); text-align:center;">
         <sc-for list="{{ benefitItems }}" as="b" hint-placeholder-count="4">
           <div style="padding:12px 8px; background:oklch(99% 0.005 80 / 0.78); border-radius:14px;">
-            <div style="font-size:clamp(22px,3vw,30px); color:oklch(65% 0.1 80); margin-bottom:8px;">{{ b.icon }}</div>
-            <div style="font-size:clamp(14px,1.6vw,16px); font-weight:600; color:oklch(24% 0.02 60); margin-bottom:4px;">{{ b.title }}</div>
-            <div style="font-size:clamp(12px,1.4vw,13.5px); color:oklch(48% 0.02 60); line-height:1.5;">{{ b.desc }}</div>
+            <div class="hhw-bicon" style="font-size:clamp(22px,3vw,30px); color:oklch(65% 0.1 80); margin-bottom:8px;">{{ b.icon }}</div>
+            <div class="hhw-btitle" style="font-size:clamp(14px,1.6vw,16px); font-weight:600; color:oklch(24% 0.02 60); margin-bottom:4px;">{{ b.title }}</div>
+            <div class="hhw-bdesc" style="font-size:clamp(12px,1.4vw,13.5px); color:oklch(48% 0.02 60); line-height:1.5;">{{ b.desc }}</div>
           </div>
         </sc-for>
       </div>
 
-      <div onClick="{{ onWelcomeDismiss }}" style="margin-top:clamp(26px,4vw,40px); font-size:clamp(14px,1.6vw,17px); color:oklch(40% 0.03 60); cursor:pointer; text-decoration:underline; text-underline-offset:4px;">{{ w.browseSite }}</div>
+      <div class="hhw-browse" onClick="{{ onWelcomeDismiss }}" style="margin-top:clamp(26px,4vw,40px); font-size:clamp(14px,1.6vw,17px); color:oklch(40% 0.03 60); cursor:pointer; text-decoration:underline; text-underline-offset:4px;">{{ w.browseSite }}</div>
     </div>
 
-    <a href="{{ personHref }}" onClick="{{ onWelcomeMarkSeen }}" style="margin-top:clamp(22px,4vw,34px); width:100%; background:oklch(32% 0.13 25); color:white; text-decoration:none; text-align:center; padding:clamp(20px,2.6vw,26px) 16px; font-size:clamp(14.5px,1.8vw,17px); font-weight:500; box-sizing:border-box;">{{ welcomeLoginLabel }}</a>
+    <a class="hhw-login" href="{{ personHref }}" onClick="{{ onWelcomeMarkSeen }}" style="margin-top:clamp(22px,4vw,34px); width:100%; background:oklch(32% 0.13 25); color:white; text-decoration:none; text-align:center; padding:clamp(20px,2.6vw,26px) 16px; font-size:clamp(14.5px,1.8vw,17px); font-weight:500; box-sizing:border-box;">{{ welcomeLoginLabel }}</a>
   </div>
 </sc-if>
 
