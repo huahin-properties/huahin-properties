@@ -227,6 +227,7 @@
         <a href="Agent Signup.dc.html" style="text-decoration:none; color:inherit;">{{ t.nav_sell }}</a>
         <a href="About.dc.html" style="text-decoration:none; color:inherit;">{{ t.nav_about }}</a>
         <a href="Contact.dc.html" style="text-decoration:none; color:inherit;">{{ t.nav_contact }}</a>
+        <div onClick="{{ onShareFromMenu }}" style="color:oklch(50% 0.02 60); font-size:15px; font-family:'Work Sans',sans-serif; cursor:pointer;">🔗 {{ t.share_site }}</div>
         <a href="{{ personHref }}" style="text-decoration:none; color:oklch(50% 0.02 60); font-size:15px; font-family:'Work Sans',sans-serif;">👤 {{ t.login_signup }}</a>
         <a href="Agent Signup.dc.html" style="text-decoration:none; color:white; background:oklch(62% 0.19 45); padding:8px 16px; border-radius:100px; font-size:14px; font-weight:600; font-family:'Work Sans',sans-serif;">Sign up Free</a>
         <a href="Admin Login.dc.html" style="text-decoration:none; color:oklch(50% 0.02 60); font-size:15px; font-family:'Work Sans',sans-serif;">{{ t.nav_admin }}</a>
@@ -1139,6 +1140,7 @@ class Component extends DCLogic {
         if (tab) tab.click();
       },
       onShareOpen: () => this.shareSite(),
+      onShareFromMenu: () => { this.setState({ mobileMenuOpen: false }); this.shareSite(); },
       onShareClose: () => this.setState({ shareModalOpen: false }),
       shareModalOpen: this.state.shareModalOpen,
       stopProp: (e) => e.stopPropagation(),
