@@ -1589,7 +1589,7 @@ export async function cancelArchival(propertyId) {
   await updateDocFields("properties", propertyId, { archiveScheduledAt: null });
 }
 
-// Full delete — used by the lister's own "ลบทรัพย์ทั้งใบ" button (Lister
+// Full delete — used by the lister's own "ลบบ้านทั้งใบ" button (Lister
 // Dashboard). Removes photo files from Storage, their Firestore docs, and
 // finally the property doc itself. Irreversible — unlike archival (which
 // only strips photos and keeps the listing record for history).
@@ -2312,7 +2312,7 @@ Absolute rules:
 - Never answer, comment on, or respond to the input's content — only translate it.
 - Never say you are ready to translate and never ask for a message. Whatever the input is, it IS the text to translate.
 - Even a single word or a fragment ("ok", "yes", "no", "thanks") must be translated as that word. Never expand it into a sentence.
-- Translate EVERY ordinary word. Do not leave common words in the source language just because they are technical or borrowed — render them naturally in ${target} (e.g. into Thai: realtime → เรียลไทม์, online → ออนไลน์, villa → วิลล่า, condo → คอนโด, property → ทรัพย์). A partly-translated result is a FAILED translation.
+- Translate EVERY ordinary word. Do not leave common words in the source language just because they are technical or borrowed — render them naturally in ${target} (e.g. into Thai: realtime → เรียลไทม์, online → ออนไลน์, villa → วิลล่า, condo → คอนโด, property → บ้าน). A partly-translated result is a FAILED translation.
 - Keep UNCHANGED only: personal/place/brand names, property codes, numbers, prices, addresses, emails, phone numbers, URLs.
 - Mixed-language input must come out fully in ${target}, not a mixture.
 - If the input is already entirely in ${target}, output it unchanged.
@@ -2372,7 +2372,7 @@ export async function suggestCaseReplies(caseSummary, recentThaiMessages) {
   const res = await fetch("https://claudecomplete-3j4ldf4pja-as.a.run.app", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      system: "คุณเป็นผู้ช่วยของทีมงาน huahin.properties (นายหน้าอสังหาริมทรัพย์ หัวหิน/ปราณบุรี/ชะอำ) หน้าที่ของคุณคือเสนอ 'ตัวเลือกคำตอบ' ภาษาไทยให้ทีมงานเลือกส่งให้เจ้าของทรัพย์\n\nกฎ:\n- ตอบเป็น JSON array ของ string เท่านั้น เช่น [\"ข้อความ 1\",\"ข้อความ 2\"] ห้ามมีข้อความอื่นนอก array\n- ให้ 4 ตัวเลือก (อย่างน้อย 3 ไม่เกิน 5)\n- แต่ละตัวเลือกต้องมีจุดประสงค์ต่างกันจริง เช่น (1) ตอบตรงคำถามล่าสุด (2) ขอข้อมูลที่ยังขาด (3) รับทราบ/ยืนยัน (4) เสนอขั้นตอนต่อไป (5) ขอติดต่อกลับทางโทรศัพท์ — ห้ามเขียน 4 ประโยคที่ความหมายเหมือนกัน\n- สุภาพ เป็นธรรมชาติ สั้น พร้อมส่งทันที (1-3 ประโยค) ลงท้ายแบบสุภาพ\n- ใช้เฉพาะข้อมูลที่มีในเคส ห้ามแต่งราคา ขนาด เงื่อนไข หรือข้อมูลที่ไม่มี\n- ถ้าไม่ทราบราคา/เงื่อนไข ให้เขียนว่าจะตรวจสอบและแจ้งกลับ ห้ามเดา\n- ห้ามสัญญาเรื่องค่าคอมมิชชั่น ค่าโอน หรือข้อผูกพันทางกฎหมาย",
+      system: "คุณเป็นผู้ช่วยของทีมงาน huahin.properties (นายหน้าอสังหาริมทรัพย์ หัวหิน/ปราณบุรี/ชะอำ) หน้าที่ของคุณคือเสนอ 'ตัวเลือกคำตอบ' ภาษาไทยให้ทีมงานเลือกส่งให้เจ้าของบ้าน\n\nกฎ:\n- ตอบเป็น JSON array ของ string เท่านั้น เช่น [\"ข้อความ 1\",\"ข้อความ 2\"] ห้ามมีข้อความอื่นนอก array\n- ให้ 4 ตัวเลือก (อย่างน้อย 3 ไม่เกิน 5)\n- แต่ละตัวเลือกต้องมีจุดประสงค์ต่างกันจริง เช่น (1) ตอบตรงคำถามล่าสุด (2) ขอข้อมูลที่ยังขาด (3) รับทราบ/ยืนยัน (4) เสนอขั้นตอนต่อไป (5) ขอติดต่อกลับทางโทรศัพท์ — ห้ามเขียน 4 ประโยคที่ความหมายเหมือนกัน\n- สุภาพ เป็นธรรมชาติ สั้น พร้อมส่งทันที (1-3 ประโยค) ลงท้ายแบบสุภาพ\n- ใช้เฉพาะข้อมูลที่มีในเคส ห้ามแต่งราคา ขนาด เงื่อนไข หรือข้อมูลที่ไม่มี\n- ถ้าไม่ทราบราคา/เงื่อนไข ให้เขียนว่าจะตรวจสอบและแจ้งกลับ ห้ามเดา\n- ห้ามสัญญาเรื่องค่าคอมมิชชั่น ค่าโอน หรือข้อผูกพันทางกฎหมาย",
       messages: [{ role: "user", content: "ข้อมูลเคส:\n" + caseSummary + "\n\nบทสนทนาที่ผ่านมา:\n" + (convo || "(ยังไม่มี)") + "\n\nเสนอตัวเลือกคำตอบถัดไปเป็น JSON array" }],
       max_tokens: 900, model: "claude-haiku-4-5",
     }),
@@ -2397,7 +2397,7 @@ export async function draftCaseReply(caseSummary, recentThaiMessages) {
     const res = await fetch("https://claudecomplete-3j4ldf4pja-as.a.run.app", {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        system: "คุณเป็นผู้ช่วยของทีมงาน huahin.properties (นายหน้าอสังหาริมทรัพย์ หัวหิน/ปราณบุรี/ชะอำ) ช่วยร่างข้อความภาษาไทยที่สุภาพ กระชับ เป็นมืออาชีพ เพื่อส่งให้เจ้าของทรัพย์ที่ฝากขาย/ฝากเช่า โดยดูจากข้อมูลเคสและบทสนทนาที่ผ่านมา ถ้ายังขาดข้อมูลสำคัญ ให้ถามอย่างชัดเจนทีละข้อ ตอบกลับเป็นข้อความที่พร้อมส่งเท่านั้น ไม่ต้องอธิบายเพิ่ม ไม่ต้องใส่เครื่องหมายคำพูด ห้ามสัญญาเรื่องราคา ค่าคอมมิชชั่น หรือเงื่อนไขทางกฎหมายแทนทีมงาน",
+        system: "คุณเป็นผู้ช่วยของทีมงาน huahin.properties (นายหน้าอสังหาริมทรัพย์ หัวหิน/ปราณบุรี/ชะอำ) ช่วยร่างข้อความภาษาไทยที่สุภาพ กระชับ เป็นมืออาชีพ เพื่อส่งให้เจ้าของบ้านที่ฝากขาย/ฝากเช่า โดยดูจากข้อมูลเคสและบทสนทนาที่ผ่านมา ถ้ายังขาดข้อมูลสำคัญ ให้ถามอย่างชัดเจนทีละข้อ ตอบกลับเป็นข้อความที่พร้อมส่งเท่านั้น ไม่ต้องอธิบายเพิ่ม ไม่ต้องใส่เครื่องหมายคำพูด ห้ามสัญญาเรื่องราคา ค่าคอมมิชชั่น หรือเงื่อนไขทางกฎหมายแทนทีมงาน",
         messages: [{ role: "user", content: "ข้อมูลเคส:\n" + caseSummary + "\n\nบทสนทนาที่ผ่านมา:\n" + (convo || "(ยังไม่มี)") + "\n\nช่วยร่างข้อความถัดไปที่ควรส่งให้ลูกค้า" }],
         max_tokens: 700, model: "claude-haiku-4-5",
       }),

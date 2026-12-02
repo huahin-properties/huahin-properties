@@ -142,7 +142,7 @@ class Component extends DCLogic {
 
     const sections = [
       { key: "leads", short: "Leads", icon: "🔍", title: "ผู้ต้องการซื้อ/เช่า (Leads)", sub: `ลูกค้าที่ฝากข้อมูลจากแชตและฟอร์ม · ทั้งหมด ${s.leads.length} ราย`, hasBadge: newLeads > 0, badge: newLeads + " ใหม่", rows: leadRows, empty: !s.loading && leadRows.length === 0, href: "Leads.dc.html", cta: "เปิด Leads" },
-      { key: "owners", short: "ผู้ฝาก", icon: "🏠", title: "ผู้ฝากขาย/ฝากเช่า", sub: `เจ้าของที่ส่งทรัพย์เข้ามา · ทั้งหมด ${s.ownerSubs.length} ราย`, hasBadge: pendingSubs > 0, badge: pendingSubs + " รออนุมัติ", rows: subRows, empty: !s.loading && subRows.length === 0, href: "Staff Workspace.dc.html", cta: "เปิดงานรับทรัพย์" },
+      { key: "owners", short: "ผู้ฝาก", icon: "🏠", title: "ผู้ฝากขาย/ฝากเช่า", sub: `เจ้าของที่ส่งบ้านเข้ามา · ทั้งหมด ${s.ownerSubs.length} ราย`, hasBadge: pendingSubs > 0, badge: pendingSubs + " รออนุมัติ", rows: subRows, empty: !s.loading && subRows.length === 0, href: "Staff Workspace.dc.html", cta: "เปิดงานรับบ้าน" },
       { key: "register", short: "ทะเบียน", icon: "👤", title: "ทะเบียนเจ้าของ/ผู้เช่า", sub: `เจ้าของ ${s.owners.length} · ผู้เช่า ${s.tenants.length} (ทะเบียนที่ทีมบันทึกเอง พร้อมรูปและเบอร์)`, hasBadge: false, badge: "", rows: [], empty: false, href: "Owners.dc.html", cta: "เปิดทะเบียน" },
     ];
     return {

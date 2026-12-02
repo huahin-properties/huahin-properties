@@ -420,9 +420,9 @@ function defaultDashboardV2() {
     }),
     mod("ownermgmt", "Owner Management", "p2", "completed", {
       completionCriteria: "List/Search ถูกต้อง, ไม่มี orphan property↔owner, Firestore Rules ป้องกันผู้ใช้ทั่วไปครบ",
-      checklist: [chk(true,"Owner List + Search"), chk(true,"Property↔Owner ไม่มี orphan (ตรวจข้อมูลจริง 32 ทรัพย์/26 owner = 0 orphan)"), chk(true,"Firestore Rules: non-admin เข้าไม่ได้เลยทั้งหน้า"), chk(true,"Reassign ผ่านฟอร์มแก้ไขทรัพย์ (Admin Dashboard)")],
+      checklist: [chk(true,"Owner List + Search"), chk(true,"Property↔Owner ไม่มี orphan (ตรวจข้อมูลจริง 32 บ้าน/26 owner = 0 orphan)"), chk(true,"Firestore Rules: non-admin เข้าไม่ได้เลยทั้งหน้า"), chk(true,"Reassign ผ่านฟอร์มแก้ไขบ้าน (Admin Dashboard)")],
       evidence: [{ text: "17/07/2569 · Core Feature Audit: ตรวจข้อมูลจริงบน Production, ไม่มี orphan, auth gate บล็อกผู้ใช้ทั่วไปสำเร็จ · PASS" }],
-      notes: "หน้านี้เป็น Contact Directory (อ่านอย่างเดียว) — ไม่มีปุ่ม Delete Owner หรือ Create Owner แยกในหน้านี้ (สร้าง/แก้ไข Owner ทำผ่านฟอร์มแก้ไขทรัพย์ใน Admin Dashboard) และยังไม่มีการตรวจชื่อ/เบอร์ซ้ำตอนสร้าง Owner ใหม่ — ไม่ใช่บั๊ก เป็นขอบเขตฟีเจอร์ปัจจุบัน",
+      notes: "หน้านี้เป็น Contact Directory (อ่านอย่างเดียว) — ไม่มีปุ่ม Delete Owner หรือ Create Owner แยกในหน้านี้ (สร้าง/แก้ไข Owner ทำผ่านฟอร์มแก้ไขบ้านใน Admin Dashboard) และยังไม่มีการตรวจชื่อ/เบอร์ซ้ำตอนสร้าง Owner ใหม่ — ไม่ใช่บั๊ก เป็นขอบเขตฟีเจอร์ปัจจุบัน",
     }),
     mod("listingapprovals", "Listing Approvals", "p2", "in_progress", {
       completionCriteria: "Responsive testing ผ่านครบก่อนปิดเป็น Completed",
@@ -444,7 +444,7 @@ function defaultDashboardV2() {
     mod("billing", "Subscription and Payment", "p3", "not_verified"),
     mod("minisite", "Agent Mini-Site / Custom Profile URL", "p3", "waiting_decision", {
       completionCriteria: "publicSlug data model + reserved slugs + Mini-Site template + package entitlement + SEO canonical/sitemap ออกแบบและสร้างเสร็จ",
-      notes: "อนุมัติเข้า Roadmap แล้ว (17/07/2569) — ยังไม่เริ่มเขียนโค้ด. แนวคิด: สมาชิกเลือก URL ส่วนตัว เช่น huahin.properties/pim ผ่าน field publicSlug (a-z0-9- เท่านั้น, ห้ามซ้ำ, มี reserved slugs เช่น admin/login/search/about/contact/owner/lister/dashboard). หน้า Mini-Site แสดงชื่อ/โลโก้/ภาพปก/สีแบรนด์/แนะนำตัว/เบอร์โทร/LINE/WhatsApp/Email/รายการทรัพย์/QR/ปุ่มแชร์ — สมาชิกแก้ได้เฉพาะเนื้อหาแบรนด์ ระบบคุม Layout/Responsive/SEO/Performance เอง. Package: Trial=URL ระบบกำหนด, Basic=Custom slug, Pro=Custom slug+โลโก้+สี, Premium=Custom Domain (อนาคต).",
+      notes: "อนุมัติเข้า Roadmap แล้ว (17/07/2569) — ยังไม่เริ่มเขียนโค้ด. แนวคิด: สมาชิกเลือก URL ส่วนตัว เช่น huahin.properties/pim ผ่าน field publicSlug (a-z0-9- เท่านั้น, ห้ามซ้ำ, มี reserved slugs เช่น admin/login/search/about/contact/owner/lister/dashboard). หน้า Mini-Site แสดงชื่อ/โลโก้/ภาพปก/สีแบรนด์/แนะนำตัว/เบอร์โทร/LINE/WhatsApp/Email/รายการบ้าน/QR/ปุ่มแชร์ — สมาชิกแก้ได้เฉพาะเนื้อหาแบรนด์ ระบบคุม Layout/Responsive/SEO/Performance เอง. Package: Trial=URL ระบบกำหนด, Basic=Custom slug, Pro=Custom slug+โลโก้+สี, Premium=Custom Domain (อนาคต).",
       checklist: [chk(false,"ออกแบบ data model publicSlug"), chk(false,"ออกแบบ reserved slug rules"), chk(false,"ออกแบบ Mini-Site template"), chk(false,"วาง package entitlement"), chk(false,"วาง SEO canonical และ sitemap")],
     }),
     mod("seo", "SEO", "p4", "not_verified"),
@@ -541,7 +541,7 @@ function defaultDashboardV2() {
       { text: "อนุมัติลดรูปเกินโควตาของ HH-13293/HH-70724 เหลือ 8 รูป", meta: "17/07/2569 · Product Owner" },
     ],
     developmentHistory: [
-      { text: "แก้บั๊ก getEffectiveProperties() ที่ทำให้ทรัพย์ตัวอย่างหาย | ผล: PASS", meta: "17/07/2569 · Claude" },
+      { text: "แก้บั๊ก getEffectiveProperties() ที่ทำให้บ้านตัวอย่างหาย | ผล: PASS", meta: "17/07/2569 · Claude" },
       { text: "เพิ่ม fallback รายละเอียด + checklist คุณสมบัติใน Lister Dashboard | ผล: PASS", meta: "17/07/2569 · Claude" },
       { text: "สร้าง CEO Dashboard v1 | ผล: PASS", meta: "17/07/2569 · Claude" },
       { text: "อัปเกรด CEO Dashboard v2 — Command Center, Milestones, module detail | ผล: รอตรวจสอบ", meta: "17/07/2569 · Claude" },

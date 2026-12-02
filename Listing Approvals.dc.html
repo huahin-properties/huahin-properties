@@ -42,7 +42,7 @@
     <sc-if value="{{ infoReqOpen }}" hint-placeholder-val="{{ false }}">
       <div style="position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:210; display:flex; align-items:center; justify-content:center; padding:18px;">
         <div style="background:white; border-radius:12px; padding:22px; max-width:520px; width:100%; max-height:88vh; overflow:auto;">
-          <div style="font-family:'Playfair Display',serif; font-size:19px; color:oklch(20% 0.02 60); margin-bottom:4px;">ขอข้อมูลเพิ่มเติมจากผู้ติดต่อทรัพย์</div>
+          <div style="font-family:'Playfair Display',serif; font-size:19px; color:oklch(20% 0.02 60); margin-bottom:4px;">ขอข้อมูลเพิ่มเติมจากผู้ติดต่อบ้าน</div>
           <div style="font-size:12px; color:oklch(52% 0.02 60); margin-bottom:14px;">รหัส: {{ infoReqPropId }}</div>
           <div style="background:oklch(97% 0.008 85); border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; color:oklch(32% 0.02 60); line-height:1.7;">
             <div>ผู้ติดต่อ: {{ infoReqContactName }}</div>
@@ -62,7 +62,7 @@
     <sc-if value="{{ lightboxOpen }}" hint-placeholder-val="{{ false }}">
       <div onClick="{{ onLightboxClose }}" style="position:fixed; inset:0; background:rgba(0,0,0,0.82); z-index:200; display:flex; align-items:center; justify-content:center; gap:14px; cursor:zoom-out;">
         <div onClick="{{ onLightboxPrev }}" style="background:rgba(255,255,255,0.16); color:white; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; flex-shrink:0;">‹</div>
-        <img src="{{ lightboxSrc }}" alt="รูปทรัพย์" onClick="{{ onLightboxStop }}" style="{{ lightboxImgStyle }}" />
+        <img src="{{ lightboxSrc }}" alt="รูปบ้าน" onClick="{{ onLightboxStop }}" style="{{ lightboxImgStyle }}" />
         <div onClick="{{ onLightboxNext }}" style="background:rgba(255,255,255,0.16); color:white; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; cursor:pointer; flex-shrink:0;">›</div>
         <div style="position:absolute; top:18px; left:0; right:0; text-align:center; color:white; font-size:13px;">{{ lightboxCounter }} · คลิกพื้นหลังเพื่อปิด</div>
       </div>
@@ -133,7 +133,7 @@
             <sc-if value="{{ r.isOwnerSub }}" hint-placeholder-val="{{ false }}">
               <div style="background:oklch(97% 0.01 80); border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:12px 14px; margin-top:10px; font-size:12.5px; color:oklch(35% 0.02 60); line-height:1.7;">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
-                  <div style="font-weight:700; color:oklch(40% 0.13 25);">🏠 ทรัพย์ฝากขายจากลูกค้า</div>
+                  <div style="font-weight:700; color:oklch(40% 0.13 25);">🏠 บ้านฝากขายจากลูกค้า</div>
                   <div style="background:white; border:1px solid oklch(88% 0.01 70); border-radius:100px; padding:3px 10px; font-size:11.5px; font-weight:600;">{{ r.reviewLabel }}</div>
                   <div style="font-size:11.5px; color:oklch(55% 0.02 60);">{{ r.assignedLabel }}</div>
                 </div>
@@ -257,7 +257,7 @@
                   </sc-if>
                   <div style="display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-bottom:10px;">
                     <div onClick="{{ r.onToggleNote }}" style="background:oklch(97% 0.02 95); border:1px solid oklch(88% 0.05 95); color:oklch(42% 0.10 75); padding:4px 11px; border-radius:100px; font-size:11px; font-weight:600; cursor:pointer;">📝 โน้ตชั่วคราว</div>
-                    <div onClick="{{ r.onEditProperty }}" style="background:white; border:1px solid oklch(86% 0.02 70); color:oklch(35% 0.02 60); padding:4px 11px; border-radius:100px; font-size:11px; font-weight:600; cursor:pointer;">✏️ แก้ไขข้อมูลทรัพย์</div>
+                    <div onClick="{{ r.onEditProperty }}" style="background:white; border:1px solid oklch(86% 0.02 70); color:oklch(35% 0.02 60); padding:4px 11px; border-radius:100px; font-size:11px; font-weight:600; cursor:pointer;">✏️ แก้ไขข้อมูลบ้าน</div>
                   </div>
                   <sc-if value="{{ r.noteOpen }}" hint-placeholder-val="{{ false }}">
                     <div style="background:oklch(99% 0.015 95); border:1px solid oklch(89% 0.05 95); border-radius:9px; padding:11px 12px; margin-bottom:11px;">
@@ -343,7 +343,7 @@
                 </sc-if>
                 <sc-if value="{{ r.hasTrackLink }}" hint-placeholder-val="{{ false }}">
                   <div style="background:oklch(97% 0.01 85); border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:10px 12px; margin-bottom:10px;">
-                    <div style="font-size:11.5px; font-weight:600; color:oklch(38% 0.02 60); margin-bottom:7px;">🔗 ลิงก์ติดตามสำหรับผู้ฝากทรัพย์</div>
+                    <div style="font-size:11.5px; font-weight:600; color:oklch(38% 0.02 60); margin-bottom:7px;">🔗 ลิงก์ติดตามสำหรับผู้ฝากบ้าน</div>
                     <div style="display:flex; gap:7px; flex-wrap:wrap;">
                       <div onClick="{{ r.onCopyTrack }}" style="border:1px solid oklch(82% 0.02 70); color:oklch(32% 0.02 60); padding:6px 12px; border-radius:100px; font-size:11.5px; cursor:pointer; white-space:nowrap;">{{ r.copyTrackLabel }}</div>
                       <div onClick="{{ r.onCopyTrackMsg }}" style="border:1px solid oklch(82% 0.02 70); color:oklch(32% 0.02 60); padding:6px 12px; border-radius:100px; font-size:11.5px; cursor:pointer; white-space:nowrap;">{{ r.copyTrackMsgLabel }}</div>
@@ -360,7 +360,7 @@
                     <div style="font-size:11px; color:oklch(52% 0.02 60); margin-top:6px;">{{ r.infoReqByLabel }} · {{ r.infoReqAtLabel }}</div>
                     <sc-if value="{{ r.hasInfoRes }}" hint-placeholder-val="{{ false }}">
                       <div style="background:oklch(96% 0.04 150); border:1px solid oklch(86% 0.07 150); border-radius:7px; padding:10px 12px; margin-top:10px;">
-                        <div style="font-size:11.5px; font-weight:700; color:oklch(36% 0.11 150); margin-bottom:5px;">✅ ผู้ติดต่อทรัพย์ตอบกลับแล้ว</div>
+                        <div style="font-size:11.5px; font-weight:700; color:oklch(36% 0.11 150); margin-bottom:5px;">✅ ผู้ติดต่อบ้านตอบกลับแล้ว</div>
                         <div style="font-size:12.5px; color:oklch(26% 0.02 60); line-height:1.55; white-space:pre-wrap;">{{ r.infoResMessage }}</div>
                         <div style="font-size:11px; color:oklch(52% 0.02 60); margin-top:6px;">{{ r.infoResAtLabel }}</div>
                       </div>
@@ -547,7 +547,7 @@ class Component extends DCLogic {
       await this._fb.updateDocFields("properties", p.id, fields);
       await this._fb.logActivity({
         type: "submission_status", propertyId: p.id, from: prev, to: next,
-        summary: `ทรัพย์ฝากขาย ${p.id}: ${labels[prev] || prev} → ${labels[next] || next}`,
+        summary: `บ้านฝากขาย ${p.id}: ${labels[prev] || prev} → ${labels[next] || next}`,
       });
       this.setState((st) => ({ wfBusy: "", properties: st.properties.map((x) => (x.id === p.id ? { ...x, ...fields } : x)) }));
     } catch (e) {
@@ -576,7 +576,7 @@ class Component extends DCLogic {
       await this.setReview(p, "need_info", fields);
       await this._fb.logActivity({
         type: "submission_info_request", propertyId: p.id,
-        summary: `ขอข้อมูลเพิ่มเติมจากผู้ติดต่อทรัพย์ ${p.id}: ${msg}`,
+        summary: `ขอข้อมูลเพิ่มเติมจากผู้ติดต่อบ้าน ${p.id}: ${msg}`,
       });
       this.setState({ infoReqFor: null, infoReqText: "", infoReqBusy: false });
     } catch (e) {
@@ -598,7 +598,7 @@ class Component extends DCLogic {
     // 3 Sept 2026. Do not "tidy" this back to a plain space.
     const url = base + "Track%20Submission.dc.html?id=" + encodeURIComponent(p.id) + "&t=" + p.trackToken;
     const text = asMessage
-      ? "สวัสดีครับ\nคุณสามารถติดตามสถานะทรัพย์และตอบกลับทีมงาน huahin.properties ได้จากลิงก์นี้:\n\n" + url
+      ? "สวัสดีครับ\nคุณสามารถติดตามสถานะบ้านและตอบกลับทีมงาน huahin.properties ได้จากลิงก์นี้:\n\n" + url
       : url;
     try { navigator.clipboard.writeText(text); } catch (e) {}
     this.setState({ copiedFor: p.id + (asMessage ? ":msg" : ":link") });
@@ -735,7 +735,7 @@ class Component extends DCLogic {
 
   _caseSummary(p) {
     return [
-      "รหัสทรัพย์: " + p.id,
+      "รหัสบ้าน: " + p.id,
       "ประเภท: " + (p.type || "-") + " · " + (p.status === "rent" ? "ฝากเช่า" : "ฝากขาย"),
       "ราคาที่แจ้ง: " + (Number(p.price) || 0).toLocaleString() + " บาท",
       "ผู้ติดต่อ: " + (p.contactName || "-") + " · " + (p.contactPhone || "-"),
@@ -1062,7 +1062,7 @@ class Component extends DCLogic {
       // Review is its OWN stage, not a numbered staff step — so inserting
       // staff steps never changes reviewer architecture.
       wfHasReview: ev.submissionCount > 0,
-      wfReviewTitle: ev.reviewStatus === "approved" ? "✓ อนุมัติแล้ว — จบขั้นตอนรับทรัพย์"
+      wfReviewTitle: ev.reviewStatus === "approved" ? "✓ อนุมัติแล้ว — จบขั้นตอนรับบ้าน"
         : ev.reviewStatus === "waiting_review" ? "🔔 รอผู้บริหารตรวจสอบ"
         : ev.reviewStatus === "returned" ? "↩️ ส่งกลับให้แก้ไข"
         : ev.reviewStatus === "more_info_required" ? "＋ ขอข้อมูลเพิ่มเติม" : "การตรวจสอบ",
@@ -1154,7 +1154,7 @@ class Component extends DCLogic {
       // is never used as authorship.
       await this._fb.logActivity({
         type: "case_message_sent", propertyId: p.id, caseId: p.id, messageId: msgId,
-        summary: `ส่งข้อความถึงผู้ติดต่อทรัพย์ ${p.id}`,
+        summary: `ส่งข้อความถึงผู้ติดต่อบ้าน ${p.id}`,
       });
       // Refresh the actor map so the message just sent shows its real author
       // immediately instead of only after the thread is reopened.
@@ -1544,7 +1544,7 @@ class Component extends DCLogic {
           infoReqMessage: p.infoRequestMessage || "",
           infoReqByLabel: p.infoRequestByEmail ? "ผู้ขอ: " + p.infoRequestByEmail : "",
           infoReqAtLabel: p.infoRequestAt ? new Date(p.infoRequestAt).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " น." : "",
-          infoReqStatusLabel: p.infoResponseStatus === "responded" ? "ผู้ติดต่อทรัพย์ตอบกลับแล้ว" : "รอคำตอบ",
+          infoReqStatusLabel: p.infoResponseStatus === "responded" ? "ผู้ติดต่อบ้านตอบกลับแล้ว" : "รอคำตอบ",
           hasInfoRes: !!p.infoResponseMessage,
           infoResMessage: p.infoResponseMessage || "",
           infoResAtLabel: p.infoResponseAt ? "ตอบเมื่อ " + new Date(p.infoResponseAt).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " น." : "",

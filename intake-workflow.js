@@ -61,7 +61,7 @@ const isCondo = (ctx) => (ctx.prop && ctx.prop.type) === "condo";
 export const WORKFLOW_DEFS = {
   [WORKFLOW_VERSION]: {
     version: WORKFLOW_VERSION,
-    label: "ขั้นตอนรับทรัพย์ (v1)",
+    label: "ขั้นตอนรับบ้าน (v1)",
     steps: [
       {
         stepKey: "case_assignment",
@@ -72,20 +72,20 @@ export const WORKFLOW_DEFS = {
         purpose: "รับผิดชอบเคสนี้ และให้แน่ใจว่ามีข้อมูลพื้นฐานพอที่จะทำงานต่อได้",
         todo: [
           "กดรับงานเพื่อให้ระบบรู้ว่าใครดูแลเคสนี้",
-          "ตรวจว่ามีชื่อและช่องทางติดต่อผู้ฝากทรัพย์",
-          "ตรวจประเภททรัพย์ ราคา และพื้นที่ให้ครบ",
+          "ตรวจว่ามีชื่อและช่องทางติดต่อผู้ฝากบ้าน",
+          "ตรวจประเภทบ้าน ราคา และพื้นที่ให้ครบ",
           "ถ้าลูกค้าส่งพิกัดไม่ได้ ให้หาตำแหน่งจากแผนที่แล้วกรอกให้เอง",
         ],
         requirements: [
           { key: "assigned", level: LEVEL.CRITICAL, label: "มีผู้รับผิดชอบเคส",
             get: (c) => str(c.prop.assignedToEmail), hint: "กดปุ่ม “รับงาน” ที่หัวการ์ด" },
-          { key: "contact_name", level: LEVEL.CRITICAL, label: "ชื่อผู้ฝากทรัพย์",
+          { key: "contact_name", level: LEVEL.CRITICAL, label: "ชื่อผู้ฝากบ้าน",
             get: (c) => str(c.prop.ownerName) || str(c.prop.contactName) },
           { key: "contact_phone", level: LEVEL.CRITICAL, label: "เบอร์ติดต่อ",
             get: (c) => str(c.prop.ownerPhone) || str(c.prop.contactPhone) },
           { key: "intent", level: LEVEL.CRITICAL, label: "ต้องการขายหรือให้เช่า",
             get: (c) => str(c.prop.status) },
-          { key: "type", level: LEVEL.CRITICAL, label: "ประเภททรัพย์",
+          { key: "type", level: LEVEL.CRITICAL, label: "ประเภทบ้าน",
             get: (c) => str(c.prop.type) },
           { key: "price", level: LEVEL.CRITICAL, label: "ราคาที่แจ้ง",
             get: (c) => num(c.prop.price) },
@@ -101,7 +101,7 @@ export const WORKFLOW_DEFS = {
           // incomplete — fixed.
           { key: "coords", level: LEVEL.REQUIRED, label: "พิกัดหรือลิงก์แผนที่ (ทีมงานต้องตามเก็บถ้าลูกค้าไม่ได้ให้)",
             get: (c) => str(c.prop.coordsRaw) || str(c.prop.mapLink) || str(c.prop.coordinates) || str(c.prop.mapsLink),
-            hint: "ลูกค้าไม่จำเป็นต้องกรอกตอนส่งเรื่อง — ถ้าว่าง ให้ขอพิกัดผ่านแชทเคสหรือโทรกลับ แล้วบันทึกในหน้าแก้ไขทรัพย์" },
+            hint: "ลูกค้าไม่จำเป็นต้องกรอกตอนส่งเรื่อง — ถ้าว่าง ให้ขอพิกัดผ่านแชทเคสหรือโทรกลับ แล้วบันทึกในหน้าแก้ไขบ้าน" },
         ],
       },
       {
@@ -109,10 +109,10 @@ export const WORKFLOW_DEFS = {
         order: 20,
         type: "operational",
         icon: "🏠",
-        title: "ตรวจข้อมูลทรัพย์และสื่อ",
-        purpose: "ให้แน่ใจว่าข้อมูลทรัพย์และรูปภาพพร้อมพอที่จะทำประกาศได้",
+        title: "ตรวจข้อมูลบ้านและสื่อ",
+        purpose: "ให้แน่ใจว่าข้อมูลบ้านและรูปภาพพร้อมพอที่จะทำประกาศได้",
         todo: [
-          "ตรวจจำนวนห้อง ขนาดที่ดิน พื้นที่ใช้สอย ตามประเภททรัพย์",
+          "ตรวจจำนวนห้อง ขนาดที่ดิน พื้นที่ใช้สอย ตามประเภทบ้าน",
           "ตรวจจำนวนรูป — ต้องมีอย่างน้อย 5 รูปที่ใช้งานได้",
           "ถ้าข้อมูลไม่ครบ ให้สอบถามเจ้าของผ่านช่องแชทของเคสนี้",
         ],
@@ -132,7 +132,7 @@ export const WORKFLOW_DEFS = {
             get: (c) => num(c.prop.landSize) || num(c.prop.landRai) || num(c.prop.landNgan) || num(c.prop.landWah) },
           { key: "floor", level: LEVEL.REQUIRED, label: "ชั้นที่ (คอนโด)",
             applies: (c) => isCondo(c), get: (c) => str(c.prop.floor) },
-          { key: "description", level: LEVEL.REQUIRED, label: "รายละเอียดทรัพย์",
+          { key: "description", level: LEVEL.REQUIRED, label: "รายละเอียดบ้าน",
             get: (c) => str(c.prop.description) },
           { key: "features", level: LEVEL.OPTIONAL, label: "สิ่งอำนวยความสะดวก",
             get: (c) => (Array.isArray(c.prop.features) && c.prop.features.length ? c.prop.features.length : null) },
@@ -144,11 +144,11 @@ export const WORKFLOW_DEFS = {
         type: "operational",
         icon: "✅",
         title: "ยืนยันข้อมูลสำคัญ",
-        purpose: "ยืนยันข้อมูลสำคัญกับเจ้าของทรัพย์โดยตรง ไม่ใช่แค่เชื่อข้อมูลที่กรอกมา",
+        purpose: "ยืนยันข้อมูลสำคัญกับเจ้าของบ้านโดยตรง ไม่ใช่แค่เชื่อข้อมูลที่กรอกมา",
         todo: [
           "โทรหรือแชทยืนยันราคาสุทธิที่เจ้าของต้องการ",
           "ยืนยันว่าเป็นเจ้าของหรือผู้มีอำนาจฝากขายจริง",
-          "ยืนยันตำแหน่งทรัพย์",
+          "ยืนยันตำแหน่งบ้าน",
           "กดปุ่มยืนยันในขั้นตอนนี้เมื่อคุยจบแล้ว พร้อมระบุว่ายืนยันทางไหน",
         ],
         requirements: [
@@ -156,7 +156,7 @@ export const WORKFLOW_DEFS = {
             get: (c) => (verified(c, "price_confirmed") ? true : null), verification: true },
           { key: "identity_confirmed", level: LEVEL.CRITICAL, label: "ยืนยันตัวตน/สิทธิ์ฝากขาย",
             get: (c) => (verified(c, "identity_confirmed") ? true : null), verification: true },
-          { key: "location_confirmed", level: LEVEL.REQUIRED, label: "ยืนยันตำแหน่งทรัพย์",
+          { key: "location_confirmed", level: LEVEL.REQUIRED, label: "ยืนยันตำแหน่งบ้าน",
             get: (c) => (verified(c, "location_confirmed") ? true : null), verification: true },
           { key: "terms_confirmed", level: LEVEL.OPTIONAL, label: "ยืนยันเงื่อนไขการขาย/ค่าคอม",
             get: (c) => (verified(c, "terms_confirmed") ? true : null), verification: true },
@@ -170,7 +170,7 @@ export const WORKFLOW_DEFS = {
         title: "ตรวจความพร้อมก่อนส่ง",
         purpose: "ตรวจคุณภาพงานรอบสุดท้ายก่อนส่งให้ผู้บริหารอนุมัติ",
         todo: [
-          "อ่านรายละเอียดทรัพย์อีกครั้งว่าถูกต้องและอ่านรู้เรื่อง",
+          "อ่านรายละเอียดบ้านอีกครั้งว่าถูกต้องและอ่านรู้เรื่อง",
           "ตรวจว่าไม่มีคำถามค้างจากเจ้าของในแชท",
           "บันทึกหมายเหตุถ้ามีเรื่องที่ผู้อนุมัติควรรู้",
         ],
