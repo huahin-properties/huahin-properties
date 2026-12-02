@@ -668,7 +668,23 @@ class Component extends DCLogic {
       const fb = await import("./firebase-client.js");
       if (fb.logAiSearchQuery) fb.logAiSearchQuery(q, this.state.lang).catch(() => {});
     } catch (e) {}
-    window.location.href = "Search Results.dc.html?q=" + encodeURIComponent(q);
+    // Hybrid: pure quick-pick keywords or a property code -> search results; anything
+    // conversational ("สวัสดีครับ", "มีพูลวิลล่าไหม") -> open the AI chat popup with it.
+    let isSearch = /^HH-?\d+$/i.test(q);
+    try {
+      const mod = this._mod, lang = this.state.lang;
+      if (!isSearch && mod) {
+        const phrases = [mod.STATUS.sale[lang], mod.STATUS.rent[lang], ...mod.TYPES.map((ty) => ty.label[lang]), ...mod.AREAS.map((a) => a.label[lang])].filter(Boolean);
+        let rest = q;
+        phrases.sort((a, b) => b.length - a.length).forEach((p) => { rest = rest.split(p).join(" "); });
+        isSearch = rest.replace(/[\s,.;·+&]+/g, "") === "" && rest !== q;
+      }
+    } catch (e) {}
+    if (isSearch) { window.location.href = "Search Results.dc.html?q=" + encodeURIComponent(q); return; }
+    this.setState({ welcomeQuery: "" });
+    this.dismissWelcome();
+    window.__hhPendingChat = q;
+    setTimeout(() => { if (window.__hhPendingChat) window.dispatchEvent(new CustomEvent("hh-open-chat", { detail: { text: q } })); }, 350);
   }
   goToPage(p) {
     this.setState({ page: p });

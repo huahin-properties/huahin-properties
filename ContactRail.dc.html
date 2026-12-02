@@ -486,6 +486,14 @@ class Component extends DCLogic {
       setTimeout(() => this.toggleMic(), 350);
     };
     window.addEventListener("hh-open-voice-chat", this._onOpenVoiceChat);
+    this._onOpenChatWithText = (e) => {
+      const text = (e && e.detail && e.detail.text) || window.__hhPendingChat || "";
+      window.__hhPendingChat = "";
+      this.setState({ chatOpen: true, chatMinimized: false, chatTab: "ai", chatInput: text });
+      if (text) setTimeout(() => this.sendChat(), 250);
+    };
+    window.addEventListener("hh-open-chat", this._onOpenChatWithText);
+    if (window.__hhPendingChat) setTimeout(() => this._onOpenChatWithText(), 400);
     this._onResize = () => this.setState({ isMobile: window.innerWidth < 640 });
     window.addEventListener("resize", this._onResize);
     const syncLang = () => {
@@ -1996,6 +2004,7 @@ ${context}${this._buildNotesContext() ? `\n\nADDITIONAL CURRENT NOTES FROM THE A
     window.removeEventListener("storage", this._onStorage);
     window.removeEventListener("langchange", this._onStorage);
     window.removeEventListener("hh-open-voice-chat", this._onOpenVoiceChat);
+    window.removeEventListener("hh-open-chat", this._onOpenChatWithText);
     window.removeEventListener("resize", this._onResize);
     if (this._onFavChange) {
       window.removeEventListener("hh_favorites_changed", this._onFavChange);
