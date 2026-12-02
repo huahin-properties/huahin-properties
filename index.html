@@ -875,6 +875,7 @@ class Component extends DCLogic {
     };
     const mod = this.state.data;
     if (!mod) return { t: {}, featured: [], areas: [], areaCards: [], langOptions: [], isDesktopNav: true, isMobileNav: false, ...gateVals };
+    window.__hhDataReady = true; // splash.js: the page now has its real content
 
     const lang = this.state.lang;
     const t = mod.I18N[lang];
