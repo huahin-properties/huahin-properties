@@ -25,6 +25,22 @@
   d.innerHTML = '<img src="logo.png" alt="" /><div class="n">huahin . properties</div><div class="bar"><i></i></div>';
   root.appendChild(st);
   root.appendChild(d);
+  // Keep the cover exactly on the screen the visitor sees. While the page is still being assembled its layout can be wider
+  // than the phone, which made a plain "inset:0" cover (and the logo in it) sit off-centre to the lower right.
+  var prevOverflow = root.style.overflowX;
+  root.style.overflowX = "hidden";
+  function fit() {
+    try {
+      var vv = window.visualViewport;
+      var w = vv ? vv.width : window.innerWidth, h = vv ? vv.height : window.innerHeight;
+      var x = vv ? vv.offsetLeft : 0, y = vv ? vv.offsetTop : 0;
+      d.style.inset = "auto";
+      d.style.left = x + "px"; d.style.top = y + "px"; d.style.width = w + "px"; d.style.height = h + "px";
+    } catch (e) {}
+  }
+  fit();
+  var raf = 0;
+  (function loop() { fit(); raf = requestAnimationFrame(loop); })();
   var t0 = Date.now(), done = false;
   function realText() {
     var b = document.body; if (!b) return 0;
@@ -37,7 +53,7 @@
   function finish() {
     if (done) return; done = true;
     d.classList.add("out");
-    setTimeout(function () { try { d.remove(); st.remove(); } catch (e) {} }, 450);
+    setTimeout(function () { try { cancelAnimationFrame(raf); root.style.overflowX = prevOverflow; d.remove(); st.remove(); } catch (e) {} }, 450);
   }
   var timer = setInterval(function () {
     var ms = Date.now() - t0;
