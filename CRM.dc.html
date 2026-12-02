@@ -43,14 +43,21 @@
     </sc-if>
 
     <sc-if value="{{ allowed }}" hint-placeholder-val="{{ true }}">
-      <div style="font-family:'Playfair Display',serif; font-size:26px; color:oklch(20% 0.02 60); margin-bottom:4px;">📇 CRM</div>
-      <div style="font-size:13px; color:oklch(50% 0.02 60); margin-bottom:20px;">ผู้ที่เราต้องติดต่อประสานงานทั้งหมด แยกตามหมวด — แตะหมวดเพื่อเปิดงาน</div>
+      <div style="font-family:'Playfair Display',serif; font-size:26px; line-height:1.4; color:oklch(20% 0.02 60); margin-bottom:6px;">📇 CRM</div>
+      <div style="font-size:13px; line-height:1.6; color:oklch(50% 0.02 60); margin-bottom:14px;">ผู้ที่เราต้องติดต่อประสานงานทั้งหมด — แตะแท็บด้านล่างเพื่อสลับหมวด</div>
+      <div style="position:sticky; top:0; z-index:5; background:oklch(96% 0.012 85); padding:6px 0 10px; margin-bottom:6px;">
+        <div style="display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch;">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+            <div onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.icon }} {{ t.label }}<sc-if value="{{ t.hasBadge }}"><span style="{{ t.badgeStyle }}">{{ t.badge }}</span></sc-if></div>
+          </sc-for>
+        </div>
+      </div>
 
       <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
         <div style="font-size:13px; color:oklch(55% 0.02 60); margin-bottom:14px;">กำลังโหลด…</div>
       </sc-if>
 
-      <sc-for list="{{ sections }}" as="s" hint-placeholder-count="3">
+      <sc-for list="{{ activeList }}" as="s" hint-placeholder-count="1">
         <div style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:14px; padding:16px; margin-bottom:16px;">
           <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
             <div style="min-width:0;">
@@ -82,14 +89,14 @@
         </div>
       </sc-for>
 
-      <div style="font-size:12px; color:oklch(58% 0.02 60); line-height:1.6;">หน้านี้แสดงสรุปและรายการล่าสุดของแต่ละหมวด ข้อมูลยังเก็บที่เดิม งานจริง (โทร บันทึก อนุมัติ) ทำที่หน้าของหมวดนั้น</div>
+      <div style="font-size:12px; color:oklch(58% 0.02 60); line-height:1.6;">แสดงรายการล่าสุด 30 รายการของแต่ละหมวด ข้อมูลยังเก็บที่เดิม งานจริง (โทร บันทึก อนุมัติ) ทำที่หน้าของหมวดนั้น</div>
     </sc-if>
   </div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { loaded: false, allowed: false, loading: true, leads: [], ownerSubs: [], owners: [], tenants: [] };
+  state = { tab: "leads", loaded: false, allowed: false, loading: true, leads: [], ownerSubs: [], owners: [], tenants: [] };
 
   async componentDidMount() {
     const fb = await import("./firebase-client.js");
@@ -122,25 +129,34 @@ class Component extends DCLogic {
     const PSTAT = { pending: ["⏳ รออนุมัติ", "oklch(95% 0.06 75)", "oklch(45% 0.13 75)"], pending_owner: ["⏳ รอเจ้าของ", "oklch(95% 0.06 75)", "oklch(45% 0.13 75)"], live: ["🟢 ขึ้นเว็บแล้ว", "oklch(93% 0.05 145)", "oklch(35% 0.12 145)"], rejected: ["⚪ ไม่ผ่าน", "oklch(94% 0.005 70)", "oklch(55% 0.02 60)"] };
 
     const newLeads = s.leads.filter((l) => !l.leadStatus || l.leadStatus === "new").length;
-    const leadRows = s.leads.slice(0, 3).map((l) => {
+    const leadRows = s.leads.slice(0, 30).map((l) => {
       const st = LSTAT[l.leadStatus || "new"] || LSTAT.new;
       return { name: l.name || "ไม่ระบุชื่อ", tag: st[0], tagStyle: tagStyle(st[1], st[2]), line1: [l.phone, l.line && "LINE " + l.line, l.whatsapp && "WhatsApp " + l.whatsapp, l.email].filter(Boolean).join(" · ") || "ไม่มีข้อมูลติดต่อ", line2: "เข้ามาเมื่อ " + fmt(l.createdAt) };
     });
 
     const pendingSubs = s.ownerSubs.filter((p) => p.listingStatus === "pending" || p.listingStatus === "pending_owner").length;
-    const subRows = s.ownerSubs.slice(0, 3).map((p) => {
+    const subRows = s.ownerSubs.slice(0, 30).map((p) => {
       const st = PSTAT[p.listingStatus] || ["📄 " + (p.listingStatus || "ส่งแล้ว"), "oklch(94% 0.005 70)", "oklch(45% 0.02 60)"];
       return { name: p.contactName || "ไม่ระบุชื่อ", tag: st[0], tagStyle: tagStyle(st[1], st[2]), line1: [p.contactPhone, p.contactEmail].filter(Boolean).join(" · ") || "ไม่มีข้อมูลติดต่อ", line2: [p.status === "rent" ? "ฝากเช่า" : "ฝากขาย", p.type, money(p.price), fmt(p.submittedAt)].filter(Boolean).join(" · ") };
     });
 
     const sections = [
-      { icon: "🔍", title: "ผู้ต้องการซื้อ/เช่า (Leads)", sub: `ลูกค้าที่ฝากข้อมูลจากแชตและฟอร์ม · ทั้งหมด ${s.leads.length} ราย`, hasBadge: newLeads > 0, badge: newLeads + " ใหม่", rows: leadRows, empty: !s.loading && leadRows.length === 0, href: "Leads.dc.html", cta: "เปิด Leads" },
-      { icon: "🏠", title: "ผู้ฝากขาย/ฝากเช่า", sub: `เจ้าของที่ส่งทรัพย์เข้ามา · ทั้งหมด ${s.ownerSubs.length} ราย`, hasBadge: pendingSubs > 0, badge: pendingSubs + " รออนุมัติ", rows: subRows, empty: !s.loading && subRows.length === 0, href: "Staff Workspace.dc.html", cta: "เปิดงานรับทรัพย์" },
-      { icon: "👤", title: "ทะเบียนเจ้าของ/ผู้เช่า", sub: `เจ้าของ ${s.owners.length} · ผู้เช่า ${s.tenants.length} (ทะเบียนที่ทีมบันทึกเอง พร้อมรูปและเบอร์)`, hasBadge: false, badge: "", rows: [], empty: false, href: "Owners.dc.html", cta: "เปิดทะเบียน" },
+      { key: "leads", short: "Leads", icon: "🔍", title: "ผู้ต้องการซื้อ/เช่า (Leads)", sub: `ลูกค้าที่ฝากข้อมูลจากแชตและฟอร์ม · ทั้งหมด ${s.leads.length} ราย`, hasBadge: newLeads > 0, badge: newLeads + " ใหม่", rows: leadRows, empty: !s.loading && leadRows.length === 0, href: "Leads.dc.html", cta: "เปิด Leads" },
+      { key: "owners", short: "ผู้ฝาก", icon: "🏠", title: "ผู้ฝากขาย/ฝากเช่า", sub: `เจ้าของที่ส่งทรัพย์เข้ามา · ทั้งหมด ${s.ownerSubs.length} ราย`, hasBadge: pendingSubs > 0, badge: pendingSubs + " รออนุมัติ", rows: subRows, empty: !s.loading && subRows.length === 0, href: "Staff Workspace.dc.html", cta: "เปิดงานรับทรัพย์" },
+      { key: "register", short: "ทะเบียน", icon: "👤", title: "ทะเบียนเจ้าของ/ผู้เช่า", sub: `เจ้าของ ${s.owners.length} · ผู้เช่า ${s.tenants.length} (ทะเบียนที่ทีมบันทึกเอง พร้อมรูปและเบอร์)`, hasBadge: false, badge: "", rows: [], empty: false, href: "Owners.dc.html", cta: "เปิดทะเบียน" },
     ];
     return {
       allowed: s.allowed, notAllowed: s.loaded && !s.allowed, loading: s.loading && s.allowed,
-      sections,
+      activeList: sections.filter((x) => x.key === s.tab),
+      tabs: sections.map((x) => {
+        const on = x.key === s.tab;
+        return {
+          icon: x.icon, label: x.short, hasBadge: x.hasBadge, badge: x.badge.split(" ")[0],
+          onClick: () => this.setState({ tab: x.key }),
+          style: "flex-shrink:0; cursor:pointer; white-space:nowrap; font-size:13.5px; font-weight:700; padding:9px 12px; border-radius:100px; display:flex; align-items:center; gap:6px; border:1.5px solid " + (on ? "oklch(40% 0.13 25)" : "oklch(85% 0.01 70)") + "; background:" + (on ? "oklch(40% 0.13 25)" : "white") + "; color:" + (on ? "white" : "oklch(30% 0.02 60)") + ";",
+          badgeStyle: "background:oklch(50% 0.2 25); color:white; font-size:11.5px; font-weight:700; padding:1px 8px; border-radius:100px;",
+        };
+      }),
     };
   }
 }
