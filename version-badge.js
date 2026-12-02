@@ -4,7 +4,7 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.02-51";
+  var VERSION = "v2026.12.02-52";
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; } catch (e) {}
