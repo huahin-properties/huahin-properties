@@ -149,6 +149,9 @@
                 <div onClick="{{ m.onClick }}" style="flex-shrink:0; {{ m.style }}">{{ m.text }}</div>
               </sc-if>
             </sc-for>
+          <sc-if value="{{ showLeadChip }}">
+            <div onClick="{{ onLeadChip }}" style="flex-shrink:0; align-self:flex-start; max-width:88%; padding:9px 14px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(32% 0.13 25); color:white;">✉️ {{ lw.title }}</div>
+          </sc-if>
           <sc-if value="{{ showLeadCard }}">
             <div id="hhw-lead" style="flex-shrink:0; text-align:left; background:oklch(97% 0.015 80); border:1.5px solid oklch(60% 0.1 25 / 0.45); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:8px;">
               <div style="font-size:15.5px; font-weight:700; color:oklch(30% 0.13 25);">{{ lw.title }}</div>
@@ -796,11 +799,9 @@ class Component extends DCLogic {
     try { reply = await window.hhAskAi(q, hist.map((m) => ({ role: m.role, text: m.text }))); } catch (e) { console.warn("welcome chat failed:", e); }
     const lang = this.state.lang;
     const fail = ({ ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) }).chatFail;
-    // The AI may only OFFER the contact form at the end (verdict step). Code enforces it: ignore the token before the
-    // customer has answered at least 3 times, and never open the form by itself — the customer taps the button.
-    const userTurns = (this.state.wMsgs || []).filter((m) => m.role === "user").length;
-    const offerLead = !!(reply && (reply.links || []).some((l) => l && l.isLeadForm)) && userTurns >= 3 && !this.state.wcDone;
-    const links = (reply ? reply.links : []).filter((l) => !(l && l.isLeadForm)).concat(offerLead ? (reply.links || []).filter((l) => l && l.isLeadForm).map((l) => ({ ...l, onClick: () => this.openLeadCard() })) : []);
+    // The contact form is opened ONLY by the customer, through the chip that appears after they have answered twice
+    // (see showLeadChip). The AI's [[LEAD_FORM]] token is just removed from the text.
+    const links = (reply ? reply.links : []).filter((l) => !(l && l.isLeadForm));
     this.setState((st) => ({ wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links }], wBusy: false }));
     this._wScroll();
   }
@@ -1186,6 +1187,8 @@ class Component extends DCLogic {
       onWelcomeSubmit: () => this.submitWelcome(),
       lw,
       showLeadCard: this.state.wcShown && !this.state.wcDone && !this.state.wcSkipped,
+      showLeadChip: (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2 && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
+      onLeadChip: () => this.openLeadCard(),
       wcName: this.state.wcName, wcPhone: this.state.wcPhone, wcLine: this.state.wcLine, wcWa: this.state.wcWa, wcEmail: this.state.wcEmail, wcNeeds: this.state.wcNeeds, wcError: this.state.wcError,
       onWcName: (e) => this.setState({ wcName: e.target.value }), onWcPhone: (e) => this.setState({ wcPhone: e.target.value }), onWcLine: (e) => this.setState({ wcLine: e.target.value }),
       onWcWa: (e) => this.setState({ wcWa: e.target.value }), onWcEmail: (e) => this.setState({ wcEmail: e.target.value }), onWcNeeds: (e) => this.setState({ wcNeeds: e.target.value }),
