@@ -417,8 +417,11 @@ service cloud.firestore {
     // owner lookups) without a public-facing display of sensitive fields.
     // Kept admin-write / open-read for now; revisit if a public page ever
     // needs to filter/display owner data directly.
-    match /owners/{id} { allow read: if true; allow write: if isAdmin(); }
-    match /tenants/{id} { allow read: if true; allow write: if isAdmin(); }
+    // PRIVATE CONTACT DATA (privacy phase 0, 2 Dec 2026): name / phone / e-mail / LINE of property
+    // owners and tenants. Only the admin team (Owner + invited Staff) may read it — never the public.
+    // Only admin pages read these collections (Member Management, Owners, Admin Dashboard, AI Quick Add).
+    match /owners/{id} { allow read: if isAdmin(); allow write: if isAdmin(); }
+    match /tenants/{id} { allow read: if isAdmin(); allow write: if isAdmin(); }
 
     // Admin credentials doc (legacy fallback login) and site settings —
     // never publicly readable; the values include a legacy plaintext
