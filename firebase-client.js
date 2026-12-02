@@ -1017,10 +1017,18 @@ export function hasSiteBypass() {
 // description without touching code. Stored as its own small collection so
 // it's independent of property data. Photos reuse the same resized data:
 // URL approach as property photos (no paid Storage plan required).
+// The security rules protect one document in this collection (projectDashboard), and Firestore cannot prove that to a
+// whole-collection query — so listing "siteContent" is refused for everyone (homepage AND admin). Read the public
+// documents one by one instead: the hero photo and the three area cards.
+const SITE_CONTENT_PUBLIC_IDS = ["hero", "area-hua-hin", "area-pranburi", "area-cha-am"];
 export async function fetchSiteContent() {
-  const docs = await fetchCollection("siteContent");
   const byId = {};
-  docs.forEach((d) => { byId[d.id] = d; });
+  await Promise.all(SITE_CONTENT_PUBLIC_IDS.map(async (id) => {
+    try {
+      const d = await db().collection("siteContent").doc(id).get();
+      if (d.exists) byId[id] = { ...d.data(), id };
+    } catch (e) { console.warn("siteContent/" + id + " read failed:", e); }
+  }));
   return byId;
 }
 
