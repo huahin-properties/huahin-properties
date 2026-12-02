@@ -1197,7 +1197,7 @@ class Component extends DCLogic {
       onWelcomeSubmit: () => this.submitWelcome(),
       lw,
       showLeadCard: this.state.wcShown && !this.state.wcDone && !this.state.wcSkipped,
-      showLeadChip: (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2 && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
+      showLeadChip: (this.state.wMsgs || []).filter((m) => m.role === "user").length >= 2 && !(this.state.wMsgs || []).some((m) => (m.links || []).some((l) => l && l.isListProperty)) && !this.state.wBusy && !this.state.wcDone && (!this.state.wcShown || this.state.wcSkipped),
       onLeadChip: () => this.openLeadCard(),
       wcName: this.state.wcName, wcPhone: this.state.wcPhone, wcLine: this.state.wcLine, wcWa: this.state.wcWa, wcEmail: this.state.wcEmail, wcNeeds: this.state.wcNeeds, wcError: this.state.wcError,
       onWcName: (e) => this.setState({ wcName: e.target.value }), onWcPhone: (e) => this.setState({ wcPhone: e.target.value }), onWcLine: (e) => this.setState({ wcLine: e.target.value }),
