@@ -799,6 +799,15 @@ class Component extends DCLogic {
     if (/[\u0400-\u04FF]/.test(text)) return "ru";
     return this.state.lang === "en" ? "en" : this.state.lang;
   }
+
+  // Small facts shown on every property card in the chat: sale/rent status first, then whether it has a pool.
+  _chatBadges(p, lang) {
+    const ST = (this._mod && this._mod.STATUS) || {};
+    const statusLbl = p.status && ST[p.status] ? (ST[p.status][lang] || ST[p.status].en) : "";
+    const POOL = { th: "มีสระว่ายน้ำ", en: "Private pool", ru: "С бассейном", zh: "带泳池", de: "Mit Pool", no: "Med basseng", fr: "Avec piscine", it: "Con piscina" };
+    const poolLbl = p.pool ? ("🏊 " + (POOL[lang] || POOL.en)) : "";
+    return { statusLbl, poolLbl };
+  }
   _extractWelcomeLinks(text, props, custLang) {
     if (!text) return [];
     if (/list your property|ฝากขาย|ฝากเช่า|เผยแพร่ทรัพย์|разместить (свой )?объект|发布(您的)?房源|immobilie inserieren|legg ut din eiendom|publier votre bien|pubblica il tuo immobile/i.test(text)) {
@@ -816,6 +825,9 @@ class Component extends DCLogic {
       const areaLabel = { "hua-hin": "Hua Hin", "pranburi": "Pranburi", "cha-am": "Cha-am" }[p.area] || p.area || "";
       const locationLabel = [zoneStr, p.subdistrict, areaLabel].filter(Boolean).join(", ");
       const specsParts = [];
+      const bd = this._chatBadges(p, custLang || this.state.lang);
+      if (bd.statusLbl) specsParts.push(bd.statusLbl);
+      if (bd.poolLbl) specsParts.push(bd.poolLbl);
       if (p.bedrooms != null) specsParts.push(`${p.bedrooms} bed`);
       if (p.livingArea) specsParts.push(`${p.livingArea} sqm`);
       if (p.landSize) specsParts.push(`land ${p.landSize} sqwah`);

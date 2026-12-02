@@ -1664,6 +1664,15 @@ class Component extends DCLogic {
   // supply-side intents (same pair as functions/index.js CASE_INTENTS_C42B)
   // qualify, and the button stays pure navigation - no Case, no Firestore
   // write, no confirmation bypass.
+
+  // Small facts shown on every property card in the chat: sale/rent status first, then whether it has a pool.
+  _chatBadges(p, lang) {
+    const ST = (this._mod && this._mod.STATUS) || {};
+    const statusLbl = p.status && ST[p.status] ? (ST[p.status][lang] || ST[p.status].en) : "";
+    const POOL = { th: "มีสระว่ายน้ำ", en: "Private pool", ru: "С бассейном", zh: "带泳池", de: "Mit Pool", no: "Med basseng", fr: "Avec piscine", it: "Con piscina" };
+    const poolLbl = p.pool ? ("🏊 " + (POOL[lang] || POOL.en)) : "";
+    return { statusLbl, poolLbl };
+  }
   _extractLinks(text, lang, intent) {
     if (!text) return [];
     const props = this._properties || (this._mod ? this._mod.PROPERTIES : []) || [];
@@ -1677,7 +1686,8 @@ class Component extends DCLogic {
         const photoUrl = p.photos && p.photos[0] && p.photos[0].url;
         const thumbBg = photoUrl ? `url(${photoUrl}) center/cover` : "repeating-linear-gradient(135deg, #e0d9c8 0px, #e0d9c8 2px, #ede7d9 2px, #ede7d9 10px)";
         const priceLabel = `${(p.price || 0).toLocaleString()} ${p.currency || "THB"}`;
-        const specsLabel = `${p.bedrooms || 0} bed · ${p.zone || p.area || ""}`;
+        const bd = this._chatBadges(p, lang);
+        const specsLabel = [bd.statusLbl, bd.poolLbl, `${p.bedrooms || 0} bed`, (p.zone && typeof p.zone === "object" ? (p.zone[lang] || p.zone.en) : p.zone) || p.area || ""].filter(Boolean).join(" · ");
         links.push({ label: (t.chat_view_property || "View") + " " + code, thumbBg, priceLabel, specsLabel, onClick: () => this._navigate(href) });
       }
     });
