@@ -144,7 +144,7 @@
 
         <div style="display:flex; align-items:center; gap:8px; background:white; border:1px solid oklch(82% 0.02 70); border-radius:18px; padding:clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(10px,1.6vw,14px) clamp(16px,2.4vw,22px); box-sizing:border-box;">
           <input value="{{ welcomeQuery }}" onChange="{{ onWelcomeQuery }}" onKeyDown="{{ onWelcomeKeyDown }}" placeholder="{{ w.placeholder }}" style="flex:1; min-width:0; width:0; border:none; outline:none; font-size:clamp(13.5px,1.7vw,16px); font-family:inherit; background:transparent; color:oklch(20% 0.02 60);" />
-          <div onClick="{{ onWelcomeSubmit }}" title="ส่ง" style="width:clamp(38px,5vw,48px); height:clamp(38px,5vw,48px); border-radius:50%; background:{{ welcomeSendBg }}; color:white; display:flex; align-items:center; justify-content:center; cursor:{{ welcomeSendCursor }}; flex-shrink:0; transition:background .2s;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div onClick="{{ onWelcomeSubmit }}" title="{{ w.sendTitle }}" style="width:clamp(38px,5vw,48px); height:clamp(38px,5vw,48px); border-radius:50%; background:{{ welcomeSendBg }}; color:white; display:flex; align-items:center; justify-content:center; cursor:{{ welcomeSendCursor }}; flex-shrink:0; transition:background .2s;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
         </div>
       </div>
 
@@ -170,7 +170,7 @@
     <div class="hhw-loginrow" style="margin-top:clamp(22px,4vw,34px); width:100%; display:flex; align-items:stretch;">
       <a class="hhw-login" href="{{ welcomeLoginHref }}" onClick="{{ onWelcomeMarkSeen }}" style="flex:1; min-width:0; background:oklch(32% 0.13 25); color:white; text-decoration:none; text-align:center; padding:clamp(20px,2.6vw,26px) 16px; font-size:clamp(14.5px,1.8vw,17px); font-weight:500; box-sizing:border-box;">{{ welcomeLoginLabel }}</a>
       <sc-if value="{{ welcomeShowLogout }}" hint-placeholder-val="{{ false }}">
-        <div class="hhw-out" onClick="{{ onWelcomeLogout }}" style="background:oklch(24% 0.09 25); color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:clamp(20px,2.6vw,26px) 16px; font-size:clamp(14px,1.7vw,16px); font-weight:600; white-space:nowrap; border-left:1px solid rgba(255,255,255,.25);">ออกจากระบบ</div>
+        <div class="hhw-out" onClick="{{ onWelcomeLogout }}" style="background:oklch(24% 0.09 25); color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:clamp(20px,2.6vw,26px) 16px; font-size:clamp(14px,1.7vw,16px); font-weight:600; white-space:nowrap; border-left:1px solid rgba(255,255,255,.25);">{{ t.admin_logout }}</div>
       </sc-if>
     </div>
   </div>
@@ -199,7 +199,7 @@
         <div onClick="{{ onShareOpen }}" title="{{ t.share_site }}" style="width:38px; height:38px; border-radius:50%; background:oklch(90% 0.005 75); color:oklch(30% 0.02 60); display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 8a3 3 0 1 0-2.83-4H15a3 3 0 0 0 .09 3.26L8.9 10.7a3 3 0 1 0 0 2.6l6.2 3.44A3 3 0 1 0 16 15l-6.2-3.44a3 3 0 0 0 0-1.12L16 7a3 3 0 0 0 2 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
         <a href="{{ personHref }}" title="{{ t.login_signup }}" style="font-size:16px; text-decoration:none; color:oklch(40% 0.02 60);">👤</a>
         <sc-if value="{{ isLoggedIn }}" hint-placeholder-val="{{ false }}">
-          <div onClick="{{ onLogout }}" style="font-size:13px; font-weight:600; color:oklch(45% 0.15 25); cursor:pointer; white-space:nowrap;">ออกจากระบบ</div>
+          <div onClick="{{ onLogout }}" style="font-size:13px; font-weight:600; color:oklch(45% 0.15 25); cursor:pointer; white-space:nowrap;">{{ t.admin_logout }}</div>
         </sc-if>
         <sc-if value="{{ showSignupBtn }}" hint-placeholder-val="{{ true }}">
           <a href="Agent Signup.dc.html" title="{{ t.signup_free }}" style="font-size:13px; font-weight:600; text-decoration:none; color:white; background:oklch(62% 0.19 45); padding:6px 12px; border-radius:100px; white-space:nowrap;">{{ t.signup_free }}</a>
@@ -631,6 +631,47 @@
 
 </x-dc>
 <script type="text/x-dc" data-dc-script>
+// Extra welcome-page strings for the 6 languages that previously fell back to English (greeting, picks label,
+// benefits, contact card, chat texts). th/en carry their own copies above; these fill ru zh de no fr it.
+const WELCOME_EXTRA = {
+  ru: { chatGreeting: "Здравствуйте! Какую недвижимость вы ищете?", chatSub: "Напишите или скажите, что вам нужно.", pickLabel: "Быстрый выбор — отметьте один или несколько вариантов",
+    benefits: [{ icon: "🏠", title: "Большой выбор", desc: "Тысячи объектов в Хуахине и окрестностях." }, { icon: "🛡️", title: "Надёжные агенты", desc: "Проверенные объявления от местных экспертов." }, { icon: "❤️", title: "Подбор под вас", desc: "ИИ поможет найти объект под ваши задачи." }, { icon: "🗺️", title: "Знание местного рынка", desc: "Глубокое знание рынка недвижимости Хуахина." }],
+    typing: "Печатает…", chatFail: "Извините, ассистент временно недоступен. Повторите попытку или перейдите на полный сайт.", sendTitle: "Отправить",
+    contactTitle: "Хотите, чтобы наша команда связалась с вами?", contactName: "Имя (необязательно)", contactPhone: "Номер телефона", contactLine: "LINE ID (необязательно)", contactConsent: "Я согласен(на), что huahin.properties сохранит эти данные и свяжется со мной по моему запросу", contactSend: "Отправить команде", contactSkip: "Не сейчас", contactThanks: "Спасибо! Команда получила ваши данные и скоро свяжется с вами.", contactErrNeed: "Укажите номер телефона или LINE ID", contactErrConsent: "Сначала отметьте согласие", contactErrFail: "Не удалось отправить. Попробуйте ещё раз." },
+  zh: { chatGreeting: "您好！您在寻找什么样的房产？", chatSub: "您可以输入或语音告诉我您的需求。", pickLabel: "快速选择 — 可多选",
+    benefits: [{ icon: "🏠", title: "房源丰富", desc: "华欣及周边数以千计的房产。" }, { icon: "🛡️", title: "可靠的经纪人", desc: "来自本地专家的已核实房源。" }, { icon: "❤️", title: "为您量身推荐", desc: "AI 帮您找到符合需求的理想房产。" }, { icon: "🗺️", title: "深耕本地", desc: "深入了解华欣房地产市场。" }],
+    typing: "正在输入…", chatFail: "抱歉，助手暂时无法使用。请重试，或改为浏览完整网站。", sendTitle: "发送",
+    contactTitle: "希望我们的团队联系您吗？", contactName: "姓名（选填）", contactPhone: "电话号码", contactLine: "LINE ID（选填）", contactConsent: "我同意 huahin.properties 保存这些信息，并就我的咨询与我联系", contactSend: "发送给团队", contactSkip: "暂不", contactThanks: "谢谢！团队已收到您的信息，将尽快与您联系。", contactErrNeed: "请填写电话号码或 LINE ID", contactErrConsent: "请先勾选同意", contactErrFail: "发送失败，请重试。" },
+  de: { chatGreeting: "Hallo! Welche Art von Immobilie suchen Sie?", chatSub: "Sie können schreiben oder sprechen, was Sie brauchen.", pickLabel: "Schnellauswahl — eine oder mehrere wählen",
+    benefits: [{ icon: "🏠", title: "Große Auswahl", desc: "Tausende Immobilien in Hua Hin und Umgebung." }, { icon: "🛡️", title: "Vertrauenswürdige Makler", desc: "Geprüfte Angebote von lokalen Experten." }, { icon: "❤️", title: "Auf Sie zugeschnitten", desc: "Die KI findet die Immobilie, die zu Ihnen passt." }, { icon: "🗺️", title: "Lokale Expertise", desc: "Fundierte Kenntnis des Marktes in Hua Hin." }],
+    typing: "schreibt …", chatFail: "Entschuldigung, der Assistent ist vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut oder besuchen Sie die ganze Website.", sendTitle: "Senden",
+    contactTitle: "Soll sich unser Team bei Ihnen melden?", contactName: "Name (optional)", contactPhone: "Telefonnummer", contactLine: "LINE-ID (optional)", contactConsent: "Ich bin einverstanden, dass huahin.properties diese Angaben speichert und mich zu meiner Anfrage kontaktiert", contactSend: "An das Team senden", contactSkip: "Jetzt nicht", contactThanks: "Danke! Unser Team hat Ihre Angaben erhalten und meldet sich bald.", contactErrNeed: "Bitte Telefonnummer oder LINE-ID angeben", contactErrConsent: "Bitte zuerst die Einwilligung ankreuzen", contactErrFail: "Senden fehlgeschlagen. Bitte erneut versuchen." },
+  no: { chatGreeting: "Hei! Hva slags eiendom leter du etter?", chatSub: "Du kan skrive eller snakke for å fortelle hva du trenger.", pickLabel: "Hurtigvalg — velg en eller flere",
+    benefits: [{ icon: "🏠", title: "Stort utvalg", desc: "Tusenvis av eiendommer i Hua Hin og omegn." }, { icon: "🛡️", title: "Pålitelige meglere", desc: "Verifiserte annonser fra lokale eksperter." }, { icon: "❤️", title: "Tilpasset deg", desc: "AI hjelper deg å finne eiendommen som passer." }, { icon: "🗺️", title: "Lokal kunnskap", desc: "Grundig kjennskap til eiendomsmarkedet i Hua Hin." }],
+    typing: "skriver …", chatFail: "Beklager, assistenten er midlertidig utilgjengelig. Prøv igjen, eller bla gjennom hele siden.", sendTitle: "Send",
+    contactTitle: "Vil du at teamet vårt tar kontakt?", contactName: "Navn (valgfritt)", contactPhone: "Telefonnummer", contactLine: "LINE-ID (valgfritt)", contactConsent: "Jeg samtykker til at huahin.properties lagrer dette og kontakter meg om henvendelsen min", contactSend: "Send til teamet", contactSkip: "Ikke nå", contactThanks: "Takk! Teamet har fått opplysningene dine og tar snart kontakt.", contactErrNeed: "Oppgi telefonnummer eller LINE-ID", contactErrConsent: "Kryss av for samtykke først", contactErrFail: "Kunne ikke sende. Prøv igjen." },
+  fr: { chatGreeting: "Bonjour ! Quel type de bien recherchez-vous ?", chatSub: "Vous pouvez écrire ou parler pour me dire ce qu'il vous faut.", pickLabel: "Sélection rapide — choisissez un ou plusieurs",
+    benefits: [{ icon: "🏠", title: "Large choix", desc: "Des milliers de biens à Hua Hin et alentours." }, { icon: "🛡️", title: "Agents de confiance", desc: "Annonces vérifiées par des experts locaux." }, { icon: "❤️", title: "Sur mesure", desc: "L'IA trouve le bien qui correspond à vos besoins." }, { icon: "🗺️", title: "Expertise locale", desc: "Connaissance approfondie du marché de Hua Hin." }],
+    typing: "écrit…", chatFail: "Désolé, l'assistant est momentanément indisponible. Réessayez ou parcourez le site complet.", sendTitle: "Envoyer",
+    contactTitle: "Souhaitez-vous que notre équipe vous contacte ?", contactName: "Nom (facultatif)", contactPhone: "Numéro de téléphone", contactLine: "ID LINE (facultatif)", contactConsent: "J'accepte que huahin.properties conserve ces informations et me contacte au sujet de ma demande", contactSend: "Envoyer à l'équipe", contactSkip: "Pas maintenant", contactThanks: "Merci ! L'équipe a bien reçu vos coordonnées et vous contactera bientôt.", contactErrNeed: "Indiquez un numéro de téléphone ou un ID LINE", contactErrConsent: "Veuillez d'abord cocher le consentement", contactErrFail: "Échec de l'envoi. Veuillez réessayer." },
+  it: { chatGreeting: "Ciao! Che tipo di immobile stai cercando?", chatSub: "Puoi scrivere o parlare per dirmi di cosa hai bisogno.", pickLabel: "Scelte rapide — seleziona una o più opzioni",
+    benefits: [{ icon: "🏠", title: "Ampia scelta", desc: "Migliaia di immobili a Hua Hin e dintorni." }, { icon: "🛡️", title: "Agenti affidabili", desc: "Annunci verificati da esperti locali." }, { icon: "❤️", title: "Su misura per te", desc: "L'IA ti aiuta a trovare l'immobile giusto." }, { icon: "🗺️", title: "Esperienza locale", desc: "Conoscenza approfondita del mercato di Hua Hin." }],
+    typing: "sta scrivendo…", chatFail: "Spiacenti, l'assistente non è al momento disponibile. Riprova o sfoglia il sito completo.", sendTitle: "Invia",
+    contactTitle: "Vuoi che il nostro team ti contatti?", contactName: "Nome (facoltativo)", contactPhone: "Numero di telefono", contactLine: "ID LINE (facoltativo)", contactConsent: "Acconsento che huahin.properties conservi questi dati e mi contatti in merito alla mia richiesta", contactSend: "Invia al team", contactSkip: "Non ora", contactThanks: "Grazie! Il team ha ricevuto i tuoi dati e ti contatterà presto.", contactErrNeed: "Inserisci un numero di telefono o un ID LINE", contactErrConsent: "Spunta prima il consenso", contactErrFail: "Invio non riuscito. Riprova." },
+  th: { typing: "กำลังพิมพ์…", chatFail: "ขออภัยค่ะ ระบบตอบกลับขัดข้องชั่วคราว ลองใหม่อีกครั้ง หรือกด \"เข้าเว็บไซต์แบบปกติแทน\" ได้เลยค่ะ", sendTitle: "ส่ง" },
+  en: { typing: "typing…", chatFail: "Sorry, the assistant is temporarily unavailable. Please try again, or browse the site normally.", sendTitle: "Send" },
+};
+
+const WELCOME_LOGIN = {
+  th: ["✅ ล็อกอินแอดมินอยู่ → เข้าหลังบ้าน", "✅ ล็อกอินอยู่ → ไปแดชบอร์ดของฉัน"],
+  en: ["✅ Signed in as admin → Back office", "✅ Signed in → Go to my dashboard"],
+  ru: ["✅ Вы вошли как админ → В админку", "✅ Вы вошли → В мой кабинет"],
+  zh: ["✅ 已登录管理员 → 进入后台", "✅ 已登录 → 进入我的主页"],
+  de: ["✅ Als Admin angemeldet → Zum Backoffice", "✅ Angemeldet → Zu meinem Dashboard"],
+  no: ["✅ Logget inn som admin → Til administrasjon", "✅ Logget inn → Til mitt dashbord"],
+  fr: ["✅ Connecté en admin → Espace admin", "✅ Connecté → Mon tableau de bord"],
+  it: ["✅ Connesso come admin → Area admin", "✅ Connesso → Vai alla mia dashboard"],
+};
 const WELCOME_I18N = {
   en: { kicker: "huahin.properties", title1: "Welcome to Hua Hin Properties", title2: "Find your perfect property with AI.",
     chatGreeting: "Hi! What kind of property are you looking for?", chatSub: "You can type or speak to tell me your needs.",
@@ -706,7 +747,7 @@ class Component extends DCLogic {
     let reply = null;
     try { reply = await window.hhAskAi(q, hist.map((m) => ({ role: m.role, text: m.text }))); } catch (e) { console.warn("welcome chat failed:", e); }
     const lang = this.state.lang;
-    const fail = lang === "th" ? "ขออภัยค่ะ ระบบตอบกลับขัดข้องชั่วคราว ลองใหม่อีกครั้ง หรือกด \"เข้าเว็บไซต์แบบปกติแทน\" ได้เลยค่ะ" : "Sorry, the assistant is temporarily unavailable. Please try again, or browse the site normally.";
+    const fail = ({ ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) }).chatFail;
     this.setState((st) => ({ wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links: reply ? reply.links : [] }], wBusy: false }));
     this._wScroll();
   }
@@ -1040,14 +1081,14 @@ class Component extends DCLogic {
       };
     });
 
-    const w = { ...WELCOME_I18N.en, ...(WELCOME_I18N[lang] || {}) };
+    const w = { ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) };
     // Quick-pick phrases come from the site's own category lists (already translated into all 8 languages): status, type, area.
     const suggestPhrases = [mod.STATUS.sale[lang], mod.STATUS.rent[lang], ...mod.TYPES.map((ty) => ty.label[lang]), ...mod.AREAS.map((a) => a.label[lang])].filter(Boolean);
     return {
       t: tMerged,
       w,
       showWelcome: this.state.showWelcome, welcomeDismissing: this.state.welcomeDismissing,
-      welcomeLoginLabel: this.state.welcomeIsAdmin ? "✅ ล็อกอินแอดมินอยู่ → เข้าหลังบ้าน" : this.state.isLoggedIn ? "✅ ล็อกอินอยู่ → ไปแดชบอร์ดของฉัน" : "เข้าสู่ระบบ / สมัครสมาชิก",
+      welcomeLoginLabel: this.state.welcomeIsAdmin ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[0] : this.state.isLoggedIn ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[1] : t.login_signup,
       welcomeLoginHref: this.state.welcomeIsAdmin ? "Admin Dashboard.dc.html" : this.state.personHref,
       welcomeShowLogout: !!(this.state.welcomeIsAdmin || this.state.isLoggedIn),
       onWelcomeLogout: () => { try { this._fb.logoutAdmin(); } catch (e) {} try { localStorage.removeItem("hhWelcomeSeenDate"); localStorage.removeItem("hh_site_bypass"); } catch (e) {} setTimeout(() => { window.location.href = "index.html"; }, 400); },
@@ -1064,7 +1105,7 @@ class Component extends DCLogic {
           out.push({ text: m.text, onClick: () => {}, style: "align-self:" + (u ? "flex-end" : "flex-start") + "; max-width:88%; padding:9px 14px; border-radius:16px; font-size:15px; line-height:1.5; white-space:pre-wrap; background:" + (u ? "oklch(22% 0.02 60)" : "oklch(94% 0.012 75)") + "; color:" + (u ? "oklch(97% 0.01 80)" : "oklch(22% 0.02 60)") + ";" });
           (m.links || []).forEach((l) => out.push({ text: "🏠 " + l.label + (l.priceLabel ? " · " + l.priceLabel : "") + (l.specsLabel ? " · " + l.specsLabel : ""), onClick: () => { if (l.onClick) l.onClick(); }, style: "align-self:flex-start; max-width:88%; padding:9px 14px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(32% 0.13 25); color:white;" }));
         });
-        if (this.state.wBusy) out.push({ text: "กำลังพิมพ์…", onClick: () => {}, style: "align-self:flex-start; padding:9px 14px; border-radius:16px; font-size:14px; background:oklch(94% 0.012 75); color:oklch(45% 0.02 60);" });
+        if (this.state.wBusy) out.push({ text: w.typing, onClick: () => {}, style: "align-self:flex-start; padding:9px 14px; border-radius:16px; font-size:14px; background:oklch(94% 0.012 75); color:oklch(45% 0.02 60);" });
         return out;
       })(),
       welcomeSendBg: (this.state.welcomeQuery || "").trim() ? "oklch(52% 0.19 255)" : "oklch(78% 0.01 70)",

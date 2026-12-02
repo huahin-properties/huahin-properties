@@ -4,7 +4,7 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.02-22";
+  var VERSION = "v2026.12.02-23";
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; } catch (e) {}
@@ -45,6 +45,9 @@
       }).catch(function () {});
     } catch (e) {}
   }
-  function start() { appLook(); if (SHOW) adminOnlyBadge(); }
+  function loadUiTranslate() {
+    try { var sc = document.createElement("script"); sc.src = "./ui-translate.js"; sc.async = true; document.head.appendChild(sc); } catch (e) {}
+  }
+  function start() { appLook(); loadUiTranslate(); if (SHOW) adminOnlyBadge(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
