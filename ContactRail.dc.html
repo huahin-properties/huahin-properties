@@ -1687,8 +1687,10 @@ class Component extends DCLogic {
         const thumbBg = photoUrl ? `url(${photoUrl}) center/cover` : "repeating-linear-gradient(135deg, #e0d9c8 0px, #e0d9c8 2px, #ede7d9 2px, #ede7d9 10px)";
         const priceLabel = `${(p.price || 0).toLocaleString()} ${p.currency || "THB"}`;
         const bd = this._chatBadges(p, lang);
-        const specsLabel = [bd.statusLbl, bd.poolLbl, `${p.bedrooms || 0} bed`, (p.zone && typeof p.zone === "object" ? (p.zone[lang] || p.zone.en) : p.zone) || p.area || ""].filter(Boolean).join(" · ");
-        links.push({ label: (t.chat_view_property || "View") + " " + code, thumbBg, priceLabel, specsLabel, onClick: () => this._navigate(href) });
+        const zoneTxt = (p.zone && typeof p.zone === "object" ? (p.zone[lang] || p.zone.en) : p.zone) || p.area || "";
+        const specsLabel = [bd.statusLbl, bd.poolLbl, `${p.bedrooms || 0} bed`, zoneTxt].filter(Boolean).join(" · ");
+        const specsPlain = [bd.poolLbl, `${p.bedrooms || 0} bed`, p.livingArea ? `${p.livingArea} sqm` : "", p.landSize ? `land ${p.landSize} sqwah` : ""].filter(Boolean).join(" · ");
+        links.push({ label: (t.chat_view_property || "View") + " " + code, thumbBg, priceLabel, specsLabel, specsPlain, statusLabel: bd.statusLbl, statusKind: p.status || "", locationLabel: zoneTxt, code, onClick: () => this._navigate(href) });
       }
     });
     // PENDING #15 / PD-15 — the Contact CTA is created ONLY by the explicit
