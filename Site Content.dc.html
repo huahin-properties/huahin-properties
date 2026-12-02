@@ -101,6 +101,29 @@
       </div>
     </sc-for>
 
+    <!-- CURATED COLLECTION TILES (homepage "ชุดทรัพย์คัดสรร") -->
+    <div style="background:oklch(99% 0.005 80); border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:20px; margin-bottom:20px;">
+      <div style="font-family:'Playfair Display',serif; font-size:18px; color:oklch(20% 0.02 60); margin-bottom:6px;">ชุดทรัพย์คัดสรร (6 กล่องบนหน้าแรก)</div>
+      <div style="font-size:13px; color:oklch(50% 0.02 60); margin-bottom:16px;">รูปแนวนอนสัดส่วน 4:3 เช่น 1200 × 900 พิกเซล ไม่ควรมีตัวหนังสือในภาพ แตะรูปเพื่อเลือก แล้วกด 💾 บันทึกรูป</div>
+      <sc-for list="{{ colTiles }}" as="c" hint-placeholder-count="6">
+        <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; padding:14px 0; border-top:1px solid oklch(92% 0.01 70);">
+          <label style="{{ c.photoStyle }}">
+            <input type="file" accept="image/*" onChange="{{ c.onFile }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+          </label>
+          <div style="font-size:13px; color:oklch(50% 0.02 60); flex:1; min-width:200px;">
+            <div style="font-size:15px; font-weight:600; color:oklch(25% 0.02 60); margin-bottom:8px;">{{ c.label }}</div>
+            <sc-if value="{{ c.pending }}">
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                <div onClick="{{ c.onSavePhoto }}" style="display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(40% 0.14 20); color:#fff;">💾 บันทึกรูป</div>
+                <div onClick="{{ c.onCancelPhoto }}" style="display:inline-flex; align-items:center; gap:8px; padding:10px 20px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer; background:oklch(94% 0.01 70); color:oklch(30% 0.02 60); font-weight:500;">ยกเลิก</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ c.photoStatus }}"><div style="font-size:14px; font-weight:600; color:{{ c.photoStatusColor }};">{{ c.photoStatus }}</div></sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
     <!-- ADMIN ACCOUNT -->
     <div style="background:oklch(99% 0.005 80); border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:20px;">
       <div style="font-family:'Playfair Display',serif; font-size:18px; color:oklch(20% 0.02 60); margin-bottom:6px;">Admin Login Details</div>
@@ -855,6 +878,21 @@ class Component extends DCLogic {
 
     const stColor = (k) => k === "ok" ? "oklch(40% 0.14 145)" : k === "err" ? "oklch(50% 0.2 25)" : "oklch(40% 0.03 60)";
     const heroPendingUrl = this.state.pendingPhoto.hero || "";
+    const COLS = [["villa", "พูลวิลล่า"], ["beachfront", "ริมชายหาด"], ["mountain", "วิวเขา"], ["investment", "เพื่อการลงทุน"], ["family", "บ้านครอบครัว"], ["luxury", "บ้านหรู"]];
+    const colTiles = COLS.map(([k, label]) => {
+      const key = "collection-" + k;
+      const shown = this.state.pendingPhoto[key] || (this.state.areaContent[key] || {}).photoUrl || "";
+      return {
+        label,
+        photoStyle: { position: "relative", width: "160px", height: "120px", borderRadius: "6px", overflow: "hidden", cursor: "pointer", flexShrink: 0, background: shown ? `url('${shown}') center/cover` : "oklch(90% 0.01 70)" },
+        onFile: (e) => this.choosePhoto(key, e.target.files && e.target.files[0], 1200),
+        pending: !!this.state.pendingPhoto[key],
+        onSavePhoto: () => this.savePhoto(key),
+        onCancelPhoto: () => this.cancelPhoto(key),
+        photoStatus: (this.state.photoStatus[key] || {}).text || "",
+        photoStatusColor: stColor((this.state.photoStatus[key] || {}).kind),
+      };
+    });
     const areas = mod.AREAS.map((a) => {
       const content = this.state.areaContent["area-" + a.id] || {};
       return {
@@ -905,6 +943,7 @@ class Component extends DCLogic {
       heroStatus: (this.state.photoStatus.hero || {}).text || "",
       heroStatusColor: stColor((this.state.photoStatus.hero || {}).kind),
       areas,
+      colTiles,
       accUsername: this.state.accUsername, onAccUsername: (e) => this.setState({ accUsername: e.target.value }),
       accPassword: this.state.accPassword, onAccPassword: (e) => this.setState({ accPassword: e.target.value }),
       accEmail: this.state.accEmail, onAccEmail: (e) => this.setState({ accEmail: e.target.value }),
