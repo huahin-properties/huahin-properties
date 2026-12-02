@@ -968,6 +968,8 @@ class Component extends DCLogic {
         zh: translations.zh ? translations.zh[key] : (prior ? prior.zh : enValue),
         de: translations.de ? translations.de[key] : (prior ? prior.de : enValue),
         no: translations.no ? translations.no[key] : (prior ? prior.no : enValue),
+        fr: translations.fr ? translations.fr[key] : (prior ? (prior.fr || enValue) : enValue),
+        it: translations.it ? translations.it[key] : (prior ? (prior.it || enValue) : enValue),
       };
     }
     return prior ? { ...prior, en: enValue } : enValue;
@@ -981,28 +983,34 @@ class Component extends DCLogic {
     }
     this.setForm({ translating: true, translateError: "" });
     try {
-      const prompt =
-        "Translate this real-estate listing copy into 5 languages: Thai (th), Russian (ru), " +
-        "Simplified Chinese (zh), German (de), and Norwegian Bokmal (no).\n\n" +
-        "STRICT RULES:\n" +
-        "- Each translation must be written ENTIRELY in its own script/language — never mix characters " +
-        "from one language into another language's output (e.g. no Chinese characters inside the Thai " +
-        "text, no Thai inside German, etc). Each output string must pass a native speaker's read as pure, " +
-        "natural, fluent text in that one language only.\n" +
-        "- Place/street/village names (e.g. Khao Tao, Pak Nam Pran, Chanote) stay in Latin script in every " +
-        "language, transliterated only if that language has a very standard existing spelling.\n" +
-        "- A marketing-style property title (like 'Sunset Cliff Pool Villa') should be fully translated into " +
-        "natural real-estate phrasing in the target language, not left half-English/half-translated.\n" +
-        "- Keep numbers and property codes as-is.\n\n" +
-        "Respond with ONLY a JSON object, no markdown, no commentary, in this exact shape:\n" +
-        '{"th":{"title":"...","shortDesc":"...","fullDesc":"..."},"ru":{...},"zh":{...},"de":{...},"no":{...}}\n\n' +
-        "Source title: " + (f.title || "") + "\n" +
-        "Source short description: " + (f.shortDesc || "") + "\n" +
-        "Source full description: " + (f.fullDesc || "");
-      const raw = await window.claude.complete(prompt);
-      const jsonStart = raw.indexOf("{");
-      const jsonEnd = raw.lastIndexOf("}");
-      const parsed = JSON.parse(raw.slice(jsonStart, jsonEnd + 1));
+      const codes = ["th", "ru", "zh", "de", "no", "fr", "it"];
+      const NAMES = { th: "Thai (th)", ru: "Russian (ru)", zh: "Simplified Chinese (zh)", de: "German (de)", no: "Norwegian Bokmal (no)", fr: "French (fr)", it: "Italian (it)" };
+      const SCRIPT = { th: /[฀-๿]/, ru: /[Ѐ-ӿ]/, zh: /[一-鿿]/ };
+      const ok = (c, v) => typeof v === "string" && v.trim() && (!SCRIPT[c] || SCRIPT[c].test(v));
+      const langOk = (c, o) => !!o && ["title", "shortDesc", "fullDesc"].every((k) => !(f[k] || "").trim() || ok(c, o[k]));
+      const toolFor = (cs) => ({ name: "submit_translations", description: "Submit translated listing copy.", input_schema: { type: "object",
+        properties: Object.fromEntries(cs.map((c) => [c, { type: "object", properties: { title: { type: "string" }, shortDesc: { type: "string" }, fullDesc: { type: "string" } }, required: ["title", "shortDesc", "fullDesc"] }])), required: cs } });
+      const promptFor = (cs) => "Translate this real-estate listing copy into: " + cs.map((c) => NAMES[c]).join(", ") + ".\n\nSTRICT RULES:\n" +
+        "- Each translation ENTIRELY in its own language/script, never mixed; including any 'nearby places' list and units.\n" +
+        "- Place/landmark proper names stay in Latin script; surrounding words must be in the target language.\n" +
+        "- Translate the COMPLETE text, do not shorten or skip anything. Titles in natural real-estate phrasing. Keep numbers and property codes as-is.\n\n" +
+        "Source title: " + (f.title || "") + "\nSource short description: " + (f.shortDesc || "") + "\nSource full description: " + (f.fullDesc || "");
+      const call = async (cs) => {
+        try {
+          const res = await fetch("https://claudecomplete-3j4ldf4pja-as.a.run.app", { method: "POST", headers: { "content-type": "application/json" },
+            body: JSON.stringify({ content: [{ type: "text", text: promptFor(cs) }], tool: toolFor(cs), max_tokens: 8000 }) });
+          const d = await res.json();
+          return (res.ok && d.result) || {};
+        } catch (e) { return {}; }
+      };
+      const parsed = {};
+      const rs = await Promise.all([["th", "zh"], ["ru", "de"], ["no", "fr", "it"]].map((cs) => call(cs)));
+      rs.forEach((r) => Object.keys(r).forEach((k) => { if (langOk(k, r[k])) parsed[k] = r[k]; }));
+      for (const c of codes.filter((x) => !parsed[x])) {
+        for (let i = 0; i < 2 && !parsed[c]; i++) { const r = await call([c]); if (langOk(c, r[c])) parsed[c] = r[c]; }
+      }
+      const missing = codes.filter((c) => !parsed[c]);
+      if (missing.length) { this.setForm({ translating: false, translations: parsed, translateError: "แปลไม่ครบ ขาด: " + missing.join(", ") + " (ภาษาที่ขาดจะคงข้อความเดิม) กดแปลอีกครั้งเพื่อลองใหม่" }); return; }
       this.setForm({ translating: false, translations: parsed, translateError: "" });
     } catch (e) {
       console.warn("Auto-translate failed:", e);

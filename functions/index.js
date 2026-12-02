@@ -131,7 +131,8 @@ exports.claudeComplete = onRequest(
 
       const body = {
         model: "claude-sonnet-5-5",
-        max_tokens: 4096,
+        // Translation batches ask for more room (capped) so long descriptions are never cut off mid-answer.
+        max_tokens: Math.min(Math.max(parseInt(max_tokens, 10) || 4096, 1024), 8000),
         messages: [{ role: "user", content }],
       };
       // When the caller supplies a tool schema, force Claude to respond via

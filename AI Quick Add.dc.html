@@ -291,6 +291,11 @@
         </div>
       </div>
 
+      <sc-if value="{{ hasMissingLangs }}">
+        <div style="background:oklch(96% 0.05 85); border:1px solid oklch(80% 0.1 80); border-radius:8px; padding:12px 14px; margin-bottom:14px; font-size:13px; color:oklch(32% 0.08 70); line-height:1.5;">
+          ⚠️ แปลไม่สำเร็จ {{ missingLangsCount }} ภาษา ({{ missingLangsLabel }}) ถ้ากดบันทึกต่อ ภาษาเหล่านี้จะแสดงเป็นภาษาอังกฤษ แนะนำให้กด "ส่งคำสั่งแก้ไขให้ AI" เพื่อสั่งร่างใหม่อีกครั้ง หรือหลังบันทึกใช้ปุ่ม "แปลให้ครบ" ในหน้าแก้ไขบ้านของแดชบอร์ด
+        </div>
+      </sc-if>
       <div style="display:flex; gap:12px;">
         <div onClick="{{ onBackToForm }}" style="border:1px solid oklch(75% 0.02 60); color:oklch(30% 0.02 60); padding:13px 24px; border-radius:4px; font-size:14px; cursor:pointer;">← แก้ไขข้อมูลต้นฉบับ</div>
         <div onClick="{{ onPublish }}" style="background:oklch(40% 0.13 25); color:oklch(98% 0.01 80); padding:13px 24px; border-radius:4px; font-size:14px; font-weight:500; cursor:pointer;">
@@ -801,25 +806,50 @@ class Component extends DCLogic {
     }
   }
 
+  // Translates the English copy into 7 languages in SMALL batches (so the answer can never be cut off),
+  // then VERIFIES every language really came back in its own script. Any language still missing is retried
+  // alone; whatever is still missing at the end is reported in `_missing` so the page can warn the admin
+  // instead of silently showing English.
   async translateDraft(parsed) {
-    const prompt =
-      "Translate this English real-estate listing copy into 7 languages: Thai (th), Russian (ru), " +
-      "Simplified Chinese (zh), German (de), Norwegian Bokmal (no), French (fr), and Italian (it).\n\nSTRICT RULES:\n" +
-      "- Each translation must be written ENTIRELY in its own script/language — never mix characters from " +
-      "one language into another's output (this applies to EVERY sentence, including any 'nearby places' " +
-      "distance/duration list at the end of fullDesc — translate 'about X km, approximately Y mins by car' " +
-      "into natural phrasing in each target language too, not left in English).\n" +
-      "- Place/landmark proper names stay in Latin script (or their well-known local-script form) in every " +
-      "language, but all surrounding words (units, connecting phrases) must be in that language.\n" +
-      "- Marketing titles should be fully translated into natural real-estate phrasing for that language, " +
-      "written to work as a local SEO headline too — not a literal word-for-word translation.\n" +
-      "- Keep numbers and property codes as-is.\n\n" +
-      "Respond with ONLY a JSON object, no markdown:\n" +
-      '{"th":{"title":"...","shortDesc":"...","fullDesc":"..."},"ru":{...},"zh":{...},"de":{...},"no":{...}}\n\n' +
+    const LANG_NAMES = { th: "Thai (th)", ru: "Russian (ru)", zh: "Simplified Chinese (zh)", de: "German (de)", no: "Norwegian Bokmal (no)", fr: "French (fr)", it: "Italian (it)" };
+    const SCRIPT = { th: /[฀-๿]/, ru: /[Ѐ-ӿ]/, zh: /[一-鿿]/ };
+    const fieldOk = (code, v) => typeof v === "string" && v.trim().length > 0 && (!SCRIPT[code] || SCRIPT[code].test(v));
+    const langOk = (code, o) => !!o && fieldOk(code, o.title) && fieldOk(code, o.shortDesc) && fieldOk(code, o.fullDesc);
+    const toolFor = (codes) => ({
+      name: "submit_translations",
+      description: "Submit the translated listing copy for these languages: " + codes.join(", ") + ".",
+      input_schema: {
+        type: "object",
+        properties: Object.fromEntries(codes.map((c) => [c, { type: "object", properties: { title: { type: "string" }, shortDesc: { type: "string" }, fullDesc: { type: "string" } }, required: ["title", "shortDesc", "fullDesc"] }])),
+        required: codes,
+      },
+    });
+    const promptFor = (codes) =>
+      "Translate this English real-estate listing copy into: " + codes.map((c) => LANG_NAMES[c]).join(", ") + ".\n\nSTRICT RULES:\n" +
+      "- Each translation must be written ENTIRELY in its own script/language - never mix characters from one language into another's output (this applies to EVERY sentence, including any 'nearby places' distance/duration list at the end of fullDesc - translate 'about X km, approximately Y mins by car' into natural phrasing in each target language too, not left in English).\n" +
+      "- Place/landmark proper names stay in Latin script (or their well-known local-script form) in every language, but all surrounding words (units, connecting phrases) must be in that language.\n" +
+      "- Marketing titles should be fully translated into natural real-estate phrasing for that language, written to work as a local SEO headline too - not a literal word-for-word translation.\n" +
+      "- Keep numbers and property codes as-is. Translate the COMPLETE text, do not shorten or skip any part.\n\n" +
       "Source title (English): " + (parsed.title || "") + "\n" +
       "Source short description (English): " + (parsed.shortDesc || "") + "\n" +
       "Source full description (English): " + (parsed.fullDesc || "");
-    return await this.callAIAndParse([{ type: "text", text: prompt }], TRANSLATE_TOOL);
+    const run = async (codes) => {
+      try { return (await this.callAIAndParse([{ type: "text", text: promptFor(codes) }], toolFor(codes), 8000)) || {}; }
+      catch (e) { console.warn("translation batch failed", codes, e); return {}; }
+    };
+    const all = ["th", "ru", "zh", "de", "no", "fr", "it"];
+    const out = {};
+    const batches = [["th", "zh"], ["ru", "de"], ["no", "fr", "it"]];
+    const results = await Promise.all(batches.map((c) => run(c)));
+    results.forEach((r) => Object.keys(r).forEach((k) => { if (langOk(k, r[k])) out[k] = r[k]; }));
+    for (const code of all.filter((c) => !out[c])) {          // retry each missing language alone
+      for (let i = 0; i < 2 && !out[code]; i++) {
+        const r = await run([code]);
+        if (langOk(code, r[code])) out[code] = r[code];
+      }
+    }
+    out._missing = all.filter((c) => !out[c]);
+    return out;
   }
 
   // Calls Claude either via the in-preview window.claude.complete (while
@@ -831,7 +861,7 @@ class Component extends DCLogic {
   // via that tool's structured input, which Anthropic validates server-side
   // (guaranteed well-formed, unlike free-text JSON parsing). Returns the
   // parsed object directly when `tool` is used, otherwise the raw text.
-  async callAI(content, tool) {
+  async callAI(content, tool, maxTokens) {
     if (window.claude && window.claude.complete) {
       const raw = await window.claude.complete({ messages: [{ role: "user", content }], max_tokens: 2000 });
       const text = typeof raw === "string" ? raw : (raw && raw.content) || "";
@@ -841,7 +871,7 @@ class Component extends DCLogic {
     const res = await fetch(CLOUD_FUNCTION_URL, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(tool ? { content, tool } : { content }),
+      body: JSON.stringify(tool ? { content, tool, max_tokens: maxTokens || undefined } : { content }),
     });
     if (!res.ok) {
       const errBody = await res.json().catch(() => ({}));
@@ -856,11 +886,11 @@ class Component extends DCLogic {
   // back malformed — occasional AI formatting slips are usually gone on
   // the next attempt, so this avoids surfacing a scary error for a
   // one-off fluke.
-  async callAIAndParse(content, tool) {
+  async callAIAndParse(content, tool, maxTokens) {
     let lastErr;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const result = await this.callAI(content, tool);
+        const result = await this.callAI(content, tool, maxTokens);
         return tool ? result : this.parseJsonResponse(result);
       } catch (e) {
         lastErr = e;
@@ -926,6 +956,7 @@ class Component extends DCLogic {
         photoCaptions: parsed.photoCaptions || [], internalNotes: parsed.internalNotes || "",
         masterEn: { title: parsed.title || "", shortDesc: parsed.shortDesc || "", fullDesc: parsed.fullDesc || "", ownership: parsed.ownership || "" },
         translations,
+        missingLangs: (translations && translations._missing) || [],
         _raw: parsed,
       },
     });
@@ -1199,6 +1230,9 @@ class Component extends DCLogic {
         onRemove: () => this.removeDoc(i),
       })),
       onDocFile: (e) => this.onDocFile(e),
+      hasMissingLangs: !!(this.state.draft && this.state.draft.missingLangs && this.state.draft.missingLangs.length),
+      missingLangsCount: (this.state.draft && this.state.draft.missingLangs || []).length,
+      missingLangsLabel: (this.state.draft && this.state.draft.missingLangs || []).map((c) => ({ th: "ไทย", ru: "รัสเซีย", zh: "จีน", de: "เยอรมัน", no: "นอร์เวย์", fr: "ฝรั่งเศส", it: "อิตาลี" }[c] || c)).join(", "),
       mapModes: ["none", "area", "exact"].map((id) => {
         const meta = { none: ["🚫", "ซ่อนแผนที่", "ไม่โชว์แผนที่เลย ลูกค้าเห็นแค่ชื่อทำเลเป็นตัวหนังสือ"], area: ["⭕", "คลุมพื้นที่ (แนะนำ)", "โชว์วงเส้นประคลุมทั้งตำบล ไม่บอกจุดที่ตั้งจริง"], exact: ["📍", "ปักหมุดตรงพิกัด", "โชว์หมุดตรงตำแหน่งบ้านจริงบนแผนที่"] }[id];
         const on = (this.state.mapDisplayMode || "area") === id;
