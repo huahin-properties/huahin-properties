@@ -93,6 +93,9 @@
 
 <sc-if value="{{ showWelcome }}" hint-placeholder-val="{{ false }}">
   <div style="position:fixed; inset:0; z-index:9000; overflow-y:auto; overflow-x:hidden; opacity:{{ welcomeOpacity }}; transition:opacity 0.3s ease; background-image:linear-gradient(180deg, oklch(98% 0.02 75 / 0.55) 0%, oklch(96% 0.02 70 / 0.65) 55%, oklch(93% 0.02 65 / 0.78) 100%), url('https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?q=80&amp;w=2000&amp;auto=format&amp;fit=crop'); background-size:cover; background-position:center; display:flex; flex-direction:column; align-items:center;">
+    <div style="position:absolute; top:calc(8px + env(safe-area-inset-top,0px)); right:12px; z-index:5;">
+      <dc-import name="LanguageSwitcher" lang="{{ langValue }}" options="{{ langOptions }}" on-select="{{ onLangChange }}" compact="{{ true }}" menu-align="right" hint-size="34,30"></dc-import>
+    </div>
     <div class="hhw-wrap" style="width:100%; max-width:1100px; padding:clamp(28px,6vw,50px) clamp(18px,4vw,40px) 0; display:flex; flex-direction:column; align-items:center; text-align:center; box-sizing:border-box;">
       <img class="hhw-logo" src="logo.png" alt="huahin.properties logo" style="height:clamp(52px,8vw,82px); width:clamp(52px,8vw,82px); object-fit:contain; border-radius:50%; margin-bottom:18px; box-shadow:0 6px 20px oklch(20% 0.02 60 / 0.18);" />
       <h1 class="hhw-h1" style="font-family:'Playfair Display',serif; font-weight:500; font-size:clamp(24px,6.4vw,58px); color:oklch(32% 0.13 25); line-height:1.35; letter-spacing:-0.01em; margin:0 0 14px; white-space:normal; text-wrap:balance; overflow-wrap:anywhere; max-width:100%;">{{ w.title1 }}</h1>
