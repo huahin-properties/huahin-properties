@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM — huahin.properties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <script src="./version-badge.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin:0; background:oklch(96% 0.012 85); font-family:'Sarabun',sans-serif; }
+    a { color: oklch(40% 0.13 25); }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;">
+
+  <div style="background:oklch(22% 0.02 60); padding:18px clamp(18px,4vw,48px); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <img src="logo.png" alt="huahin.properties" style="height:40px; width:40px; border-radius:50%; object-fit:cover;" />
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:18px; color:oklch(97% 0.01 80);">huahin . properties</div>
+        <div style="font-size:11.5px; color:oklch(75% 0.01 70);">CRM</div>
+      </div>
+    </div>
+    <a href="Admin Dashboard.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">← แดชบอร์ด</a>
+  </div>
+
+  <div style="padding:clamp(18px,4vw,40px); max-width:900px; margin:0 auto;">
+    <sc-if value="{{ notAllowed }}" hint-placeholder-val="{{ false }}">
+      <div style="background:white; border-radius:10px; padding:30px 20px; text-align:center; border:1px solid oklch(90% 0.01 70);">
+        <div style="font-size:15px; margin-bottom:10px;">หน้านี้สำหรับทีมงานเท่านั้น</div>
+        <a href="Admin Login.dc.html">เข้าสู่ระบบ</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ allowed }}" hint-placeholder-val="{{ true }}">
+      <div style="font-family:'Playfair Display',serif; font-size:26px; color:oklch(20% 0.02 60); margin-bottom:4px;">📇 CRM</div>
+      <div style="font-size:13px; color:oklch(50% 0.02 60); margin-bottom:20px;">ผู้ที่เราต้องติดต่อประสานงานทั้งหมด แยกตามหมวด — แตะหมวดเพื่อเปิดงาน</div>
+
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:13px; color:oklch(55% 0.02 60); margin-bottom:14px;">กำลังโหลด…</div>
+      </sc-if>
+
+      <sc-for list="{{ sections }}" as="s" hint-placeholder-count="3">
+        <div style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:14px; padding:16px; margin-bottom:16px;">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div style="min-width:0;">
+              <div style="font-size:17px; font-weight:700; color:oklch(22% 0.02 60);">{{ s.icon }} {{ s.title }}</div>
+              <div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-top:3px;">{{ s.sub }}</div>
+            </div>
+            <sc-if value="{{ s.hasBadge }}">
+              <div style="background:oklch(50% 0.2 25); color:white; font-size:13px; font-weight:700; padding:4px 11px; border-radius:100px; white-space:nowrap;">{{ s.badge }}</div>
+            </sc-if>
+          </div>
+
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:8px;">
+            <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="2">
+              <div style="background:oklch(97% 0.008 80); border-radius:10px; padding:9px 12px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div style="font-size:14px; font-weight:600; color:oklch(25% 0.02 60);">{{ r.name }}</div>
+                  <sc-if value="{{ r.tag }}"><div style="{{ r.tagStyle }}">{{ r.tag }}</div></sc-if>
+                </div>
+                <div style="font-size:12.5px; color:oklch(45% 0.02 60); margin-top:2px;">{{ r.line1 }}</div>
+                <sc-if value="{{ r.line2 }}"><div style="font-size:12px; color:oklch(58% 0.02 60); margin-top:2px;">{{ r.line2 }}</div></sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{ s.empty }}">
+              <div style="font-size:13px; color:oklch(58% 0.02 60); padding:6px 2px;">ยังไม่มีรายการ</div>
+            </sc-if>
+          </div>
+
+          <a href="{{ s.href }}" style="display:block; margin-top:12px; text-align:center; background:oklch(40% 0.13 25); color:white; text-decoration:none; padding:11px; border-radius:100px; font-size:14px; font-weight:600;">{{ s.cta }} →</a>
+        </div>
+      </sc-for>
+
+      <div style="font-size:12px; color:oklch(58% 0.02 60); line-height:1.6;">หน้านี้แสดงสรุปและรายการล่าสุดของแต่ละหมวด ข้อมูลยังเก็บที่เดิม งานจริง (โทร บันทึก อนุมัติ) ทำที่หน้าของหมวดนั้น</div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { loaded: false, allowed: false, loading: true, leads: [], ownerSubs: [], owners: [], tenants: [] };
+
+  async componentDidMount() {
+    const fb = await import("./firebase-client.js");
+    this._fb = fb;
+    const user = await fb.onAdminAuthReady().catch(() => null);
+    if (!user) { this.setState({ loaded: true, allowed: false, loading: false }); return; }
+    let role = null;
+    try { role = await fb.fetchAdminRole(); } catch (e) {}
+    let verifiedAdmin = false;
+    try { verifiedAdmin = !!(fb.isAdminAuthed && fb.isAdminAuthed()); } catch (e) {}
+    if (role !== "owner" && role !== "staff" && !verifiedAdmin) { this.setState({ loaded: true, allowed: false, loading: false }); return; }
+    this.setState({ allowed: true, loaded: true });
+    const safe = async (fn, fallback) => { try { return await fn(); } catch (e) { console.warn("CRM load failed:", e); return fallback; } };
+    const [leads, props, owners, tenants] = await Promise.all([
+      safe(() => fb.fetchLeads(), []),
+      safe(() => fb.fetchCollection("properties"), []),
+      safe(() => fb.fetchCollection("owners"), []),
+      safe(() => fb.fetchCollection("tenants"), []),
+    ]);
+    const ownerSubs = (props || []).filter((p) => p.source === "owner_submission").sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+    this.setState({ leads, ownerSubs, owners, tenants, loading: false });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const fmt = (ms) => { if (!ms) return ""; const d = new Date(ms); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+    const money = (n) => (n ? Number(n).toLocaleString() + " บาท" : "");
+    const tagStyle = (bg, color) => `background:${bg}; color:${color}; font-size:11px; font-weight:700; padding:2px 9px; border-radius:100px; white-space:nowrap;`;
+    const LSTAT = { new: ["🔴 ใหม่", "oklch(95% 0.05 30)", "oklch(42% 0.16 30)"], talking: ["🟡 กำลังคุย", "oklch(95% 0.06 75)", "oklch(45% 0.13 75)"], booked: ["🟢 นัดชมแล้ว", "oklch(93% 0.05 145)", "oklch(35% 0.12 145)"], hot: ["⭐ พร้อมซื้อ", "oklch(94% 0.08 60)", "oklch(42% 0.15 45)"], won: ["🎉 ปิดได้", "oklch(90% 0.09 145)", "oklch(32% 0.14 145)"], lost: ["⚪ ไม่สนใจ", "oklch(94% 0.005 70)", "oklch(55% 0.02 60)"] };
+    const PSTAT = { pending: ["⏳ รออนุมัติ", "oklch(95% 0.06 75)", "oklch(45% 0.13 75)"], pending_owner: ["⏳ รอเจ้าของ", "oklch(95% 0.06 75)", "oklch(45% 0.13 75)"], live: ["🟢 ขึ้นเว็บแล้ว", "oklch(93% 0.05 145)", "oklch(35% 0.12 145)"], rejected: ["⚪ ไม่ผ่าน", "oklch(94% 0.005 70)", "oklch(55% 0.02 60)"] };
+
+    const newLeads = s.leads.filter((l) => !l.leadStatus || l.leadStatus === "new").length;
+    const leadRows = s.leads.slice(0, 3).map((l) => {
+      const st = LSTAT[l.leadStatus || "new"] || LSTAT.new;
+      return { name: l.name || "ไม่ระบุชื่อ", tag: st[0], tagStyle: tagStyle(st[1], st[2]), line1: [l.phone, l.line && "LINE " + l.line, l.whatsapp && "WhatsApp " + l.whatsapp, l.email].filter(Boolean).join(" · ") || "ไม่มีข้อมูลติดต่อ", line2: "เข้ามาเมื่อ " + fmt(l.createdAt) };
+    });
+
+    const pendingSubs = s.ownerSubs.filter((p) => p.listingStatus === "pending" || p.listingStatus === "pending_owner").length;
+    const subRows = s.ownerSubs.slice(0, 3).map((p) => {
+      const st = PSTAT[p.listingStatus] || ["📄 " + (p.listingStatus || "ส่งแล้ว"), "oklch(94% 0.005 70)", "oklch(45% 0.02 60)"];
+      return { name: p.contactName || "ไม่ระบุชื่อ", tag: st[0], tagStyle: tagStyle(st[1], st[2]), line1: [p.contactPhone, p.contactEmail].filter(Boolean).join(" · ") || "ไม่มีข้อมูลติดต่อ", line2: [p.status === "rent" ? "ฝากเช่า" : "ฝากขาย", p.type, money(p.price), fmt(p.submittedAt)].filter(Boolean).join(" · ") };
+    });
+
+    const sections = [
+      { icon: "🔍", title: "ผู้ต้องการซื้อ/เช่า (Leads)", sub: `ลูกค้าที่ฝากข้อมูลจากแชตและฟอร์ม · ทั้งหมด ${s.leads.length} ราย`, hasBadge: newLeads > 0, badge: newLeads + " ใหม่", rows: leadRows, empty: !s.loading && leadRows.length === 0, href: "Leads.dc.html", cta: "เปิด Leads" },
+      { icon: "🏠", title: "ผู้ฝากขาย/ฝากเช่า", sub: `เจ้าของที่ส่งทรัพย์เข้ามา · ทั้งหมด ${s.ownerSubs.length} ราย`, hasBadge: pendingSubs > 0, badge: pendingSubs + " รออนุมัติ", rows: subRows, empty: !s.loading && subRows.length === 0, href: "Staff Workspace.dc.html", cta: "เปิดงานรับทรัพย์" },
+      { icon: "👤", title: "ทะเบียนเจ้าของ/ผู้เช่า", sub: `เจ้าของ ${s.owners.length} · ผู้เช่า ${s.tenants.length} (ทะเบียนที่ทีมบันทึกเอง พร้อมรูปและเบอร์)`, hasBadge: false, badge: "", rows: [], empty: false, href: "Owners.dc.html", cta: "เปิดทะเบียน" },
+    ];
+    return {
+      allowed: s.allowed, notAllowed: s.loaded && !s.allowed, loading: s.loading && s.allowed,
+      sections,
+    };
+  }
+}
+</script>
+</body>
+</html>
