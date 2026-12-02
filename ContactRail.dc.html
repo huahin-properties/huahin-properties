@@ -495,31 +495,17 @@ class Component extends DCLogic {
     window.addEventListener("hh-open-chat", this._onOpenChatWithText);
     // Welcome page (index.html) embeds the AI conversation in its own card: same brain
     // (system prompt + listing data), no panel UI. Returns { text, links } or throws.
-    window.hhAskAi = async (text, history) => {
-      const lang = this.state.lang;
-      const system = this._buildSystemPrompt(lang, text);
-      const messages = [...(history || []).map((m) => ({ role: m.role, content: m.text })), { role: "user", content: text }];
-      let reply;
-      if (window.claude && window.claude.complete) {
-        reply = await window.claude.complete({ system, messages, model: "claude-haiku-4-5", max_tokens: 500 });
-      } else {
-        const res = await fetch(CLOUD_FN.claudeComplete, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ system, messages }) });
-        if (!res.ok) throw new Error("AI request failed: " + res.status);
-        const data = await res.json();
-        reply = data.completion || "";
-      }
-      const clean = this._cleanReply(reply);
-      const links = this._extractLinks(reply, this._detectLang(text), null);
-      // Mirror the exchange into the main chat panel's own history so both views show one conversation.
-      try {
-        const userB = this._buildBubble("user", text);
-        const aiB = { ...this._buildBubble("assistant", clean), links };
-        const seed = this.state.chatMessages.length ? this.state.chatMessages : [];
-        const next = [...seed, userB, aiB];
-        this.setState({ chatMessages: next });
-        this._persistHistory(next);
-      } catch (e) {}
-      return { text: clean, links };
+    window.hhAskAi = async (text) => {
+      // Drive the REAL chat pipeline (same as typing in the chat panel): Reception persistence (leads),
+      // qualification questions, property links. Only the rendering differs (welcome card vs panel).
+      this.setState({ chatTab: "ai", chatInput: text });
+      await new Promise((r) => setTimeout(r, 80));
+      await this.sendChat();
+      await new Promise((r) => setTimeout(r, 150));
+      for (let k = 0; k < 40 && this.state.chatLoading; k++) await new Promise((r) => setTimeout(r, 100));
+      const last = [...this.state.chatMessages].reverse().find((m) => m.role === "assistant" && !m.__transient);
+      if (!last) throw new Error("no reply");
+      return { text: last.text, links: last.links || [] };
     };
     if (window.__hhPendingChat) setTimeout(() => this._onOpenChatWithText(), 400);
     this._onResize = () => this.setState({ isMobile: window.innerWidth < 640 });
