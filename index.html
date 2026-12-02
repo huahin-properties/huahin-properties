@@ -149,6 +149,33 @@
                 <div onClick="{{ m.onClick }}" style="flex-shrink:0; {{ m.style }}">{{ m.text }}</div>
               </sc-if>
             </sc-for>
+          <sc-if value="{{ showLeadCard }}">
+            <div id="hhw-lead" style="flex-shrink:0; text-align:left; background:oklch(97% 0.015 80); border:1.5px solid oklch(60% 0.1 25 / 0.45); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:15.5px; font-weight:700; color:oklch(30% 0.13 25);">{{ lw.title }}</div>
+              <div style="font-size:12.5px; color:oklch(45% 0.02 60); line-height:1.4;">{{ lw.sub }}</div>
+              <div style="font-size:12px; color:oklch(45% 0.02 60); font-weight:600;">{{ lw.needs }}</div>
+              <textarea value="{{ wcNeeds }}" onChange="{{ onWcNeeds }}" rows="4" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:14px; font-family:inherit; width:100%; box-sizing:border-box; background:white; resize:vertical;"></textarea>
+              <input value="{{ wcName }}" onChange="{{ onWcName }}" placeholder="{{ lw.name }}" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0; width:100%; box-sizing:border-box; background:white;" />
+              <input value="{{ wcPhone }}" onChange="{{ onWcPhone }}" placeholder="{{ lw.phone }}" inputmode="tel" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0; width:100%; box-sizing:border-box; background:white;" />
+              <input value="{{ wcLine }}" onChange="{{ onWcLine }}" placeholder="{{ lw.line }}" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0; width:100%; box-sizing:border-box; background:white;" />
+              <input value="{{ wcWa }}" onChange="{{ onWcWa }}" placeholder="{{ lw.whatsapp }}" inputmode="tel" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0; width:100%; box-sizing:border-box; background:white;" />
+              <input value="{{ wcEmail }}" onChange="{{ onWcEmail }}" placeholder="{{ lw.email }}" inputmode="email" style="border:1px solid oklch(82% 0.02 70); border-radius:10px; padding:9px 12px; font-size:15px; font-family:inherit; min-width:0; width:100%; box-sizing:border-box; background:white;" />
+              <div style="font-size:12px; color:oklch(45% 0.02 60); font-weight:600;">{{ lw.prefer }}</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <sc-for list="{{ wcPrefOptions }}" as="po" hint-placeholder-count="4">
+                  <div onClick="{{ po.onClick }}" style="padding:6px 14px; border-radius:100px; font-size:13.5px; cursor:pointer; border:1px solid oklch(70% 0.06 70 / 0.6); background:{{ po.bg }}; color:{{ po.color }};">{{ po.label }}</div>
+                </sc-for>
+              </div>
+              <div onClick="{{ onWcConsent }}" role="checkbox" aria-checked="{{ wcConsent }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:13px; color:oklch(38% 0.02 60); line-height:1.4;">
+                <span style="font-size:17px; line-height:1;">{{ wcConsentMark }}</span><span>{{ lw.consent }}</span>
+              </div>
+              <sc-if value="{{ wcError }}"><div style="font-size:13px; color:oklch(45% 0.18 25);">{{ wcError }}</div></sc-if>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <div onClick="{{ onWcSubmit }}" style="flex:1; text-align:center; background:oklch(32% 0.13 25); color:white; border-radius:100px; padding:11px; font-size:15px; font-weight:600; cursor:pointer;">{{ wcSendLabel }}</div>
+                <div onClick="{{ onWcSkip }}" style="text-align:center; padding:10px 14px; font-size:14px; color:oklch(45% 0.02 60); cursor:pointer;">{{ lw.skip }}</div>
+              </div>
+            </div>
+          </sc-if>
           </div>
         </sc-if>
         <div class="hhw-spacer" style="flex:1;"></div>
@@ -668,6 +695,16 @@ const WELCOME_EXTRA = {
   en: { typing: "typing…", chatFail: "Sorry, the assistant is temporarily unavailable. Please try again, or browse the site normally.", sendTitle: "Send" },
 };
 
+const LEAD_I18N = {
+  th: { title: "ฝากข้อมูลติดต่อ", sub: "ตรวจสอบความต้องการด้านล่าง แก้ไขได้ แล้วเลือกช่องทางที่สะดวกอย่างน้อย 1 ช่องทาง", needs: "ความต้องการของคุณ", name: "ชื่อ (ไม่บังคับ)", phone: "เบอร์โทร", line: "LINE ID", whatsapp: "WhatsApp", email: "อีเมล", prefer: "ช่องทางที่สะดวกที่สุด", pPhone: "โทร", pLine: "LINE", pWa: "WhatsApp", pEmail: "อีเมล", consent: "ยินยอมให้ huahin.properties เก็บข้อมูลนี้และติดต่อกลับเกี่ยวกับความต้องการนี้", send: "ส่งให้ทีมงาน", skip: "ไว้ก่อน", errNeed: "กรุณาใส่ช่องทางติดต่ออย่างน้อย 1 ช่องทาง", errConsent: "กรุณาติ๊กยินยอมก่อนส่ง", errFail: "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง", thanks: "ขอบคุณค่ะ ได้บันทึกข้อมูลของคุณไว้แล้ว ทีมงานจะติดต่อกลับเมื่อมีทรัพย์ที่เหมาะสมค่ะ" },
+  en: { title: "Leave your contact details", sub: "Check your requirements below, edit if needed, then give at least one way to reach you.", needs: "Your requirements", name: "Name (optional)", phone: "Phone", line: "LINE ID", whatsapp: "WhatsApp", email: "Email", prefer: "Preferred way to be contacted", pPhone: "Phone", pLine: "LINE", pWa: "WhatsApp", pEmail: "Email", consent: "I agree that huahin.properties may store this and contact me about this request.", send: "Send to the team", skip: "Not now", errNeed: "Please give at least one way to contact you.", errConsent: "Please tick the consent box first.", errFail: "Could not send. Please try again.", thanks: "Thank you — your details are saved and the team will get in touch when a suitable property is available." },
+  ru: { title: "Оставьте контакты", sub: "Проверьте требования ниже, при необходимости исправьте и укажите хотя бы один способ связи.", needs: "Ваши требования", name: "Имя (необязательно)", phone: "Телефон", line: "LINE ID", whatsapp: "WhatsApp", email: "Эл. почта", prefer: "Удобный способ связи", pPhone: "Звонок", pLine: "LINE", pWa: "WhatsApp", pEmail: "Почта", consent: "Я согласен(на), что huahin.properties сохранит эти данные и свяжется со мной по этому запросу.", send: "Отправить команде", skip: "Не сейчас", errNeed: "Укажите хотя бы один способ связи.", errConsent: "Сначала поставьте галочку согласия.", errFail: "Не удалось отправить. Попробуйте ещё раз.", thanks: "Спасибо — данные сохранены, команда свяжется с вами, когда появится подходящий объект." },
+  zh: { title: "留下联系方式", sub: "请核对下方需求，可修改，并至少提供一种联系方式。", needs: "您的需求", name: "姓名（选填）", phone: "电话", line: "LINE ID", whatsapp: "WhatsApp", email: "邮箱", prefer: "首选联系方式", pPhone: "电话", pLine: "LINE", pWa: "WhatsApp", pEmail: "邮箱", consent: "我同意 huahin.properties 保存这些信息并就此需求与我联系。", send: "发送给团队", skip: "暂不", errNeed: "请至少提供一种联系方式。", errConsent: "请先勾选同意。", errFail: "发送失败，请重试。", thanks: "谢谢——您的信息已保存，有合适房源时团队会与您联系。" },
+  de: { title: "Kontaktdaten hinterlassen", sub: "Prüfen Sie Ihre Wünsche unten, ändern Sie sie bei Bedarf und geben Sie mindestens einen Kontaktweg an.", needs: "Ihre Anforderungen", name: "Name (optional)", phone: "Telefon", line: "LINE-ID", whatsapp: "WhatsApp", email: "E-Mail", prefer: "Bevorzugter Kontaktweg", pPhone: "Telefon", pLine: "LINE", pWa: "WhatsApp", pEmail: "E-Mail", consent: "Ich stimme zu, dass huahin.properties diese Angaben speichert und mich zu dieser Anfrage kontaktiert.", send: "An das Team senden", skip: "Jetzt nicht", errNeed: "Bitte mindestens einen Kontaktweg angeben.", errConsent: "Bitte zuerst die Zustimmung ankreuzen.", errFail: "Senden fehlgeschlagen. Bitte erneut versuchen.", thanks: "Danke — Ihre Angaben sind gespeichert, das Team meldet sich, sobald eine passende Immobilie verfügbar ist." },
+  no: { title: "Legg igjen kontaktinfo", sub: "Sjekk ønskene dine under, rediger ved behov, og oppgi minst én kontaktmåte.", needs: "Dine ønsker", name: "Navn (valgfritt)", phone: "Telefon", line: "LINE-ID", whatsapp: "WhatsApp", email: "E-post", prefer: "Foretrukket kontaktmåte", pPhone: "Telefon", pLine: "LINE", pWa: "WhatsApp", pEmail: "E-post", consent: "Jeg samtykker til at huahin.properties lagrer dette og kontakter meg om denne forespørselen.", send: "Send til teamet", skip: "Ikke nå", errNeed: "Oppgi minst én kontaktmåte.", errConsent: "Kryss av for samtykke først.", errFail: "Kunne ikke sende. Prøv igjen.", thanks: "Takk — opplysningene er lagret, og teamet kontakter deg når en passende eiendom er tilgjengelig." },
+  fr: { title: "Laisser vos coordonnées", sub: "Vérifiez vos besoins ci-dessous, modifiez-les si besoin, puis indiquez au moins un moyen de vous joindre.", needs: "Vos besoins", name: "Nom (facultatif)", phone: "Téléphone", line: "ID LINE", whatsapp: "WhatsApp", email: "E-mail", prefer: "Moyen de contact préféré", pPhone: "Téléphone", pLine: "LINE", pWa: "WhatsApp", pEmail: "E-mail", consent: "J'accepte que huahin.properties conserve ces informations et me contacte au sujet de cette demande.", send: "Envoyer à l'équipe", skip: "Plus tard", errNeed: "Indiquez au moins un moyen de contact.", errConsent: "Veuillez d'abord cocher le consentement.", errFail: "Envoi impossible. Réessayez.", thanks: "Merci — vos informations sont enregistrées, l'équipe vous contactera lorsqu'un bien adapté sera disponible." },
+  it: { title: "Lascia i tuoi contatti", sub: "Controlla le tue esigenze qui sotto, modificale se serve e indica almeno un modo per contattarti.", needs: "Le tue esigenze", name: "Nome (facoltativo)", phone: "Telefono", line: "ID LINE", whatsapp: "WhatsApp", email: "Email", prefer: "Modo di contatto preferito", pPhone: "Telefono", pLine: "LINE", pWa: "WhatsApp", pEmail: "Email", consent: "Acconsento che huahin.properties conservi questi dati e mi contatti per questa richiesta.", send: "Invia al team", skip: "Non ora", errNeed: "Indica almeno un modo per contattarti.", errConsent: "Spunta prima il consenso.", errFail: "Invio non riuscito. Riprova.", thanks: "Grazie — i tuoi dati sono salvati e il team ti contatterà quando ci sarà un immobile adatto." },
+};
 const WELCOME_LOGIN = {
   th: ["✅ ล็อกอินแอดมินอยู่ → เข้าหลังบ้าน", "✅ ล็อกอินอยู่ → ไปแดชบอร์ดของฉัน"],
   en: ["✅ Signed in as admin → Back office", "✅ Signed in → Go to my dashboard"],
@@ -758,8 +795,43 @@ class Component extends DCLogic {
     try { reply = await window.hhAskAi(q, hist.map((m) => ({ role: m.role, text: m.text }))); } catch (e) { console.warn("welcome chat failed:", e); }
     const lang = this.state.lang;
     const fail = ({ ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) }).chatFail;
-    this.setState((st) => ({ wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links: reply ? reply.links : [] }], wBusy: false }));
+    const wantsLead = !!(reply && (reply.links || []).some((l) => l && l.isLeadForm));
+    this.setState((st) => {
+      const next = { wMsgs: [...(st.wMsgs || []), { role: "assistant", text: reply ? reply.text : fail, links: (reply ? reply.links : []).filter((l) => !(l && l.isLeadForm)) }], wBusy: false };
+      if (wantsLead && !st.wcDone) {
+        next.wcShown = true; next.wcSkipped = false;
+        // Prefill with what the customer actually said (their own words, in order) — they can edit it before sending.
+        if (!st.wcNeeds) next.wcNeeds = (st.wMsgs || []).filter((m) => m.role === "user").map((m) => m.text).join("\n").slice(0, 1000);
+      }
+      return next;
+    });
     this._wScroll();
+    if (wantsLead) setTimeout(() => { const el = document.getElementById("hhw-lead"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 200);
+  }
+  async submitWelcomeContact() {
+    const st = this.state, lw = { ...LEAD_I18N.en, ...(LEAD_I18N[st.lang] || {}) };
+    if (st.wcBusy) return;
+    if (!(st.wcPhone || "").trim() && !(st.wcLine || "").trim() && !(st.wcWa || "").trim() && !(st.wcEmail || "").trim()) { this.setState({ wcError: lw.errNeed }); return; }
+    if (!st.wcConsent) { this.setState({ wcError: lw.errConsent }); return; }
+    this.setState({ wcBusy: true, wcError: "" });
+    try {
+      // Same store the old "Contact us" form uses (collection `leads`): the admin Leads page already lists it.
+      const fb = await import("./firebase-client.js");
+      if (fb.whenFirebaseReady) await fb.whenFirebaseReady();
+      const PREF = { phone: "โทร", line: "LINE", whatsapp: "WhatsApp", email: "อีเมล" };
+      const message = (st.wcNeeds || "").trim() + (st.wcPref ? "\n\n[ช่องทางที่สะดวก: " + PREF[st.wcPref] + "]" : "");
+      await fb.saveLead({
+        name: (st.wcName || "").trim(), phone: (st.wcPhone || "").trim(), email: (st.wcEmail || "").trim(),
+        line: (st.wcLine || "").trim(), whatsapp: (st.wcWa || "").trim(), preferredChannel: st.wcPref || "",
+        message, source: "ai_chat", lang: st.lang, consent: true, consentAt: Date.now(),
+        propertyId: null, favoritedPropertyIds: [], intentScore: 0, hot: false,
+      });
+      this.setState((s2) => ({ wcBusy: false, wcDone: true, wMsgs: [...(s2.wMsgs || []), { role: "assistant", text: lw.thanks, links: [] }] }));
+      this._wScroll();
+    } catch (e) {
+      console.warn("captureContact failed:", e);
+      this.setState({ wcBusy: false, wcError: lw.errFail });
+    }
   }
   _wScroll() { setTimeout(() => { const el = document.getElementById("hhw-msgs"); if (el) el.scrollTop = el.scrollHeight; }, 80); }
   goToPage(p) {
@@ -776,7 +848,7 @@ class Component extends DCLogic {
     mobileMenuOpen: false,
     showGate: false, gatePassword: "", gateError: "",
     showWelcome: true, welcomeCheckedLogin: false, welcomeIsAdmin: false,
-    welcomeQuery: "", wMsgs: [], wBusy: false, welcomeDismissing: false, welcomeSuggestOpen: false,
+    welcomeQuery: "", wMsgs: [], wBusy: false, wcName: "", wcPhone: "", wcLine: "", wcWa: "", wcEmail: "", wcPref: "", wcNeeds: "", wcConsent: false, wcError: "", wcBusy: false, wcDone: false, wcSkipped: false, wcShown: false, welcomeDismissing: false, welcomeSuggestOpen: false,
     wantValue: "sale",
     keyword: "",
     areaValue: "",
@@ -1093,6 +1165,7 @@ class Component extends DCLogic {
     });
 
     const w = { ...WELCOME_I18N.en, ...(WELCOME_EXTRA[lang] || {}), ...(WELCOME_I18N[lang] || {}) };
+    const lw = { ...LEAD_I18N.en, ...(LEAD_I18N[lang] || {}) };
     // Quick-pick phrases come from the site's own category lists (already translated into all 8 languages): status, type, area.
     const suggestPhrases = [mod.STATUS.sale[lang], mod.STATUS.rent[lang], ...mod.TYPES.map((ty) => ty.label[lang]), ...mod.AREAS.map((a) => a.label[lang])].filter(Boolean);
     return {
@@ -1107,6 +1180,17 @@ class Component extends DCLogic {
       welcomeOpacity: this.state.welcomeDismissing ? 0 : 1,
       welcomeQuery: this.state.welcomeQuery, onWelcomeQuery: (e) => this.setState({ welcomeQuery: e.target.value }),
       onWelcomeSubmit: () => this.submitWelcome(),
+      lw,
+      showLeadCard: this.state.wcShown && !this.state.wcDone && !this.state.wcSkipped,
+      wcName: this.state.wcName, wcPhone: this.state.wcPhone, wcLine: this.state.wcLine, wcWa: this.state.wcWa, wcEmail: this.state.wcEmail, wcNeeds: this.state.wcNeeds, wcError: this.state.wcError,
+      onWcName: (e) => this.setState({ wcName: e.target.value }), onWcPhone: (e) => this.setState({ wcPhone: e.target.value }), onWcLine: (e) => this.setState({ wcLine: e.target.value }),
+      onWcWa: (e) => this.setState({ wcWa: e.target.value }), onWcEmail: (e) => this.setState({ wcEmail: e.target.value }), onWcNeeds: (e) => this.setState({ wcNeeds: e.target.value }),
+      wcPrefOptions: [["phone", lw.pPhone], ["line", lw.pLine], ["whatsapp", lw.pWa], ["email", lw.pEmail]].map(([k, label]) => ({ label, onClick: () => this.setState({ wcPref: this.state.wcPref === k ? "" : k }), bg: this.state.wcPref === k ? "oklch(32% 0.13 25)" : "oklch(99% 0.005 80)", color: this.state.wcPref === k ? "white" : "oklch(30% 0.02 60)" })),
+      wcConsentMark: this.state.wcConsent ? "☑" : "☐",
+      wcSendLabel: this.state.wcBusy ? "…" : lw.send,
+      onWcConsent: () => this.setState({ wcConsent: !this.state.wcConsent, wcError: "" }),
+      onWcSubmit: () => this.submitWelcomeContact(),
+      onWcSkip: () => this.setState({ wcSkipped: true }),
       chatting: (this.state.wMsgs || []).length > 0,
       notChatting: !((this.state.wMsgs || []).length > 0),
       chatItems: (() => {
