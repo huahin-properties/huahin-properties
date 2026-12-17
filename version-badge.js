@@ -4,11 +4,25 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.17-27";
-  var BUILD = 98; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
+  var VERSION = "v2026.12.17-28";
+  var BUILD = 99; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; window.HH_BUILD = BUILD; } catch (e) {}
+  // SELF-HEAL: a phone can keep serving a stale copy of a page. At load, ask the server (no cache) for the newest build number; if it is newer
+  // than the one this page is running, reload ONCE with a new address so the fresh files are used. Runs once per new build per tab (no loops).
+  function selfHeal() {
+    try {
+      var me = document.currentScript && document.currentScript.src ? document.currentScript.src.split("?")[0] : "version-badge.js";
+      fetch(me + "?c=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+        var m = /var BUILD = (\d+)/.exec(t); if (!m) return;
+        var nb = parseInt(m[1], 10); if (!(nb > BUILD)) return;
+        var key = "hh_heal_" + nb; if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1");
+        var u = new URL(location.href); u.searchParams.set("_b", String(nb)); location.replace(u.toString());
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  selfHeal();
   function head(tag, attrs, key) {
     try {
       if (document.head.querySelector(key)) return;
