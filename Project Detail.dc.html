@@ -147,7 +147,11 @@
     <sc-if value="{{ hasLocation }}">
       <div class="pd-sec" style="padding-top:22px;"><a id="location"></a><h2 class="pd-h2">{{ t.location }}</h2>
         <div class="pd-card"><div style="font-size:14.5px; line-height:1.7; white-space:pre-line;">📍 {{ d.location }}</div>
-          <sc-if value="{{ d.mapUrl }}"><a href="{{ d.mapUrl }}" target="_blank" class="pd-btn" style="display:inline-block; margin-top:12px; background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600;">🗺 {{ t.viewMap }}</a></sc-if>
+          <div ref="{{ mapBoxRef }}" style="margin-top:12px; border-radius:12px; overflow:hidden; border:1px solid #e8d9c4; background:#efe6d8;">
+            <iframe src="{{ mapSrc }}" title="map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen style="display:block; width:100%; height:340px; border:0;"></iframe>
+          </div>
+          <div style="font-size:12.5px; color:#7a6a66; margin-top:8px;">{{ routeNote }}</div>
+          <a href="{{ mapOpenUrl }}" target="_blank" class="pd-btn" style="display:inline-block; margin-top:10px; background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600;">🧭 {{ t.viewMap }}</a>
         </div>
       </div>
     </sc-if>
@@ -310,6 +314,8 @@ const S = {
   highlights: ["จุดเด่นและสิ่งอำนวยความสะดวก", "Highlights & facilities", "Преимущества и удобства", "项目亮点与配套设施", "Highlights & Ausstattung", "Høydepunkter og fasiliteter", "Points forts et équipements", "Punti di forza e servizi"],
   location: ["ทำเลที่ตั้ง", "Location", "Расположение", "项目位置", "Lage", "Beliggenhet", "Emplacement", "Posizione"],
   gallery: ["แกลเลอรี", "Gallery", "Галерея", "图库", "Galerie", "Galleri", "Galerie", "Galleria"],
+  routeOn: ["แสดงเส้นทางจากตำแหน่งของคุณถึงโครงการ", "Showing the route from your location to the project", "Маршрут от вашего местоположения до проекта", "显示从您当前位置到项目的路线", "Route von Ihrem Standort zum Projekt", "Rute fra din posisjon til prosjektet", "Itinéraire depuis votre position jusqu'au projet", "Percorso dalla tua posizione al progetto"],
+  routeOff: ["อนุญาตการเข้าถึงตำแหน่ง เพื่อให้แผนที่แสดงเส้นทางจากคุณถึงโครงการ", "Allow location access to see the route from you to the project", "Разрешите доступ к геолокации, чтобы увидеть маршрут до проекта", "允许获取位置信息即可显示前往项目的路线", "Standortzugriff erlauben, um die Route zum Projekt zu sehen", "Tillat posisjon for å se ruten til prosjektet", "Autorisez la localisation pour voir l'itinéraire jusqu'au projet", "Consenti la posizione per vedere il percorso fino al progetto"],
   viewMap: ["ดูแผนที่ใน Google Maps", "View on Google Maps", "Открыть в Google Maps", "在 Google 地图中查看", "In Google Maps ansehen", "Se i Google Maps", "Voir sur Google Maps", "Vedi su Google Maps"],
   viewHomes: ["ดูรายการบ้านของโครงการ", "View homes in this project", "Смотреть дома проекта", "查看本项目房源", "Häuser im Projekt ansehen", "Se boliger i prosjektet", "Voir les biens du projet", "Vedi le case del progetto"],
   register: ["ลงทะเบียนสนใจ / ติดต่อทีมขาย", "Register interest / Contact sales", "Оставить заявку / связаться с продажами", "登记意向 / 联系销售团队", "Interesse anmelden / Vertrieb kontaktieren", "Meld interesse / Kontakt salg", "Je suis intéressé / Contacter les ventes", "Registra interesse / Contatta le vendite"],
@@ -400,13 +406,39 @@ class Component extends DCLogic {
     setTimeout(() => { try { const el = document.getElementById("pd-chat-body"); if (el) el.scrollTop = el.scrollHeight; } catch (e) {} }, 60);
   }
 
+  mapBoxRef = (el) => {
+    if (!el || this._mapEl === el) return;
+    this._mapEl = el;
+    const go = () => {
+      if (this._geoAsked) return; this._geoAsked = true;
+      try { navigator.geolocation.getCurrentPosition((pos) => this.setState({ origin: pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6) }), () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }); } catch (e) {}
+    };
+    try { const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: 0.3 }); io.observe(el); } catch (e) { go(); }
+  };
+
+  mapDest(d) {
+    const u = d.mapUrl || "";
+    let m = u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/[?&](?:q|query|ll|destination|daddr)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);
+    if (m) return m[1] + "," + m[2];
+    const txt = String(d.location || "").split(/\r?\n/)[0].trim();
+    return (d.name ? d.name + " " : "") + (txt || "Hua Hin, Thailand");
+  }
+
   renderVals() {
     const i = LG.indexOf(this.state.lang);
     const t = {}; Object.keys(S).forEach((k) => { t[k] = S[k][i]; });
     const d = this.state.loading ? null : this.detail();
     try { document.documentElement.lang = this.state.lang; } catch (e) {}
     const hasHighlights = !!(d && d.highlights.length), hasLocation = !!(d && (d.location || d.mapUrl)), hasGallery = !!(d && d.gallery.length);
+    let mapSrc = "", mapOpenUrl = "", routeNote = "";
+    if (d) {
+      const dest = this.mapDest(d), org = this.state.origin;
+      mapSrc = "https://maps.google.com/maps?" + (org ? "saddr=" + encodeURIComponent(org) + "&daddr=" + encodeURIComponent(dest) : "q=" + encodeURIComponent(dest)) + "&hl=" + this.state.lang + "&z=14&output=embed";
+      mapOpenUrl = org || !d.mapUrl ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest) + (org ? "&origin=" + encodeURIComponent(org) : "") : d.mapUrl;
+      routeNote = org ? t.routeOn : t.routeOff;
+    }
     return {
+      mapSrc, mapOpenUrl, routeNote, mapBoxRef: this.mapBoxRef,
       t, loading: this.state.loading, missing: !this.state.loading && !d, ok: !!d, d: d || { highlights: [] },
       hasHighlights, hasLocation, hasGallery,
       empty: !!d && !d.concept && !hasHighlights && !hasLocation && !hasGallery,
