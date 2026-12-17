@@ -42,11 +42,14 @@
     .hn-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(90,20,30,.16) !important; }
     #hh-version-badge, #hh-lang-fab { display: none !important; }
     .hn-burger { display: none; }
+    .hn-menuacc { display: none; }
     .hn-navwrap { display: flex; }
-    @media (max-width: 1060px) {
+    @media (max-width: 1240px) {
       .hn-navwrap { display: none; }
       .hn-line { display: none !important; }
       .hn-burger { display: flex; }
+      .hn-acc { display: none !important; }
+      .hn-menuacc { display: block; }
       .hn-menu-open .hn-navwrap { display: flex !important; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #741925; padding: 8px 20px 18px; gap: 4px !important; border-top: 1px solid rgba(255,255,255,.15); z-index: 50; }
       .hn-menu-open .hn-navwrap a { padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left !important; }
       .hn-menu-open .hn-line { display: block !important; margin: 14px 20px 0; position: absolute; top: 100%; }
@@ -95,6 +98,10 @@
             <div style="font-size:10px; color:#e7c9bf; font-weight:300;">{{ n.sub }}</div>
           </a>
         </sc-for>
+        <a class="hn-menuacc" onClick="{{ openAcc }}" style="text-align:left; color:#fff; line-height:1.3; padding:12px 4px 4px; cursor:pointer;">
+          <div style="font-size:14px; font-weight:600; color:#f2c86a;">{{ menuAccLabel }}</div>
+          <sc-if value="{{ acctIn }}"><div style="font-size:11px; color:#e7c9bf; font-weight:300;">● {{ t.accAs }}: {{ acctEmail }} ({{ roleLabel }})</div></sc-if>
+        </a>
       </div>
       <a class="hn-line hn-btn" href="https://line.me/R/ti/p/@huahin.properties" target="_blank" style="margin-left:auto; flex-shrink:0; border:1.5px solid #d9a441; color:#fff; border-radius:10px; padding:7px 12px; font-size:11.5px; font-weight:500; text-align:center; line-height:1.35; width:176px; box-sizing:border-box;">{{ t.lineBtn }}</a>
       <div class="hn-burger hn-btn" onClick="{{ toggleMenu }}" aria-label="Menu" style="margin-left:auto; width:44px; height:44px; min-width:44px; flex-shrink:0; box-sizing:border-box; border:1.5px solid #d9a441; border-radius:12px; align-items:center; justify-content:center; cursor:pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
@@ -112,6 +119,10 @@
             </sc-for>
           </div>
         </sc-if>
+      </div>
+      <div class="hn-acc hn-btn" onClick="{{ openAcc }}" aria-label="{{ t.accIn }}" title="{{ accTitle }}" style="position:relative; margin-left:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-width:44px; box-sizing:border-box; border-radius:12px; background:{{ accBg }}; border:1.5px solid #d9a441; cursor:pointer;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="{{ accFg }}" stroke-width="2"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" stroke="{{ accFg }}" stroke-width="2" stroke-linecap="round"/></svg>
+        <sc-if value="{{ acctIn }}"><span style="position:absolute; top:5px; right:5px; width:10px; height:10px; border-radius:50%; background:#2ecc71; border:2px solid #741925;"></span></sc-if>
       </div>
     </div>
   </div>
@@ -283,6 +294,35 @@
 
     </div>
   </sc-if>
+
+  <!-- Account panel: one sign-in for admin and members (the account decides the role) -->
+  <sc-if value="{{ accOpen }}">
+    <div style="position:fixed; inset:0; z-index:2147483100; background:rgba(30,10,14,.6); display:flex; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
+      <div onClick="{{ closeAcc }}" style="position:absolute; inset:0;"></div>
+      <div style="position:relative; width:100%; max-width:380px; background:#fff; border-radius:16px; padding:24px 22px; box-sizing:border-box; box-shadow:0 20px 50px rgba(0,0,0,.4); border-top:4px solid #d9a441;">
+        <div onClick="{{ closeAcc }}" aria-label="{{ t.accClose }}" style="position:absolute; top:10px; right:14px; font-size:24px; color:#8a7a76; cursor:pointer; line-height:1;">×</div>
+        <sc-if value="{{ acctOut }}">
+          <div style="font-size:19px; font-weight:600; color:#8a1f2d; margin-bottom:16px;">{{ t.accIn }}</div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <input ref="{{ accEmailRef }}" type="email" autocomplete="username" placeholder="{{ t.accEmail }}" style="border:1px solid #d8cfc8; border-radius:10px; padding:12px 14px; font-family:inherit; font-size:15px; outline:none;" />
+            <input ref="{{ accPassRef }}" type="password" autocomplete="current-password" onKeyDown="{{ onAccKey }}" placeholder="{{ t.accPass }}" style="border:1px solid #d8cfc8; border-radius:10px; padding:12px 14px; font-family:inherit; font-size:15px; outline:none;" />
+            <sc-if value="{{ accErr }}"><div style="color:#b3261e; font-size:13px;">{{ accErr }}</div></sc-if>
+            <div class="hn-btn" onClick="{{ doLogin }}" style="background:#7a1c29; color:#fff; border-radius:10px; padding:13px; text-align:center; font-weight:600; font-size:15px;">{{ accBtn }}</div>
+            <a href="Agent%20Signup.dc.html" style="text-align:center; font-size:13.5px; color:#8a1f2d; text-decoration:underline; padding-top:4px;">{{ t.accSignup }}</a>
+          </div>
+        </sc-if>
+        <sc-if value="{{ acctIn }}">
+          <div style="font-size:12px; color:#6a5a58; margin-bottom:4px;">{{ t.accAs }}</div>
+          <div style="font-size:16px; font-weight:600; color:#2a1c1c; word-break:break-all; margin-bottom:4px;">{{ acctEmail }}</div>
+          <div style="display:inline-block; background:#fbefd3; border:1px solid #e0b866; color:#6b4a14; border-radius:999px; padding:2px 12px; font-size:12px; margin-bottom:18px;">{{ roleLabel }}</div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <a href="{{ dashHref }}" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:10px; padding:13px; text-align:center; font-weight:600; font-size:15px;">{{ dashLabel }}</a>
+            <div class="hn-btn" onClick="{{ doLogout }}" style="background:#fff; color:#7a1c29; border:1.5px solid #7a1c29; border-radius:10px; padding:12px; text-align:center; font-weight:600; font-size:15px;">{{ t.accOut }}</div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
 </div>
 
 <script type="text/x-dc" data-dc-script>
@@ -362,6 +402,20 @@ const D = {
   footContact: ["ติดต่อทีมงานประสานงานขาย (คุณเอก / คุณปั๊บ)", "Contact the sales coordination team (Ek / Pup)", "Связаться с командой продаж (Эк / Пап)", "联系销售协调团队（Ek / Pup）", "Vertriebsteam kontaktieren (Ek / Pup)", "Kontakt salgsteamet (Ek / Pup)", "Contacter l'équipe commerciale (Ek / Pup)", "Contatta il team vendite (Ek / Pup)"],
   footLine1: ["Line: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tel: 08x-xxx-xxxx / 08x-xxx-xxxx", "Тел.: 08x-xxx-xxxx / 08x-xxx-xxxx", "电话: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tel.: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tlf.: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tél. : 08x-xxx-xxxx / 08x-xxx-xxxx", "Tel.: 08x-xxx-xxxx / 08x-xxx-xxxx"],
   footFb: ["Facebook Group 100,000+ members", "Facebook Group 100,000+ members", "Группа в Facebook: 100 000+ участников", "Facebook 群组 100,000+ 成员", "Facebook-Gruppe mit 100.000+ Mitgliedern", "Facebook-gruppe med 100 000+ medlemmer", "Groupe Facebook de 100 000+ membres", "Gruppo Facebook con oltre 100.000 membri"],
+  accIn: ["เข้าสู่ระบบ", "Log in", "Войти", "登录", "Anmelden", "Logg inn", "Se connecter", "Accedi"],
+  accMenuIn: ["เข้าสู่ระบบ / สมัครสมาชิก", "Log in / Sign up", "Войти / Регистрация", "登录 / 注册", "Anmelden / Registrieren", "Logg inn / Registrer deg", "Connexion / Inscription", "Accedi / Registrati"],
+  accOut: ["ออกจากระบบ", "Log out", "Выйти", "退出登录", "Abmelden", "Logg ut", "Se déconnecter", "Esci"],
+  accSignup: ["สมัครสมาชิก", "Sign up", "Регистрация", "注册", "Registrieren", "Registrer deg", "S'inscrire", "Registrati"],
+  accEmail: ["อีเมล", "Email", "Эл. почта", "邮箱", "E-Mail", "E-post", "E-mail", "Email"],
+  accPass: ["รหัสผ่าน", "Password", "Пароль", "密码", "Passwort", "Passord", "Mot de passe", "Password"],
+  accErr: ["อีเมลหรือรหัสผ่านไม่ถูกต้อง", "Incorrect email or password", "Неверная почта или пароль", "邮箱或密码不正确", "E-Mail oder Passwort falsch", "Feil e-post eller passord", "E-mail ou mot de passe incorrect", "Email o password errati"],
+  accBusy: ["กำลังเข้าสู่ระบบ...", "Signing in...", "Вход...", "正在登录...", "Anmeldung...", "Logger inn...", "Connexion...", "Accesso..."],
+  accAs: ["ล็อกอินอยู่", "Logged in", "Вы вошли", "已登录", "Angemeldet", "Innlogget", "Connecté", "Connesso"],
+  accAdmin: ["แอดมิน", "Admin", "Админ", "管理员", "Admin", "Admin", "Admin", "Admin"],
+  accMember: ["สมาชิก", "Member", "Участник", "会员", "Mitglied", "Medlem", "Membre", "Membro"],
+  accGoAdmin: ["เข้าหลังบ้าน", "Open back office", "В админ-панель", "进入后台", "Zum Backoffice", "Åpne administrasjon", "Ouvrir le back-office", "Apri il back office"],
+  accGoMember: ["ไปแดชบอร์ดของฉัน", "Go to my dashboard", "Мой кабинет", "进入我的面板", "Zu meinem Dashboard", "Gå til mitt dashbord", "Mon tableau de bord", "Vai alla mia dashboard"],
+  accClose: ["ปิด", "Close", "Закрыть", "关闭", "Schließen", "Lukk", "Fermer", "Chiudi"],
   copy: ["© 2020 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2020 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2020 huahin.properties. Все права защищены.", "© 2020 huahin.properties. 版权所有。", "© 2020 huahin.properties. Alle Rechte vorbehalten.", "© 2020 huahin.properties. Alle rettigheter forbeholdt.", "© 2020 huahin.properties. Tous droits réservés.", "© 2020 huahin.properties. Tutti i diritti riservati."],
 };
 const FLAGS = {
@@ -378,7 +432,7 @@ const LAND_PRICES = ["6.0 MB", "2.5 MB", "5.5 MB"];
 const LAND_LOCS = ["Soi 88", "Thap Tai", "Hin Lek Fai"];
 
 class Component extends DCLogic {
-  state = { lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, asVisitor: (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })() };
+  state = { lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })() };
 
   async componentDidMount() {
     try { this._seoTitle = document.title; } catch (e) {}
@@ -389,6 +443,7 @@ class Component extends DCLogic {
       const fb = await import("./firebase-client.js");
       this._fb = fb;
       try { await fb.onAdminAuthReady(); } catch (e) {}
+      try { const u = fb.getCurrentAuthUser(); if (u) this.setState({ acctEmail: u.email || "", acctRole: fb.isAdminAuthed() ? "admin" : "member" }); } catch (e) {}
       try {
         if (fb.isAdminAuthed()) {
           // short admin-only build label, e.g. "V76" = running build number. Read straight from the live
@@ -427,6 +482,32 @@ class Component extends DCLogic {
     set(); setTimeout(set, 800); setTimeout(set, 2500);
   }
 
+  async doLogin() {
+    if (this.state.accBusy) return;
+    const i = Math.max(0, LG.indexOf(this.state.lang));
+    const email = ((this._accEmail && this._accEmail.value) || "").trim();
+    const pass = (this._accPass && this._accPass.value) || "";
+    if (!email || !pass) { this.setState({ accErr: D.accErr[i] }); return; }
+    this.setState({ accBusy: true, accErr: "" });
+    try {
+      const fb = this._fb || (await import("./firebase-client.js"));
+      await fb.adminSignIn(email, pass);
+      try { await fb.onAdminAuthReady(); } catch (e) {}
+      const u = fb.getCurrentAuthUser();
+      const admin = fb.isAdminAuthed();
+      this.setState({ accBusy: false, acctEmail: (u && u.email) || email, acctRole: admin ? "admin" : "member", isAdmin: admin ? true : this.state.isAdmin });
+      if (admin) { try { localStorage.setItem("hh_site_bypass", "1"); } catch (e) {} }
+    } catch (e) {
+      this.setState({ accBusy: false, accErr: D.accErr[i] });
+    }
+  }
+  doLogout() {
+    try { this._fb.logoutAdmin(); } catch (e) {}
+    try { localStorage.removeItem("hhWelcomeSeenDate"); localStorage.removeItem("hh_site_bypass"); localStorage.removeItem("hh_visitor_preview"); } catch (e) {}
+    this.setState({ acctEmail: "", acctRole: "", accOpen: false });
+    setTimeout(() => { window.location.reload(); }, 400);
+  }
+
   async pickLang(l) {
     this.setState({ lang: l, langOpen: false });
     try { const mod = await import("./data.js"); mod.setLang(l); } catch (e) { try { localStorage.setItem("hh_lang", l); } catch (x) {} }
@@ -443,6 +524,9 @@ class Component extends DCLogic {
     Object.keys(D).forEach((k) => { T[k] = D[k][i]; });
     try { document.documentElement.lang = LG[i]; } catch (e) {}
     const th = LG[i] === "th";
+    const loggedIn = !!this.state.acctEmail && !this.state.asVisitor;
+    const isAdminRole = this.state.acctRole === "admin";
+    const roleLabel = isAdminRole ? T.accAdmin : T.accMember;
     const hash = (typeof window !== "undefined" && window.location.hash) || "";
     const navHref = ["#top", "#projects", "#owner", "#land", "Agent%20Signup.dc.html", "Contact.dc.html"];
     const navItems = [0, 1, 2, 3, 4, 5].map((n) => ({ href: navHref[n], label: T["nav" + n], sub: T["navSub" + n] ? "(" + T["navSub" + n] + ")" : "", border: n === 0 ? "#d9a441" : "transparent" }));
@@ -461,6 +545,18 @@ class Component extends DCLogic {
       curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: (this.state.isAdmin && !this.state.asVisitor) ? this.state.adminVer : "",
       toggleLang: () => this.setState((st) => ({ langOpen: !st.langOpen })),
       langList: LG.map((l) => ({ name: FLAGS[l][0], flag: FLAGS[l][1], bg: l === LG[i] ? "#f4ece4" : "#fff", pick: () => this.pickLang(l) })),
+      acctIn: loggedIn, acctOut: !loggedIn, acctEmail: this.state.acctEmail, roleLabel: roleLabel,
+      accOpen: this.state.accOpen, accErr: this.state.accErr, accBtn: this.state.accBusy ? T.accBusy : T.accIn,
+      accBg: loggedIn ? "#fff" : "transparent", accFg: loggedIn ? "#7a1c29" : "#fff",
+      accTitle: loggedIn ? T.accAs + ": " + this.state.acctEmail : T.accIn,
+      menuAccLabel: loggedIn ? "👤 " + T.accOut : "👤 " + T.accMenuIn,
+      dashHref: isAdminRole ? "Admin%20Dashboard.dc.html" : "Lister%20Dashboard.dc.html",
+      dashLabel: isAdminRole ? T.accGoAdmin : T.accGoMember,
+      openAcc: () => this.setState({ accOpen: true, accErr: "", menuOpen: false }),
+      closeAcc: () => this.setState({ accOpen: false }),
+      accEmailRef: (el) => { this._accEmail = el; }, accPassRef: (el) => { this._accPass = el; },
+      onAccKey: (e) => { if (e && e.key === "Enter") this.doLogin(); },
+      doLogin: () => this.doLogin(), doLogout: () => this.doLogout(),
       t: T, navItems, resales, lands, agentBoxes, chips,
       heroBg: "url('" + heroImg + "') center/cover",
       rootClass: this.state.menuOpen ? "hn-menu-open" : "",
