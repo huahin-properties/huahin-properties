@@ -940,6 +940,10 @@ class Component extends DCLogic {
         const on = await fb0.fetchMaintenanceMode();
         if (on) this.setState({ showGate: true });
       } catch (e) { console.warn("Failed to check maintenance mode:", e); }
+    } else if (!/[?&](welcome|chat|nohome)=1/.test(window.location.search)) {
+      // Pre-launch: once the password has been entered the visitor lands straight on the new official home page.
+      // (?chat=1 keeps the old AI-chat welcome page reachable for testing.)
+      try { if (await fb0.fetchMaintenanceMode()) { window.location.replace("Home%20New.dc.html"); return; } } catch (e) {}
     }
     const mod = await import("./data.js");
     this._mod = mod;
@@ -1000,6 +1004,7 @@ class Component extends DCLogic {
       await this._fb.adminSignIn(email, typedPassword);
       this._fb.setSiteBypass();
       this.setState({ showGate: false, gateError: "" });
+      try { if (await this._fb.fetchMaintenanceMode()) { window.location.replace("Home%20New.dc.html"); return; } } catch (e) {}
     } catch (e) {
       this.setState({ gateError: "รหัสผ่านไม่ถูกต้อง" });
     }

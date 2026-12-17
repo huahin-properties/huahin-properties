@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <script src="./version-badge.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>huahin.properties — Hua Hin Property</title>
+  <link rel="icon" type="image/png" href="./logo.png">
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #fff; font-family: 'Prompt', 'Sarabun', system-ui, sans-serif; color: #2a1c1c; }
+    a { text-decoration: none; color: inherit; }
+    .hn-nav a:hover { color: #f1c869; }
+    .hn-btn { cursor: pointer; transition: filter .15s; }
+    .hn-btn:hover { filter: brightness(1.12); }
+    .hn-card { transition: transform .18s, box-shadow .18s; }
+    .hn-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(90,20,30,.16) !important; }
+    .hn-burger { display: none; }
+    .hn-navwrap { display: flex; }
+    @media (max-width: 1060px) {
+      .hn-navwrap { display: none; }
+      .hn-line { display: none !important; }
+      .hn-burger { display: flex; }
+      .hn-menu-open .hn-navwrap { display: flex !important; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #741925; padding: 8px 20px 18px; gap: 4px !important; border-top: 1px solid rgba(255,255,255,.15); z-index: 50; }
+      .hn-menu-open .hn-navwrap a { padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left !important; }
+      .hn-menu-open .hn-line { display: block !important; margin: 14px 20px 0; position: absolute; top: 100%; }
+    }
+    @media (max-width: 900px) {
+      .hn-g2 { grid-template-columns: 1fr !important; }
+      .hn-g4 { grid-template-columns: repeat(2, 1fr) !important; }
+      .hn-g3 { grid-template-columns: 1fr !important; }
+      .hn-foot { grid-template-columns: 1fr 1fr !important; }
+      .hn-h1 { font-size: 34px !important; }
+    }
+    @media (max-width: 560px) {
+      .hn-g4 { grid-template-columns: 1fr !important; }
+      .hn-foot { grid-template-columns: 1fr !important; }
+      .hn-h1 { font-size: 28px !important; }
+      .hn-hero { min-height: 430px !important; }
+      .hn-searchrow { flex-direction: column; align-items: stretch !important; border-radius: 18px !important; padding: 8px !important; }
+      .hn-searchrow .hn-aibtn { justify-content: center; }
+      .hn-sectitle { font-size: 18px !important; }
+      .hn-brandsub { display: none; }
+    }
+  </style>
+</helmet>
+
+<div class="{{ rootClass }}" style="background:#fff; min-height:100vh;">
+
+  <!-- ===== HEADER ===== -->
+  <div style="position:sticky; top:0; z-index:60; background:#741925; border-bottom:2px solid #c9953a;">
+    <div style="position:relative; max-width:1280px; margin:0 auto; padding:10px 84px 10px 24px; display:flex; align-items:center; gap:18px; box-sizing:border-box;">
+      <a href="#top" style="display:flex; align-items:center; gap:11px; flex-shrink:0;">
+        <img src="logo.png" alt="huahin.properties" style="width:46px; height:46px; border-radius:50%; object-fit:cover; background:#f6e6cf; border:2px solid #c9953a;" />
+        <div style="line-height:1.15;">
+          <div style="font-size:17px; font-weight:700; color:#fff; letter-spacing:.02em;">HUAHIN.PROPERTIES</div>
+          <div class="hn-brandsub" style="font-size:10.5px; color:#e9cfc7; max-width:170px;">{{ t.brandSub }}</div>
+        </div>
+      </a>
+      <div class="hn-navwrap hn-nav" style="flex:1; min-width:0; justify-content:center; gap:16px; align-items:flex-start;">
+        <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="6">
+          <a href="{{ n.href }}" style="text-align:center; color:#fff; line-height:1.2; padding:4px 0 6px; border-bottom:2px solid {{ n.border }};">
+            <div style="font-size:12.5px; font-weight:500; white-space:nowrap;">{{ n.label }}</div>
+            <div style="font-size:10px; color:#e7c9bf; font-weight:300;">{{ n.sub }}</div>
+          </a>
+        </sc-for>
+      </div>
+      <a class="hn-line hn-btn" href="https://line.me/R/ti/p/@huahin.properties" target="_blank" style="margin-left:auto; flex-shrink:0; border:1.5px solid #d9a441; color:#fff; border-radius:10px; padding:7px 12px; font-size:11.5px; font-weight:500; text-align:center; line-height:1.35; width:176px; box-sizing:border-box;">{{ t.lineBtn }}</a>
+      <div class="hn-burger" onClick="{{ toggleMenu }}" style="margin-left:auto; width:40px; height:40px; border:1.5px solid #d9a441; border-radius:10px; align-items:center; justify-content:center; cursor:pointer; color:#fff; font-size:20px;">☰</div>
+    </div>
+  </div>
+
+  <a id="top"></a>
+
+  <!-- ===== HERO ===== -->
+  <div class="hn-hero" style="position:relative; min-height:410px; background:{{ heroBg }}; display:flex; align-items:center; justify-content:center;">
+    <div style="position:absolute; inset:0; background:linear-gradient(90deg, rgba(116,25,37,.18) 0%, rgba(116,25,37,.84) 30%, rgba(116,25,37,.84) 70%, rgba(116,25,37,.18) 100%);"></div>
+    <div style="position:relative; width:100%; max-width:880px; padding:34px 20px 30px; box-sizing:border-box; text-align:center;">
+      <h1 class="hn-h1" style="margin:0 0 10px; font-size:46px; font-weight:700; letter-spacing:.01em; color:#e8b64a; text-shadow:0 2px 8px rgba(0,0,0,.35);">HUAHIN.PROPERTIES</h1>
+      <div style="color:#fff; font-size:18px; font-weight:400; line-height:1.5; margin-bottom:2px;">{{ t.heroSub1 }}</div>
+      <div style="color:#fff; font-size:15px; font-weight:300; line-height:1.5; margin-bottom:22px;">{{ t.heroSub2 }}</div>
+      <div class="hn-searchrow" style="background:#fff; border-radius:12px; padding:7px 8px 7px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 8px 24px rgba(0,0,0,.25);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;"><circle cx="11" cy="11" r="7" stroke="#8a7a76" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#8a7a76" stroke-width="2" stroke-linecap="round"/></svg>
+        <input ref="{{ searchRef }}" onKeyDown="{{ onSearchKey }}" placeholder="{{ t.searchPh }}" style="flex:1; min-width:0; border:none; outline:none; font-family:inherit; font-size:13.5px; color:#2a1c1c; background:transparent; padding:8px 0;" />
+        <div class="hn-btn hn-aibtn" onClick="{{ onSearch }}" style="background:#7a1c29; color:#fff; border-radius:8px; padding:10px 18px; font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:7px; white-space:nowrap; flex-shrink:0;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>{{ t.searchBtn }}
+        </div>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:16px;">
+        <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4">
+          <a href="{{ c.href }}" class="hn-btn" style="border:1px solid #d9a441; background:rgba(116,25,37,.55); color:#f6dca0; border-radius:999px; padding:5px 15px; font-size:12px;">{{ c.label }}</a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== OFFICIAL PROJECTS ===== -->
+  <a id="projects"></a>
+  <div style="background:#fff; padding:46px 20px 44px;">
+    <div style="max-width:940px; margin:0 auto;">
+      <h2 class="hn-sectitle" style="margin:0 0 12px; text-align:center; font-size:21px; font-weight:600; color:#8a1f2d;">{{ t.s1Title }}</h2>
+      <div style="text-align:center; margin-bottom:22px;"><span style="display:inline-block; background:#fbefd3; border:1px solid #e0b866; color:#6b4a14; border-radius:999px; padding:4px 16px; font-size:12px;">{{ t.s1Pill }}</span></div>
+      <div class="hn-g2" style="display:grid; grid-template-columns:1fr 1fr; gap:26px;">
+        <div class="hn-card" style="border:1.5px solid #e1b562; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 3px 14px rgba(90,20,30,.1);">
+          <div style="position:relative; height:238px; background:url('home-new/proj-coco.jpg') center/cover;">
+            <div style="position:absolute; top:10px; left:12px; background:#7a1c29; color:#fff; font-size:11.5px; font-weight:600; padding:5px 11px; border-radius:6px; box-shadow:0 0 0 1.5px #d9a441;">{{ t.c1Badge }}</div>
+          </div>
+          <div style="padding:16px 16px 18px;">
+            <div style="font-size:18px; font-weight:600; color:#8a1f2d; margin-bottom:6px;">COCO LUXURY HUA HIN 88</div>
+            <div style="font-size:12px; color:#4a3b3b; margin-bottom:8px;">{{ t.c1Specs }}</div>
+            <div style="font-size:17px; font-weight:600; color:#b07d1a; margin-bottom:12px;">{{ t.c1Price }}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a href="Search%20Results.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:8px 14px; font-size:12.5px; font-weight:500;">{{ t.c1B1 }}</a>
+              <a href="Contact.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:8px 14px; font-size:12.5px; font-weight:500;">{{ t.c1B2 }}</a>
+            </div>
+          </div>
+        </div>
+        <div class="hn-card" style="border:1.5px solid #e1b562; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 3px 14px rgba(90,20,30,.1);">
+          <div style="position:relative; height:238px; background:url('home-new/proj-pyne.jpg') center/cover;">
+            <div style="position:absolute; top:10px; left:12px; background:#7a1c29; color:#fff; font-size:11.5px; font-weight:600; padding:5px 11px; border-radius:6px; box-shadow:0 0 0 1.5px #d9a441;">{{ t.c2Badge }}</div>
+          </div>
+          <div style="padding:16px 16px 18px;">
+            <div style="font-size:18px; font-weight:600; color:#8a1f2d; margin-bottom:6px;">THE PYNE+ HUA HIN</div>
+            <div style="font-size:12px; color:#4a3b3b; margin-bottom:16px;">{{ t.c2Specs }}</div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a href="Contact.dc.html" class="hn-btn" style="background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:7px; padding:7px 14px; font-size:12.5px; font-weight:500;">{{ t.c2B1 }}</a>
+              <a href="Contact.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:8px 14px; font-size:12.5px; font-weight:500;">{{ t.c2B2 }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== OWNER-DIRECT RESALE ===== -->
+  <a id="owner"></a>
+  <div style="background:#fbf6ef; padding:42px 20px 44px; border-bottom:4px solid #d9a441;">
+    <div style="max-width:940px; margin:0 auto;">
+      <h2 class="hn-sectitle" style="margin:0 0 12px; text-align:center; font-size:21px; font-weight:600; color:#8a1f2d;">{{ t.s2Title }}</h2>
+      <div style="text-align:center; margin-bottom:22px;"><span style="display:inline-block; background:#fbefd3; border:1px solid #e0b866; color:#6b4a14; border-radius:999px; padding:4px 16px; font-size:12px;">{{ t.s2Pill }}</span></div>
+      <div class="hn-g4" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;">
+        <sc-for list="{{ resales }}" as="r" hint-placeholder-count="4">
+          <a href="Search%20Results.dc.html" class="hn-card" style="display:block; background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(90,20,30,.1);">
+            <div style="position:relative; height:128px; background:{{ r.bg }};">
+              <div style="position:absolute; top:8px; left:8px; background:{{ r.badgeBg }}; color:#fff; font-size:9.5px; font-weight:600; padding:3px 8px; border-radius:5px;">{{ r.badge }}</div>
+            </div>
+            <div style="padding:11px 12px 13px;">
+              <div style="font-size:13px; font-weight:600; color:#2a1c1c; line-height:1.35; min-height:36px; margin-bottom:7px;">{{ r.title }}</div>
+              <div style="font-size:13px; font-weight:600; color:#2a1c1c; margin-bottom:7px;">{{ r.price }}</div>
+              <div style="display:flex; gap:12px; font-size:11px; color:#6a5a58;"><span>🛏 {{ r.f1 }}</span><span>{{ r.f2 }}</span></div>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:24px;">
+        <a href="Search%20Results.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:9px 18px; font-size:12.5px; font-weight:500;">{{ t.s2B1 }}</a>
+        <a href="Owner%20Submission.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:9px 18px; font-size:12.5px; font-weight:500;">{{ t.s2B2 }}</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LAND ===== -->
+  <a id="land"></a>
+  <div style="background:#fff; padding:44px 20px 50px;">
+    <div style="max-width:940px; margin:0 auto;">
+      <h2 class="hn-sectitle" style="margin:0 0 24px; text-align:center; font-size:21px; font-weight:600; color:#8a1f2d;">{{ t.s3Title }}</h2>
+      <div class="hn-g3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;">
+        <sc-for list="{{ lands }}" as="l" hint-placeholder-count="3">
+          <a href="Search%20Results.dc.html" class="hn-card" style="display:flex; background:#fff; border:1px solid #eadfd5; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(90,20,30,.08);">
+            <div style="width:36%; flex-shrink:0; background:{{ l.bg }}; min-height:116px;"></div>
+            <div style="padding:12px 12px 12px 14px; flex:1; min-width:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+                <div style="font-size:14px; font-weight:600; color:#2a1c1c;">{{ l.size }}</div>
+                <div style="background:#f2c86a; color:#5b3d0b; font-size:10px; font-weight:600; padding:2px 8px; border-radius:999px;">Chanote</div>
+              </div>
+              <div style="font-size:14.5px; font-weight:600; color:#2a1c1c; margin-bottom:6px;">{{ l.price }}</div>
+              <div style="font-size:11.5px; color:#6a5a58; margin-bottom:3px;">👤 {{ t.landOwner }}</div>
+              <div style="font-size:11.5px; color:#6a5a58;">📍 {{ l.loc }}</div>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AGENT DESK ===== -->
+  <a id="agent"></a>
+  <div style="background:#7a1c29; border-top:4px solid #d9a441; border-bottom:4px solid #d9a441; padding:40px 20px 46px;">
+    <div style="max-width:940px; margin:0 auto;">
+      <h2 class="hn-sectitle" style="margin:0 0 24px; text-align:center; font-size:21px; font-weight:600; color:#fff;">{{ t.s4Title }}</h2>
+      <div class="hn-g3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;">
+        <sc-for list="{{ agentBoxes }}" as="a" hint-placeholder-count="3">
+          <a href="{{ a.href }}" class="hn-btn" style="display:flex; align-items:center; gap:14px; border:1.5px solid #d9a441; border-radius:10px; padding:16px 16px; background:rgba(255,255,255,.08); color:#fff;">
+            <div style="width:38px; height:38px; border-radius:8px; background:rgba(217,164,65,.28); display:flex; align-items:center; justify-content:center; font-size:19px; flex-shrink:0;">{{ a.icon }}</div>
+            <div style="line-height:1.35;"><div style="font-size:14px; font-weight:600;">{{ a.title }}</div><div style="font-size:12px; color:#ecd2c8; font-weight:300;">{{ a.sub }}</div></div>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <a id="contact"></a>
+  <div style="background:#741925; color:#fff; padding:40px 20px 22px;">
+    <div style="max-width:1060px; margin:0 auto;">
+      <div class="hn-foot" style="display:grid; grid-template-columns:1.25fr 1fr 1fr 1.6fr; gap:28px; padding-bottom:24px; border-bottom:1px solid rgba(255,255,255,.18);">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <img src="logo.png" alt="" style="width:40px; height:40px; border-radius:50%; object-fit:cover; background:#f6e6cf; border:2px solid #c9953a;" />
+            <div style="font-size:17px; font-weight:700;">HUAHIN.PROPERTIES</div>
+          </div>
+          <div style="font-size:11.5px; color:#e6cdc4; line-height:1.6; max-width:210px;">{{ t.footTag }}</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <a href="#top"><div style="font-weight:500;">{{ t.nav0 }}</div></a>
+          <a href="#projects"><div style="font-weight:500;">{{ t.nav1 }}</div><div style="font-size:11px; color:#d9bfb6; font-weight:300;">{{ t.navSub1 }}</div></a>
+          <a href="#owner"><div style="font-weight:500;">{{ t.nav2 }}</div><div style="font-size:11px; color:#d9bfb6; font-weight:300;">{{ t.navSub2 }}</div></a>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <a href="#land"><div style="font-weight:500;">{{ t.nav3 }}</div><div style="font-size:11px; color:#d9bfb6; font-weight:300;">{{ t.navSub3 }}</div></a>
+          <a href="Agent%20Signup.dc.html"><div style="font-weight:500;">{{ t.nav4 }}</div></a>
+          <a href="Contact.dc.html"><div style="font-weight:500;">{{ t.nav5 }}</div></a>
+        </div>
+        <div style="font-size:12.5px; line-height:1.55;">
+          <div style="font-size:14px; font-weight:600; margin-bottom:10px;">{{ t.footContact }}</div>
+          <div style="display:flex; flex-direction:column; gap:8px; color:#f3e3dc;">
+            <div>📞 {{ t.footLine1 }}</div>
+            <div>💬 LINE: @huahin.properties</div>
+            <div>✉️ Email: info@huahin.properties.com</div>
+            <div>👥 {{ t.footFb }}</div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center; font-size:11px; color:#dbbfb6; padding-top:16px;">{{ t.copy }}</div>
+    </div>
+  </div>
+</div>
+
+<script type="text/x-dc" data-dc-script>
+// Order of every list below: th, en, ru, zh, de, no, fr, it
+const LG = ["th", "en", "ru", "zh", "de", "no", "fr", "it"];
+const D = {
+  brandSub: ["Hua Hin Real Estate Network & Owner-Direct Listings", "Hua Hin Real Estate Network & Owner-Direct Listings", "Сеть недвижимости Хуа Хина и прямые предложения владельцев", "华欣房地产网络与业主直售房源", "Immobiliennetzwerk Hua Hin & Direktangebote von Eigentümern", "Eiendomsnettverk i Hua Hin og direkte eierannonser", "Réseau immobilier de Hua Hin et annonces directes de propriétaires", "Rete immobiliare di Hua Hin e annunci diretti dei proprietari"],
+  nav0: ["หน้าแรก", "Home", "Главная", "首页", "Startseite", "Hjem", "Accueil", "Home"],
+  nav1: ["โครงการทางการ", "Official Projects", "Проекты", "官方项目", "Offizielle Projekte", "Offisielle prosjekter", "Projets officiels", "Progetti ufficiali"],
+  nav2: ["บ้านมือสองเจ้าของขายเอง", "Owner-Direct Homes", "Дома от владельцев", "业主直售二手房", "Häuser direkt vom Eigentümer", "Bruktboliger direkte fra eier", "Maisons en direct propriétaire", "Case dirette dal proprietario"],
+  nav3: ["ที่ดินเปล่า", "Land", "Земля", "土地", "Grundstücke", "Tomter", "Terrains", "Terreni"],
+  nav4: ["ลงทะเบียนเอเจนท์", "Agent Desk", "Агентам", "经纪人专区", "Agenten-Desk", "Meglerdesk", "Espace agents", "Area agenti"],
+  nav5: ["ติดต่อเรา", "Contact", "Контакты", "联系我们", "Kontakt", "Kontakt", "Contact", "Contatti"],
+  navSub1: ["Official Projects", "", "", "", "", "", "", ""],
+  navSub2: ["Owner-Direct", "", "", "", "", "", "", ""],
+  navSub3: ["Land", "", "", "", "", "", "", ""],
+  navSub4: ["Agent Desk", "", "", "", "", "", "", ""],
+  navSub5: ["Contact", "", "", "", "", "", "", ""],
+  navSub0: ["Home", "", "", "", "", "", "", ""],
+  lineBtn: ["LINE: @huahin.properties | โทร 08x-xxx-xxxx", "LINE: @huahin.properties | Tel 08x-xxx-xxxx", "LINE: @huahin.properties | Тел. 08x-xxx-xxxx", "LINE: @huahin.properties | 电话 08x-xxx-xxxx", "LINE: @huahin.properties | Tel. 08x-xxx-xxxx", "LINE: @huahin.properties | Tlf. 08x-xxx-xxxx", "LINE : @huahin.properties | Tél. 08x-xxx-xxxx", "LINE: @huahin.properties | Tel. 08x-xxx-xxxx"],
+  heroSub1: ["ศูนย์รวมข้อมูลโครงการบริหารงานขายอย่างเป็นทางการ & บ้านเจ้าของฝากขายโดยตรง", "Official project sales management & trusted owner-direct homes", "Официальные продажи проектов и надёжные дома напрямую от владельцев", "官方项目销售管理中心 & 业主直售房源", "Offizielle Projektverkäufe & vertrauenswürdige Häuser direkt vom Eigentümer", "Offisielt prosjektsalg og pålitelige boliger direkte fra eier", "Ventes officielles de projets et maisons de confiance en direct propriétaire", "Vendite ufficiali di progetti e case affidabili direttamente dal proprietario"],
+  heroSub2: ["Official Project Sales Management & Trusted Owner-Direct Listings in Hua Hin", "Official Project Sales Management & Trusted Owner-Direct Listings in Hua Hin", "Hua Hin: проекты и объекты от владельцев", "华欣官方项目销售与可信业主直售房源", "Hua Hin: Projekte & Direktangebote von Eigentümern", "Hua Hin: prosjekter og direkte eierannonser", "Hua Hin : projets officiels et annonces directes", "Hua Hin: progetti ufficiali e annunci diretti"],
+  searchPh: ["พิมพ์สอบถาม AI หรือค้นหาบ้านที่คุณต้องการ (เช่น พูลวิลล่า หัวหิน 88, แปลง M36, ที่ดินเปล่า)...", "Ask our AI or search for the home you want (e.g. pool villa Hua Hin 88, plot M36, land)...", "Спросите ИИ или найдите дом (например: вилла с бассейном, Хуа Хин 88, участок M36)...", "向 AI 提问或搜索您想要的房子（例如：泳池别墅 华欣88、M36 地块、土地）...", "Fragen Sie die KI oder suchen Sie Ihr Haus (z. B. Poolvilla Hua Hin 88, Parzelle M36, Land)...", "Spør AI eller søk etter boligen du vil ha (f.eks. poolvilla Hua Hin 88, tomt M36)...", "Demandez à l'IA ou cherchez votre maison (ex. villa avec piscine Hua Hin 88, lot M36, terrain)...", "Chiedi all'IA o cerca la casa che desideri (es. villa con piscina Hua Hin 88, lotto M36, terreno)..."],
+  searchBtn: ["ค้นหาด้วย AI", "Search with AI", "Поиск с ИИ", "AI 搜索", "Mit KI suchen", "Søk med AI", "Rechercher avec l'IA", "Cerca con l'IA"],
+  chip1: ["แปลง M36 Coco Luxury", "Plot M36 Coco Luxury", "Участок M36 Coco Luxury", "M36 地块 Coco Luxury", "Parzelle M36 Coco Luxury", "Tomt M36 Coco Luxury", "Lot M36 Coco Luxury", "Lotto M36 Coco Luxury"],
+  chip2: ["The Pyne+ Hua Hin", "The Pyne+ Hua Hin", "The Pyne+ Hua Hin", "The Pyne+ Hua Hin", "The Pyne+ Hua Hin", "The Pyne+ Hua Hin", "The Pyne+ Hua Hin", "The Pyne+ Hua Hin"],
+  chip3: ["บ้านมือสองเจ้าของขาย", "Owner-Direct Homes", "Дома от владельцев", "业主直售二手房", "Häuser vom Eigentümer", "Boliger fra eier", "Maisons en direct", "Case dal proprietario"],
+  chip4: ["ที่ดินเปล่าหัวหิน", "Hua Hin Land", "Земля в Хуа Хине", "华欣土地", "Grundstücke Hua Hin", "Tomter i Hua Hin", "Terrains à Hua Hin", "Terreni a Hua Hin"],
+  s1Title: ["โครงการบริหารงานขายอย่างเป็นทางการ (OFFICIAL MANAGED PROJECTS)", "OFFICIAL MANAGED PROJECTS", "ОФИЦИАЛЬНЫЕ ПРОЕКТЫ", "官方管理项目", "OFFIZIELL VERWALTETE PROJEKTE", "OFFISIELT FORVALTEDE PROSJEKTER", "PROJETS GÉRÉS OFFICIELLEMENT", "PROGETTI GESTITI UFFICIALMENTE"],
+  s1Pill: ["ทีมงานฝ่ายขายโครงการโดยตรง / Official Direct Sales Team", "Official Direct Sales Team", "Официальная команда продаж", "官方直属销售团队", "Offizielles Direktvertriebsteam", "Offisielt salgsteam", "Équipe de vente officielle", "Team vendite ufficiale"],
+  c1Badge: ["LAST 1 UNIT REMAINING! • หลังสุดท้าย แปลง M36", "LAST 1 UNIT REMAINING! • Final home, plot M36", "ОСТАЛСЯ 1 ДОМ! • Последний дом, участок M36", "仅剩 1 套！• M36 地块最后一栋", "NUR NOCH 1 EINHEIT! • Letztes Haus, Parzelle M36", "SISTE ENHET! • Siste bolig, tomt M36", "DERNIÈRE VILLA ! • Dernier lot M36", "ULTIMA UNITÀ! • Ultima casa, lotto M36"],
+  c1Specs: ["3 Bedrooms • 3 Bathrooms • Private Pool • Fully Furnished • Ready to Move In", "3 Bedrooms • 3 Bathrooms • Private Pool • Fully Furnished • Ready to Move In", "3 спальни • 3 ванные • Собственный бассейн • С мебелью • Готов к заселению", "3 卧室 • 3 卫浴 • 私人泳池 • 全套家具 • 可立即入住", "3 Schlafzimmer • 3 Bäder • Privatpool • Voll möbliert • Sofort bezugsfertig", "3 soverom • 3 bad • Privat basseng • Møblert • Innflyttingsklar", "3 chambres • 3 salles de bain • Piscine privée • Meublée • Prête à habiter", "3 camere • 3 bagni • Piscina privata • Arredata • Pronta da abitare"],
+  c1Price: ["สอบถามราคาพิเศษ แปลง M36", "Ask for the special price, plot M36", "Спросите специальную цену, участок M36", "M36 地块特价请咨询", "Sonderpreis auf Anfrage, Parzelle M36", "Spør om spesialpris, tomt M36", "Prix spécial sur demande, lot M36", "Prezzo speciale su richiesta, lotto M36"],
+  c1B1: ["ข้อมูลแปลง M36 / View Details", "View Details (M36)", "Подробнее (M36)", "查看 M36 详情", "Details (M36)", "Se detaljer (M36)", "Voir les détails (M36)", "Dettagli (M36)"],
+  c1B2: ["นัดชมบ้าน / Schedule Viewing", "Schedule Viewing", "Записаться на просмотр", "预约看房", "Besichtigung vereinbaren", "Bestill visning", "Planifier une visite", "Prenota una visita"],
+  c2Badge: ["OFFICIAL EXCLUSIVE SALES • เปิดจองอย่างเป็นทางการ", "OFFICIAL EXCLUSIVE SALES • Now open for booking", "ОФИЦИАЛЬНЫЕ ПРОДАЖИ • Открыто бронирование", "官方独家销售 • 正式开放预订", "OFFIZIELLER EXKLUSIVVERKAUF • Buchung geöffnet", "OFFISIELT EKSKLUSIVT SALG • Booking åpen", "VENTE EXCLUSIVE OFFICIELLE • Réservations ouvertes", "VENDITA ESCLUSIVA UFFICIALE • Prenotazioni aperte"],
+  c2Specs: ["Modern Luxury Pool Villas • Prime Location Soi 88 Area • Pre-Sales Booking", "Modern Luxury Pool Villas • Prime Location Soi 88 Area • Pre-Sales Booking", "Современные роскошные виллы с бассейном • Лучшее место, район Сой 88 • Предпродажа", "现代奢华泳池别墅 • 88 巷黄金地段 • 预售预订", "Moderne Luxus-Poolvillen • Top-Lage Soi 88 • Vorverkauf", "Moderne luksus poolvillaer • Toppbeliggenhet Soi 88 • Forhåndssalg", "Villas de luxe modernes avec piscine • Emplacement idéal Soi 88 • Prévente", "Ville di lusso moderne con piscina • Posizione top Soi 88 • Prevendita"],
+  c2B1: ["ผังโครงการ & แบบบ้าน / Master Plan", "Master Plan & House Types", "Генплан и планировки", "总平面图与户型", "Masterplan & Haustypen", "Masterplan og boligtyper", "Plan masse & modèles", "Masterplan e tipologie"],
+  c2B2: ["จองสิทธิ์ / Register Interest", "Register Interest", "Записаться", "登记意向", "Interesse anmelden", "Meld interesse", "Manifester son intérêt", "Registra interesse"],
+  s2Title: ["บ้านและพูลวิลล่ามือสอง เจ้าของขายเองโดยตรง (OWNER-DIRECT RESALE PROPERTIES)", "OWNER-DIRECT RESALE HOMES & POOL VILLAS", "ВТОРИЧНЫЕ ДОМА И ВИЛЛЫ НАПРЯМУЮ ОТ ВЛАДЕЛЬЦЕВ", "业主直售二手房与泳池别墅", "GEBRAUCHTE HÄUSER & POOLVILLEN DIREKT VOM EIGENTÜMER", "BRUKTE BOLIGER OG POOLVILLAER DIREKTE FRA EIER", "MAISONS ET VILLAS D'OCCASION EN DIRECT PROPRIÉTAIRE", "CASE E VILLE USATE DIRETTAMENTE DAL PROPRIETARIO"],
+  s2Pill: ["เฉพาะบ้านมือสองจากเจ้าของบ้าน ไม่ใช่โครงการใหม่ / 100% Owner-Direct Resales Only", "100% Owner-Direct Resales Only — not new projects", "Только вторичка напрямую от владельцев — не новые проекты", "100% 业主直售二手房，非新项目", "Nur Gebrauchtimmobilien direkt vom Eigentümer — keine Neubauprojekte", "Kun bruktboliger direkte fra eier — ikke nye prosjekter", "Uniquement de la revente en direct — pas de nouveaux projets", "Solo usato direttamente dal proprietario — non nuovi progetti"],
+  r1Badge: ["LAST 1 UNIT REMAINING!", "LAST 1 UNIT REMAINING!", "ОСТАЛСЯ 1 ДОМ!", "仅剩 1 套！", "NUR NOCH 1 EINHEIT!", "SISTE ENHET!", "DERNIÈRE UNITÉ !", "ULTIMA UNITÀ!"],
+  r2Badge: ["หลังสุดท้าย แปลง M36", "Final home, plot M36", "Последний дом, M36", "M36 地块最后一栋", "Letztes Haus, M36", "Siste bolig, M36", "Dernier lot M36", "Ultima casa, M36"],
+  r4Badge: ["เปิดจองอย่างเป็นทางการ", "Open for booking", "Открыто бронирование", "正式开放预订", "Buchung geöffnet", "Booking åpen", "Réservations ouvertes", "Prenotazioni aperte"],
+  r1Title: ["พูลวิลล่า 3 นอน ทำเลหินเหล็กไฟ (เจ้าของขายเอง)", "3-bedroom pool villa, Hin Lek Fai (owner sells direct)", "Вилла с бассейном, 3 спальни, Хин Лек Фай (от владельца)", "3 卧泳池别墅，辛叻火地区（业主直售）", "3-Zimmer-Poolvilla, Hin Lek Fai (Eigentümer verkauft direkt)", "Poolvilla med 3 soverom, Hin Lek Fai (selges av eier)", "Villa 3 chambres avec piscine, Hin Lek Fai (propriétaire)", "Villa con piscina 3 camere, Hin Lek Fai (dal proprietario)"],
+  r2Title: ["บ้านเดี่ยวพร้อมสระว่ายน้ำ ซอย 112 (Owner Direct)", "Detached house with pool, Soi 112 (Owner Direct)", "Отдельный дом с бассейном, Сой 112 (от владельца)", "带泳池独栋住宅，112 巷（业主直售）", "Einfamilienhaus mit Pool, Soi 112 (Eigentümer direkt)", "Enebolig med basseng, Soi 112 (direkte fra eier)", "Maison individuelle avec piscine, Soi 112 (propriétaire)", "Casa indipendente con piscina, Soi 112 (dal proprietario)"],
+  r3Title: ["วิลล่าหรูส่วนตัว โซนใกล้สนามกอล์ฟ (เจ้าของขายเอง)", "Private luxury villa near the golf course (owner sells direct)", "Роскошная вилла рядом с гольф-полем (от владельца)", "高尔夫球场附近私人豪华别墅（业主直售）", "Private Luxusvilla nahe Golfplatz (Eigentümer direkt)", "Privat luksusvilla nær golfbanen (selges av eier)", "Villa de luxe privée près du golf (propriétaire)", "Villa di lusso privata vicino al golf (dal proprietario)"],
+  r4Title: ["บ้านพักตากอากาศ โซนหัวหินใต้ (Owner Direct)", "Holiday home, South Hua Hin (Owner Direct)", "Дом для отдыха, южный Хуа Хин (от владельца)", "华欣南部度假屋（业主直售）", "Ferienhaus, Süd-Hua Hin (Eigentümer direkt)", "Feriebolig, sør i Hua Hin (direkte fra eier)", "Maison de vacances, sud de Hua Hin (propriétaire)", "Casa vacanze, Hua Hin sud (dal proprietario)"],
+  r1Price: ["5.9 MB - 3 BR", "5.9 MB - 3 BR", "5.9 MB - 3 BR", "5.9 MB - 3 BR", "5.9 MB - 3 BR", "5.9 MB - 3 BR", "5.9 MB - 3 BR", "5.9 MB - 3 BR"],
+  r2Price: ["4.5 MB - 2 BR", "4.5 MB - 2 BR", "4.5 MB - 2 BR", "4.5 MB - 2 BR", "4.5 MB - 2 BR", "4.5 MB - 2 BR", "4.5 MB - 2 BR", "4.5 MB - 2 BR"],
+  r3Price: ["12.9 MB - 4 BR", "12.9 MB - 4 BR", "12.9 MB - 4 BR", "12.9 MB - 4 BR", "12.9 MB - 4 BR", "12.9 MB - 4 BR", "12.9 MB - 4 BR", "12.9 MB - 4 BR"],
+  r4Price: ["6.8 MB - 3 BR", "6.8 MB - 3 BR", "6.8 MB - 3 BR", "6.8 MB - 3 BR", "6.8 MB - 3 BR", "6.8 MB - 3 BR", "6.8 MB - 3 BR", "6.8 MB - 3 BR"],
+  r1F1: ["Private Pool", "Private Pool", "Свой бассейн", "私人泳池", "Privatpool", "Privat basseng", "Piscine privée", "Piscina privata"],
+  r1F2: ["120 Sq.w.", "120 Sq.w.", "120 кв.в.", "120 平方哇", "120 Sq.w.", "120 Sq.w.", "120 Sq.w.", "120 Sq.w."],
+  r2F1: ["Fully Fitted", "Fully Fitted", "Полностью оборудован", "设施齐全", "Voll ausgestattet", "Full utstyrt", "Entièrement équipée", "Completamente attrezzata"],
+  r2F2: ["100 Sq.w.", "100 Sq.w.", "100 кв.в.", "100 平方哇", "100 Sq.w.", "100 Sq.w.", "100 Sq.w.", "100 Sq.w."],
+  r3F1: ["Big Pool", "Big Pool", "Большой бассейн", "大泳池", "Großer Pool", "Stort basseng", "Grande piscine", "Piscina grande"],
+  r3F2: ["Land 250 Sq.w.", "Land 250 Sq.w.", "Земля 250 кв.в.", "土地 250 平方哇", "Grundstück 250 Sq.w.", "Tomt 250 Sq.w.", "Terrain 250 Sq.w.", "Terreno 250 Sq.w."],
+  r4F1: ["Furnished", "Furnished", "С мебелью", "带家具", "Möbliert", "Møblert", "Meublée", "Arredata"],
+  r4F2: ["✓ Ready to move", "✓ Ready to move", "✓ Готов к заселению", "✓ 可立即入住", "✓ Sofort bezugsfertig", "✓ Innflyttingsklar", "✓ Prête à habiter", "✓ Pronta da abitare"],
+  s2B1: ["ดูบ้านมือสองทั้งหมด / View All Resales", "View All Resales", "Все вторичные объекты", "查看全部二手房", "Alle Gebrauchtobjekte", "Se alle bruktboliger", "Voir toutes les revendes", "Vedi tutto l'usato"],
+  s2B2: ["ฝากขายบ้านกับเรา (ฟรีค่าการตลาด) / List Your Property", "List Your Property (free marketing)", "Разместить объект (маркетинг бесплатно)", "委托我们出售（免营销费）", "Ihr Haus inserieren (Marketing kostenlos)", "Legg ut boligen din (gratis markedsføring)", "Confier votre bien (marketing gratuit)", "Metti in vendita con noi (marketing gratuito)"],
+  s3Title: ["ที่ดินเปล่า เจ้าของฝากขาย (LAND FOR SALE - OWNER DIRECT)", "LAND FOR SALE — OWNER DIRECT", "ЗЕМЛЯ НА ПРОДАЖУ — НАПРЯМУЮ ОТ ВЛАДЕЛЬЦЕВ", "土地出售 — 业主直售", "GRUNDSTÜCKE ZUM VERKAUF — DIREKT VOM EIGENTÜMER", "TOMTER TIL SALGS — DIREKTE FRA EIER", "TERRAINS À VENDRE — EN DIRECT PROPRIÉTAIRE", "TERRENI IN VENDITA — DIRETTAMENTE DAL PROPRIETARIO"],
+  landOwner: ["เจ้าของฝากขาย", "Owner Direct", "От владельца", "业主直售", "Eigentümer direkt", "Direkte fra eier", "Propriétaire", "Dal proprietario"],
+  landSize1: ["18 Rai", "18 Rai", "18 рай", "18 莱", "18 Rai", "18 Rai", "18 Rai", "18 Rai"],
+  landSize2: ["10 Rai", "10 Rai", "10 рай", "10 莱", "10 Rai", "10 Rai", "10 Rai", "10 Rai"],
+  landSize3: ["12 Rai", "12 Rai", "12 рай", "12 莱", "12 Rai", "12 Rai", "12 Rai", "12 Rai"],
+  landPer: ["per plot", "per plot", "за участок", "每块", "pro Parzelle", "per tomt", "par lot", "per lotto"],
+  s4Title: ["ศูนย์ประสานงานและสนับสนุนเอเจนท์ (AGENT CO-BROKER DESK)", "AGENT CO-BROKER DESK", "ЦЕНТР ПОДДЕРЖКИ АГЕНТОВ", "经纪人协作支持中心", "AGENTEN-KOOPERATIONSZENTRUM", "SENTER FOR SAMARBEIDENDE MEGLERE", "CENTRE DE SOUTIEN AUX AGENTS", "CENTRO DI SUPPORTO AGENTI"],
+  a1: ["1. ลงทะเบียนพาลูกค้าชมบ้าน", "1. Register your client viewing", "1. Регистрация клиента на просмотр", "1. 登记带客看房", "1. Kundenbesichtigung anmelden", "1. Registrer kundevisning", "1. Enregistrer une visite client", "1. Registra la visita del cliente"],
+  a1s: ["(Client Registration)", "(Client Registration)", "(Регистрация клиента)", "（客户登记）", "(Kundenregistrierung)", "(Kunderegistrering)", "(Enregistrement client)", "(Registrazione cliente)"],
+  a2: ["2. ดาวน์โหลดรูปภาพ & สื่อการขาย", "2. Download photos & sales media", "2. Скачать фото и материалы", "2. 下载图片与销售资料", "2. Fotos & Verkaufsmaterial laden", "2. Last ned bilder og salgsmateriell", "2. Télécharger photos et supports", "2. Scarica foto e materiali"],
+  a2s: ["(Marketing Kit)", "(Marketing Kit)", "(Маркетинг-кит)", "（营销资料包）", "(Marketing-Kit)", "(Markedsføringspakke)", "(Kit marketing)", "(Kit marketing)"],
+  a3: ["3. อัปเดตสต็อกล่าสุด", "3. Latest stock update", "3. Актуальный список объектов", "3. 最新库存更新", "3. Aktueller Bestand", "3. Siste lagerstatus", "3. Stock mis à jour", "3. Disponibilità aggiornata"],
+  a3s: ["(Live Stock Update)", "(Live Stock Update)", "(Обновление в реальном времени)", "（实时库存更新）", "(Live-Bestand)", "(Live lageroppdatering)", "(Stock en direct)", "(Disponibilità in tempo reale)"],
+  footTag: ["เครือข่ายอสังหาริมทรัพย์และระบบประสานงานขาย อันดับ 1 หัวหิน", "Hua Hin's No. 1 real estate network and sales coordination system", "Сеть недвижимости №1 в Хуа Хине и система координации продаж", "华欣排名第一的房地产网络与销售协调系统", "Hua Hins Immobiliennetzwerk Nr. 1 mit Vertriebskoordination", "Hua Hins nr. 1 eiendomsnettverk og salgskoordinering", "Le réseau immobilier n°1 de Hua Hin et sa coordination des ventes", "La rete immobiliare n.1 di Hua Hin e sistema di coordinamento vendite"],
+  footContact: ["ติดต่อทีมงานประสานงานขาย (คุณเอก / คุณปั๊บ)", "Contact the sales coordination team (Ek / Pup)", "Связаться с командой продаж (Эк / Пап)", "联系销售协调团队（Ek / Pup）", "Vertriebsteam kontaktieren (Ek / Pup)", "Kontakt salgsteamet (Ek / Pup)", "Contacter l'équipe commerciale (Ek / Pup)", "Contatta il team vendite (Ek / Pup)"],
+  footLine1: ["Line: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tel: 08x-xxx-xxxx / 08x-xxx-xxxx", "Тел.: 08x-xxx-xxxx / 08x-xxx-xxxx", "电话: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tel.: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tlf.: 08x-xxx-xxxx / 08x-xxx-xxxx", "Tél. : 08x-xxx-xxxx / 08x-xxx-xxxx", "Tel.: 08x-xxx-xxxx / 08x-xxx-xxxx"],
+  footFb: ["Facebook Group 100,000+ members", "Facebook Group 100,000+ members", "Группа в Facebook: 100 000+ участников", "Facebook 群组 100,000+ 成员", "Facebook-Gruppe mit 100.000+ Mitgliedern", "Facebook-gruppe med 100 000+ medlemmer", "Groupe Facebook de 100 000+ membres", "Gruppo Facebook con oltre 100.000 membri"],
+  copy: ["© 2020 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2020 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2020 huahin.properties. Все права защищены.", "© 2020 huahin.properties. 版权所有。", "© 2020 huahin.properties. Alle Rechte vorbehalten.", "© 2020 huahin.properties. Alle rettigheter forbeholdt.", "© 2020 huahin.properties. Tous droits réservés.", "© 2020 huahin.properties. Tutti i diritti riservati."],
+};
+const LAND_PRICES = ["6.0 MB", "2.5 MB", "5.5 MB"];
+const LAND_LOCS = ["Soi 88", "Thap Tai", "Hin Lek Fai"];
+
+class Component extends DCLogic {
+  state = { lang: "th", menuOpen: false, heroUrl: "" };
+
+  async componentDidMount() {
+    this._onLang = (e) => { const l = (e && e.detail) || (() => { try { return localStorage.getItem("hh_lang") || "th"; } catch (x) { return "th"; } })(); if (LG.indexOf(l) >= 0) this.setState({ lang: l }); };
+    try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
+    window.addEventListener("langchange", this._onLang);
+    try {
+      const fb = await import("./firebase-client.js");
+      this._fb = fb;
+      try { await fb.onAdminAuthReady(); } catch (e) {}
+      // Same rule as index.html: while the site is in maintenance mode, only someone who entered the
+      // admin password (site bypass / admin login) may see this page; everyone else goes to the password screen.
+      if (!fb.hasSiteBypass() && !fb.isAdminAuthed()) {
+        let on = false;
+        try { on = await fb.fetchMaintenanceMode(); } catch (e) { on = false; }
+        if (on) { window.location.replace("index.html"); return; }
+      }
+      try {
+        const sc = await fb.fetchSiteContent();
+        if (sc && sc.hero && sc.hero.photoUrl) this.setState({ heroUrl: sc.hero.photoUrl });
+      } catch (e) {}
+    } catch (e) { console.warn("home-new init failed:", e); }
+  }
+  componentWillUnmount() { window.removeEventListener("langchange", this._onLang); }
+
+  doSearch() {
+    const v = ((this._input && this._input.value) || "").trim();
+    window.location.href = "Search%20Results.dc.html" + (v ? "?q=" + encodeURIComponent(v) : "");
+  }
+
+  renderVals() {
+    const i = Math.max(0, LG.indexOf(this.state.lang));
+    const T = {};
+    Object.keys(D).forEach((k) => { T[k] = D[k][i]; });
+    const th = LG[i] === "th";
+    const hash = (typeof window !== "undefined" && window.location.hash) || "";
+    const navHref = ["#top", "#projects", "#owner", "#land", "Agent%20Signup.dc.html", "Contact.dc.html"];
+    const navItems = [0, 1, 2, 3, 4, 5].map((n) => ({ href: navHref[n], label: T["nav" + n], sub: T["navSub" + n] ? "(" + T["navSub" + n] + ")" : "", border: n === 0 ? "#d9a441" : "transparent" }));
+    const photos = (n) => "url('home-new/" + n + ".jpg') center/cover";
+    const resales = [1, 2, 3, 4].map((n) => ({
+      bg: photos("resale-" + n),
+      badge: n === 1 || n === 3 ? T.r1Badge : n === 2 ? T.r2Badge : T.r4Badge,
+      badgeBg: n === 2 || n === 4 ? "#c8902c" : "#7a1c29",
+      title: T["r" + n + "Title"], price: T["r" + n + "Price"], f1: T["r" + n + "F1"], f2: T["r" + n + "F2"],
+    }));
+    const lands = [1, 2, 3].map((n) => ({ bg: photos("land-" + n), size: T["landSize" + n], price: LAND_PRICES[n - 1] + " " + T.landPer, loc: LAND_LOCS[n - 1] }));
+    const agentBoxes = [["👥", "a1", "a1s", "Agent%20Signup.dc.html"], ["🖼", "a2", "a2s", "Agent%20Signup.dc.html"], ["🔄", "a3", "a3s", "Agent%20Signup.dc.html"]].map(([icon, a, s, href]) => ({ icon, title: T[a], sub: T[s], href }));
+    const chips = [["chip1", "Search%20Results.dc.html?q=M36"], ["chip2", "Search%20Results.dc.html?q=Pyne"], ["chip3", "#owner"], ["chip4", "#land"]].map(([k, href]) => ({ label: T[k], href }));
+    const heroImg = this.state.heroUrl || "home-new/proj-pyne.jpg";
+    return {
+      t: T, navItems, resales, lands, agentBoxes, chips,
+      heroBg: "url('" + heroImg + "') center/cover",
+      rootClass: this.state.menuOpen ? "hn-menu-open" : "",
+      toggleMenu: () => this.setState((s) => ({ menuOpen: !s.menuOpen })),
+      searchRef: (el) => { this._input = el; },
+      onSearchKey: (e) => { if (e && e.key === "Enter") this.doSearch(); },
+      onSearch: () => this.doSearch(),
+    };
+  }
+}
+</script>
+</x-dc>
+</body>
+</html>
