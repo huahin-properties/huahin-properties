@@ -369,9 +369,10 @@ class Component extends DCLogic {
       try { await fb.onAdminAuthReady(); } catch (e) {}
       try {
         if (fb.isAdminAuthed()) {
-          // short admin-only build label, e.g. "v2026.12.17-3" -> "V1217-3"
-          const m = String(window.HH_VERSION || "").match(/(\d{4})\.(\d{2})\.(\d{2})-(\d+)/);
-          this.setState({ adminVer: m ? "V" + m[2] + m[3] + "-" + m[4] : "V" });
+          // short admin-only build label, e.g. "V75" (running build number), also put first in the browser tab title
+          const ver = window.HH_BUILD ? "V" + window.HH_BUILD : "V";
+          this.setState({ adminVer: ver });
+          try { document.title = ver + " · huahin.properties"; } catch (e) {}
         }
       } catch (e) {}
       // Same rule as index.html: while the site is in maintenance mode, only someone who entered the
