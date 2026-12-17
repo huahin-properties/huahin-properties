@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <script src="./version-badge.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <title>Project | huahin.properties</title>
+  <meta name="robots" content="noindex, nofollow"><!-- DELETE at launch together with Home New -->
+  <link rel="icon" type="image/png" href="./logo.png">
+  <style>
+    body { margin: 0; background: #fbf6ef; font-family: 'Prompt', 'Work Sans', system-ui, sans-serif; color: #2a1c1c; }
+    a { text-decoration: none; color: inherit; }
+    .pd-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .pd-sec { max-width: 940px; margin: 0 auto; padding: 0 16px; }
+    .pd-h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600; color: #8a1f2d; }
+    .pd-in { width:100%; box-sizing:border-box; border:1px solid #d8cfc8; border-radius:10px; padding:12px 13px; font-size:14.5px; font-family:inherit; background:#fff; }
+    .pd-card { background: #fff; border: 1px solid #eadfd5; border-radius: 12px; padding: 18px 18px; box-shadow: 0 2px 10px rgba(90,20,30,.06); }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;">
+  <div style="background:#741925; border-bottom:2px solid #d9a441; padding:10px 14px; display:flex; align-items:center; gap:12px;">
+    <a href="Home%20New.dc.html" style="display:flex; align-items:center; gap:10px; color:#fff; min-width:0;">
+      <img src="logo.png" alt="huahin.properties" width="40" height="40" style="width:40px; height:40px; border-radius:50%; border:2px solid #d9a441; background:#fff; flex-shrink:0;" />
+      <div style="font-weight:700; font-size:15px; letter-spacing:.02em; white-space:nowrap;">HUAHIN.PROPERTIES</div>
+    </a>
+    <a href="Home%20New.dc.html#projects" class="pd-btn" style="margin-left:auto; border:1.5px solid #d9a441; color:#f6dca0; border-radius:10px; padding:9px 12px; font-size:13px; white-space:nowrap;">← {{ t.back }}</a>
+  </div>
+
+  <sc-if value="{{ loading }}"><div style="padding:60px 20px; text-align:center; color:#8a7a78;">…</div></sc-if>
+  <sc-if value="{{ missing }}"><div style="padding:60px 20px; text-align:center;"><div style="font-size:16px; margin-bottom:14px;">{{ t.notFound }}</div><a href="Home%20New.dc.html#projects" style="color:#8a1f2d; font-weight:600;">← {{ t.back }}</a></div></sc-if>
+
+  <sc-if value="{{ ok }}">
+    <div style="background:linear-gradient(180deg,#8a1f2d,#6a1622); padding:20px 14px 16px; text-align:center; border-bottom:3px solid #d9a441;">
+      <h1 style="margin:0; color:#fff; font-size:26px; font-weight:700; line-height:1.2; text-shadow:0 1px 2px rgba(0,0,0,.35);">{{ d.name }}</h1>
+      <sc-if value="{{ d.badge }}"><div style="display:inline-block; margin-top:10px; background:#fbefd3; color:#6b4a14; border:1px solid #e0b866; border-radius:999px; padding:4px 14px; font-size:12.5px; font-weight:600;">{{ d.badge }}</div></sc-if>
+    </div>
+
+    <div class="pd-sec" style="padding-top:18px;">
+      <div style="border-radius:12px; overflow:hidden; border:1.5px solid #e1b562; background:#eee; max-height:460px;"><img src="{{ d.img }}" alt="{{ d.alt }}" style="width:100%; height:100%; max-height:460px; object-fit:cover; display:block;" /></div>
+    </div>
+
+    <div class="pd-sec" style="padding-top:18px;">
+      <div class="pd-card">
+        <div style="font-size:14.5px; line-height:1.7; color:#3a2c2c;">{{ d.specs }}</div>
+        <sc-if value="{{ d.price }}"><div style="font-size:20px; font-weight:700; color:#b07d1a; margin-top:10px;">{{ d.price }}</div></sc-if>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <a href="#visit" class="pd-btn" style="background:#7a1c29; color:#fff; border-radius:10px; padding:12px 18px; font-size:14px; font-weight:600;">{{ t.visitBtn }}</a>
+          <div class="pd-btn" onClick="{{ openChat }}" style="background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:600;">💬 {{ t.askAi }}</div>
+          <sc-if value="{{ d.href }}"><a href="{{ d.href }}" class="pd-btn" style="background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:600;">{{ t.viewHomes }}</a></sc-if>
+        </div>
+      </div>
+    </div>
+
+    <sc-if value="{{ d.concept }}">
+      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.concept }}</h2><div class="pd-card" style="font-size:14.5px; line-height:1.8; white-space:pre-line;">{{ d.concept }}</div></div>
+    </sc-if>
+
+    <sc-if value="{{ hasHighlights }}">
+      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.highlights }}</h2>
+        <div class="pd-card" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px 18px;">
+          <sc-for list="{{ d.highlights }}" as="h" hint-placeholder-count="4"><div style="font-size:14px; line-height:1.5; display:flex; gap:8px;"><span style="color:#b07d1a;">✔</span><span>{{ h }}</span></div></sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasLocation }}">
+      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.location }}</h2>
+        <div class="pd-card"><div style="font-size:14.5px; line-height:1.7; white-space:pre-line;">📍 {{ d.location }}</div>
+          <sc-if value="{{ d.mapUrl }}"><a href="{{ d.mapUrl }}" target="_blank" class="pd-btn" style="display:inline-block; margin-top:12px; background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600;">🗺 {{ t.viewMap }}</a></sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasGallery }}">
+      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.gallery }}</h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;">
+          <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="4"><div class="pd-btn" onClick="{{ g.open }}" style="aspect-ratio:4/3; border-radius:10px; overflow:hidden; background:#eee;"><img src="{{ g.src }}" alt="{{ g.alt }}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;" /></div></sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ empty }}">
+      <div class="pd-sec" style="padding-top:22px;"><div class="pd-card" style="text-align:center; font-size:14px; line-height:1.7; color:#5a4a48;">{{ t.soon }}</div></div>
+    </sc-if>
+
+    <sc-if value="{{ hasDocs }}">
+      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.docs }}</h2>
+        <div class="pd-card" style="display:flex; flex-direction:column; gap:10px;">
+          <sc-for list="{{ d.docs }}" as="dc" hint-placeholder-count="2"><a href="{{ dc.url }}" target="_blank" class="pd-btn" style="display:flex; align-items:center; gap:10px; border:1.5px solid #d9a441; border-radius:10px; padding:12px 14px; font-size:14px; font-weight:500; color:#7a1c29;">📄 <span style="flex:1; min-width:0;">{{ dc.title }}</span><span style="font-size:12px; color:#8a7a78;">{{ t.open }}</span></a></sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <a id="visit"></a>
+    <div class="pd-sec" style="padding:22px 16px 50px;"><h2 class="pd-h2">{{ t.visitTitle }}</h2>
+      <div class="pd-card">
+        <sc-if value="{{ sent }}"><div style="text-align:center; padding:14px 6px; font-size:15px; line-height:1.7; color:#1b6a3a;">✅ {{ t.thanks }}</div></sc-if>
+        <sc-if value="{{ notSent }}">
+          <div style="font-size:13.5px; color:#5a4a48; margin-bottom:12px; line-height:1.6;">{{ t.visitHint }}</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
+            <input class="pd-in" placeholder="{{ t.fName }}" value="{{ f.name }}" onChange="{{ onName }}" />
+            <input class="pd-in" placeholder="{{ t.fPhone }}" type="tel" value="{{ f.phone }}" onChange="{{ onPhone }}" />
+            <input class="pd-in" placeholder="{{ t.fEmail }}" type="email" value="{{ f.email }}" onChange="{{ onEmail }}" />
+            <input class="pd-in" type="date" value="{{ f.date }}" onChange="{{ onDate }}" />
+          </div>
+          <textarea class="pd-in" rows="3" placeholder="{{ t.fMsg }}" value="{{ f.msg }}" onChange="{{ onMsg }}" style="margin-top:10px;"></textarea>
+          <sc-if value="{{ formErr }}"><div style="color:#b3261e; font-size:13px; margin-top:8px;">{{ formErr }}</div></sc-if>
+          <div class="pd-btn" onClick="{{ submitForm }}" style="margin-top:12px; text-align:center; background:{{ sendBg }}; color:#fff; border-radius:10px; padding:14px; font-size:15px; font-weight:600;">{{ sendLabel }}</div>
+        </sc-if>
+      </div>
+    </div>
+
+    <div class="pd-btn" onClick="{{ openChat }}" style="position:fixed; right:14px; bottom:calc(14px + env(safe-area-inset-bottom,0px)); z-index:90; background:#7a1c29; color:#fff; border-radius:999px; padding:13px 18px; font-size:14px; font-weight:600; box-shadow:0 0 0 2px #d9a441, 0 4px 14px rgba(0,0,0,.3);">💬 {{ t.askAi }}</div>
+
+    <sc-if value="{{ chatOpen }}">
+      <div style="position:fixed; inset:0; z-index:150; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center;">
+        <div style="background:#fff; width:100%; max-width:520px; height:82%; border-radius:16px 16px 0 0; display:flex; flex-direction:column; overflow:hidden;">
+          <div style="background:#741925; color:#fff; padding:12px 14px; display:flex; align-items:center; gap:10px; border-bottom:2px solid #d9a441;">
+            <div style="flex:1; min-width:0;"><div style="font-weight:600; font-size:15px;">💬 {{ t.aiTitle }}</div><div style="font-size:11.5px; color:#e7c9bf;">{{ d.name }}</div></div>
+            <div class="pd-btn" onClick="{{ closeChat }}" style="font-size:22px; padding:4px 8px;">✖</div>
+          </div>
+          <div id="pd-chat-body" style="flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; background:#fbf6ef;">
+            <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="1"><div style="max-width:86%; padding:10px 13px; border-radius:12px; font-size:14px; line-height:1.55; white-space:pre-line; background:{{ m.bg }}; color:{{ m.fg }}; align-self:{{ m.self }};">{{ m.text }}</div></sc-for>
+            <sc-if value="{{ chatBusy }}"><div style="align-self:flex-start; color:#8a7a78; font-size:13px;">…</div></sc-if>
+          </div>
+          <div style="padding:10px; border-top:1px solid #eadfd5; display:flex; gap:8px;">
+            <input class="pd-in" style="flex:1; min-width:0;" placeholder="{{ t.aiPh }}" value="{{ chatInput }}" onChange="{{ onChatInput }}" onKeyDown="{{ onChatKey }}" />
+            <div class="pd-btn" onClick="{{ sendChat }}" style="background:#7a1c29; color:#fff; border-radius:10px; padding:0 18px; display:flex; align-items:center; font-weight:600;">{{ t.send }}</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <sc-if value="{{ lightbox }}">
+    <div class="pd-btn" onClick="{{ closeBox }}" style="position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:200; display:flex; align-items:center; justify-content:center; padding:16px;">
+      <img src="{{ lightbox }}" alt="" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:6px;" />
+      <div style="position:absolute; top:14px; right:18px; color:#fff; font-size:28px;">✖</div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script>
+const LG = ["th", "en", "ru", "zh", "de", "no", "fr", "it"];
+const S = {
+  visitBtn: ["นัดหมายชมโครงการ", "Book a viewing", "Записаться на просмотр", "预约参观", "Besichtigung buchen", "Bestill visning", "Réserver une visite", "Prenota una visita"],
+  askAi: ["ถามผู้ช่วย AI ของโครงการ", "Ask the project AI", "Спросить ИИ-помощника", "咨询项目 AI 助手", "Projekt-KI fragen", "Spør prosjekt-KI", "Demander à l'IA du projet", "Chiedi all'IA del progetto"],
+  docs: ["เอกสารดาวน์โหลด", "Documents", "Документы", "资料下载", "Dokumente", "Dokumenter", "Documents", "Documenti"],
+  open: ["เปิด", "Open", "Открыть", "打开", "Öffnen", "Åpne", "Ouvrir", "Apri"],
+  visitTitle: ["นัดหมายชมโครงการ / ลงทะเบียนสนใจ", "Book a viewing / Register interest", "Запись на просмотр / заявка", "预约参观 / 登记意向", "Besichtigung / Interesse anmelden", "Bestill visning / meld interesse", "Visite / manifester son intérêt", "Visita / registra interesse"],
+  visitHint: ["กรอกข้อมูลสั้นๆ ทีมขายจะติดต่อกลับเพื่อยืนยันวันเวลา", "Leave your details and our sales team will contact you to confirm a time.", "Оставьте контакты — отдел продаж свяжется с вами для подтверждения времени.", "请留下联系方式，销售团队会联系您确认时间。", "Hinterlassen Sie Ihre Daten – unser Vertrieb meldet sich zur Terminbestätigung.", "Legg igjen kontaktinfo, så tar salgsteamet kontakt for å bekrefte tidspunkt.", "Laissez vos coordonnées, notre équipe vous contactera pour confirmer l'horaire.", "Lascia i tuoi dati: il team vendite ti contatterà per confermare l'orario."],
+  fName: ["ชื่อ-นามสกุล", "Full name", "Имя и фамилия", "姓名", "Vollständiger Name", "Fullt navn", "Nom complet", "Nome e cognome"],
+  fPhone: ["เบอร์โทร / LINE", "Phone / LINE", "Телефон / LINE", "电话 / LINE", "Telefon / LINE", "Telefon / LINE", "Téléphone / LINE", "Telefono / LINE"],
+  fEmail: ["อีเมล (ไม่บังคับ)", "Email (optional)", "Эл. почта (необязательно)", "邮箱（选填）", "E-Mail (optional)", "E-post (valgfritt)", "E-mail (facultatif)", "E-mail (facoltativa)"],
+  fMsg: ["ข้อความ / ความต้องการ (ไม่บังคับ)", "Message / requirements (optional)", "Сообщение / пожелания (необязательно)", "留言 / 需求（选填）", "Nachricht / Wünsche (optional)", "Melding / ønsker (valgfritt)", "Message / besoins (facultatif)", "Messaggio / esigenze (facoltativo)"],
+  sendReq: ["ส่งคำขอนัดหมาย", "Send request", "Отправить заявку", "提交预约", "Anfrage senden", "Send forespørsel", "Envoyer la demande", "Invia richiesta"],
+  sending: ["กำลังส่ง…", "Sending…", "Отправка…", "发送中…", "Senden…", "Sender…", "Envoi…", "Invio…"],
+  thanks: ["ได้รับข้อมูลแล้ว ทีมขายจะติดต่อกลับโดยเร็วที่สุด ขอบคุณครับ/ค่ะ", "Thank you! We received your request and our sales team will contact you shortly.", "Спасибо! Мы получили заявку, отдел продаж скоро свяжется с вами.", "感谢您！我们已收到您的预约，销售团队会尽快联系您。", "Danke! Wir haben Ihre Anfrage erhalten und melden uns in Kürze.", "Takk! Vi har mottatt forespørselen, og salgsteamet kontakter deg snart.", "Merci ! Nous avons bien reçu votre demande, notre équipe vous contactera très vite.", "Grazie! Abbiamo ricevuto la richiesta e il team vendite ti contatterà presto."],
+  needFields: ["กรุณากรอกชื่อและเบอร์โทร", "Please enter your name and phone number.", "Укажите имя и телефон.", "请填写姓名和电话。", "Bitte Name und Telefonnummer angeben.", "Fyll inn navn og telefonnummer.", "Veuillez saisir votre nom et votre téléphone.", "Inserisci nome e telefono."],
+  failSend: ["ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือกดปุ่มติดต่อทีมงาน", "Could not send. Please try again.", "Не удалось отправить. Попробуйте ещё раз.", "发送失败，请重试。", "Senden fehlgeschlagen. Bitte erneut versuchen.", "Kunne ikke sende. Prøv igjen.", "Échec de l'envoi. Veuillez réessayer.", "Invio non riuscito. Riprova."],
+  aiTitle: ["ผู้ช่วยฝ่ายขาย AI", "AI sales assistant", "ИИ-помощник по продажам", "AI 销售助手", "KI-Verkaufsassistent", "KI-salgsassistent", "Assistant commercial IA", "Assistente vendite IA"],
+  aiPh: ["พิมพ์คำถามเกี่ยวกับโครงการนี้…", "Ask about this project…", "Вопрос о проекте…", "询问关于本项目的问题…", "Frage zu diesem Projekt…", "Spørsmål om prosjektet…", "Question sur ce projet…", "Domanda sul progetto…"],
+  send: ["ส่ง", "Send", "Отпр.", "发送", "Senden", "Send", "Envoyer", "Invia"],
+  aiHello: ["สวัสดีครับ/ค่ะ ยินดีให้ข้อมูลโครงการ {n} ถามได้เลย หรือกดนัดหมายชมโครงการได้ที่ปุ่มด้านล่างของหน้า", "Hello! I can answer questions about {n}. You can also book a viewing with the form at the bottom of this page.", "Здравствуйте! Отвечу на вопросы о проекте {n}. Записаться на просмотр можно в форме внизу страницы.", "您好！我可以解答关于 {n} 的问题，也可在页面下方预约参观。", "Hallo! Ich beantworte gern Fragen zu {n}. Eine Besichtigung können Sie unten auf der Seite buchen.", "Hei! Jeg svarer gjerne på spørsmål om {n}. Du kan bestille visning nederst på siden.", "Bonjour ! Je réponds à vos questions sur {n}. Vous pouvez réserver une visite en bas de page.", "Ciao! Rispondo alle domande su {n}. Puoi prenotare una visita in fondo alla pagina."],
+  aiLimit: ["คุยกันมาพอสมควรแล้ว กรุณาใช้แบบฟอร์มนัดหมายด้านล่างเพื่อให้ทีมขายติดต่อกลับครับ/ค่ะ", "We've chatted a lot — please use the viewing form below so our sales team can contact you.", "Мы уже много общались — пожалуйста, оставьте заявку в форме ниже.", "聊了不少啦，请使用下方预约表单，让销售团队联系您。", "Wir haben viel geschrieben – bitte nutzen Sie das Formular unten.", "Vi har chattet en del – bruk skjemaet nedenfor.", "Nous avons beaucoup échangé — utilisez le formulaire ci-dessous.", "Abbiamo chiacchierato molto — usa il modulo qui sotto."],
+  aiErr: ["ขออภัย ตอบไม่ได้ในตอนนี้ กรุณาใช้แบบฟอร์มนัดหมายด้านล่าง", "Sorry, I can't answer right now. Please use the viewing form below.", "Извините, сейчас не могу ответить. Используйте форму ниже.", "抱歉，暂时无法回答，请使用下方表单。", "Entschuldigung, gerade nicht möglich. Bitte das Formular unten nutzen.", "Beklager, kan ikke svare nå. Bruk skjemaet nedenfor.", "Désolé, impossible de répondre pour le moment. Utilisez le formulaire ci-dessous.", "Spiacente, ora non posso rispondere. Usa il modulo qui sotto."],
+  back: ["กลับหน้าแรก", "Back to home", "На главную", "返回首页", "Zur Startseite", "Til forsiden", "Retour à l'accueil", "Torna alla home"],
+  concept: ["แนวคิดโครงการ", "Project concept", "Концепция проекта", "项目理念", "Projektkonzept", "Prosjektkonsept", "Concept du projet", "Concept del progetto"],
+  highlights: ["จุดเด่นและสิ่งอำนวยความสะดวก", "Highlights & facilities", "Преимущества и удобства", "项目亮点与配套设施", "Highlights & Ausstattung", "Høydepunkter og fasiliteter", "Points forts et équipements", "Punti di forza e servizi"],
+  location: ["ทำเลที่ตั้ง", "Location", "Расположение", "项目位置", "Lage", "Beliggenhet", "Emplacement", "Posizione"],
+  gallery: ["แกลเลอรี", "Gallery", "Галерея", "图库", "Galerie", "Galleri", "Galerie", "Galleria"],
+  viewMap: ["ดูแผนที่ใน Google Maps", "View on Google Maps", "Открыть в Google Maps", "在 Google 地图中查看", "In Google Maps ansehen", "Se i Google Maps", "Voir sur Google Maps", "Vedi su Google Maps"],
+  viewHomes: ["ดูรายการบ้านของโครงการ", "View homes in this project", "Смотреть дома проекта", "查看本项目房源", "Häuser im Projekt ansehen", "Se boliger i prosjektet", "Voir les biens du projet", "Vedi le case del progetto"],
+  register: ["ลงทะเบียนสนใจ / ติดต่อทีมขาย", "Register interest / Contact sales", "Оставить заявку / связаться с продажами", "登记意向 / 联系销售团队", "Interesse anmelden / Vertrieb kontaktieren", "Meld interesse / Kontakt salg", "Je suis intéressé / Contacter les ventes", "Registra interesse / Contatta le vendite"],
+  soon: ["ข้อมูลรายละเอียดของโครงการกำลังจัดเตรียม ติดต่อทีมงานเพื่อรับข้อมูลเพิ่มเติม", "Full project details are being prepared. Please contact our team for more information.", "Подробная информация готовится. Свяжитесь с нашей командой.", "项目详细资料正在准备中，欢迎联系我们的团队了解更多。", "Die Projektdetails werden vorbereitet. Bitte kontaktieren Sie unser Team.", "Prosjektdetaljene er under utarbeidelse. Kontakt teamet vårt.", "Les détails du projet sont en préparation. Contactez notre équipe.", "I dettagli del progetto sono in preparazione. Contatta il nostro team."],
+  notFound: ["ไม่พบโครงการนี้", "Project not found", "Проект не найден", "未找到该项目", "Projekt nicht gefunden", "Fant ikke prosjektet", "Projet introuvable", "Progetto non trovato"],
+};
+
+class Component extends DCLogic {
+  state = { lang: "th", loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
+
+  async componentDidMount() {
+    try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
+    const fb = await import("./firebase-client.js");
+    // site maintenance gate: only visitors with the site password / admins see this page, same as the home page
+    try {
+      await fb.onAdminAuthReady();
+      if (!fb.hasSiteBypass() && !fb.isAdminAuthed() && (await fb.fetchMaintenanceMode())) { window.location.replace("index.html"); return; }
+    } catch (e) {}
+    const hp = await import("./home-projects.js");
+    let doc = null;
+    try { const sc = await fb.fetchSiteContent(); doc = sc.homeProjects || null; } catch (e) {}
+    this.setState({ hp, doc, loading: false });
+    try { const d = this.detail(); if (d) document.title = d.name + " | huahin.properties"; } catch (e) {}
+  }
+
+  detail() {
+    if (!this.state.hp) return null;
+    const id = new URLSearchParams(window.location.search).get("id") || "";
+    return this.state.hp.buildDetail(this.state.doc, id, LG.indexOf(this.state.lang));
+  }
+
+  async submitForm() {
+    if (this.state.sending) return;
+    const i = LG.indexOf(this.state.lang), f = this.state.f, d = this.detail();
+    if (!f.name.trim() || !f.phone.trim()) { this.setState({ formErr: S.needFields[i] }); return; }
+    this.setState({ sending: true, formErr: "" });
+    try {
+      const fb = await import("./firebase-client.js");
+      await fb.saveLead({ name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), message: (f.msg || "").trim(), type: "project-viewing", projectId: d ? d.id : "", projectName: d ? d.name : "", preferredDate: f.date || "", lang: this.state.lang, propertyId: null });
+      this.setState({ sending: false, sent: true });
+    } catch (e) { console.warn("lead failed", e); this.setState({ sending: false, formErr: S.failSend[i] }); }
+  }
+
+  systemPrompt(d) {
+    const hp = this.state.hp, th = hp.buildDetail(this.state.doc, d.id, 0), en = hp.buildDetail(this.state.doc, d.id, 1);
+    const block = (x) => ["Name: " + x.name, x.badge && "Highlight tag: " + x.badge, x.specs && "Summary: " + x.specs, x.price && "Price note: " + x.price, x.concept && "Concept: " + x.concept, x.highlights.length && "Highlights/facilities:\n- " + x.highlights.join("\n- "), x.location && "Location: " + x.location, x.docs.length && "Downloadable documents on the page: " + x.docs.map((q) => q.title).join(", ")].filter(Boolean).join("\n");
+    return "You are the AI sales assistant for ONE real-estate project, \"" + d.name + "\", on huahin.properties (Hua Hin, Thailand). Answer ONLY from the PROJECT DATA below. If the customer asks something not covered (exact prices, availability of a specific unit, legal terms, payment plans, commission, other projects, anything else), say you don't have that detail and invite them to use the viewing-request form at the bottom of this page so the sales team can answer. Never invent facts, numbers, discounts or availability. Never mention other projects. Reply in the customer's own language (default: " + this.state.lang + "). Be warm, professional and concise (under 110 words). Do not output URLs. When the customer seems interested, suggest booking a viewing with the form on this page.\n\nPROJECT DATA (Thai):\n" + block(th) + "\n\nPROJECT DATA (English):\n" + block(en);
+  }
+
+  async sendChat() {
+    const i = LG.indexOf(this.state.lang), d = this.detail(), text = (this.state.chatInput || "").trim().slice(0, 500);
+    if (!text || this.state.chatBusy || !d) return;
+    if (this.state.userCount >= 12) { this.setState((s) => ({ chatInput: "", chatMsgs: [...s.chatMsgs, { role: "user", content: text }, { role: "assistant", content: S.aiLimit[i] }] })); return; }
+    const msgs = [...this.state.chatMsgs, { role: "user", content: text }];
+    this.setState({ chatMsgs: msgs, chatInput: "", chatBusy: true, userCount: this.state.userCount + 1 });
+    try {
+      const fb = await import("./firebase-client.js");
+      const reply = await fb.askProjectAssistant(this.systemPrompt(d), msgs.slice(-10));
+      this.setState((s) => ({ chatBusy: false, chatMsgs: [...s.chatMsgs, { role: "assistant", content: reply || S.aiErr[i] }] }));
+    } catch (e) { this.setState((s) => ({ chatBusy: false, chatMsgs: [...s.chatMsgs, { role: "assistant", content: S.aiErr[i] }] })); }
+    setTimeout(() => { try { const el = document.getElementById("pd-chat-body"); if (el) el.scrollTop = el.scrollHeight; } catch (e) {} }, 60);
+  }
+
+  renderVals() {
+    const i = LG.indexOf(this.state.lang);
+    const t = {}; Object.keys(S).forEach((k) => { t[k] = S[k][i]; });
+    const d = this.state.loading ? null : this.detail();
+    try { document.documentElement.lang = this.state.lang; } catch (e) {}
+    const hasHighlights = !!(d && d.highlights.length), hasLocation = !!(d && (d.location || d.mapUrl)), hasGallery = !!(d && d.gallery.length);
+    return {
+      t, loading: this.state.loading, missing: !this.state.loading && !d, ok: !!d, d: d || { highlights: [] },
+      hasHighlights, hasLocation, hasGallery,
+      empty: !!d && !d.concept && !hasHighlights && !hasLocation && !hasGallery,
+      gallery: d ? d.gallery.map((src, k) => ({ src, alt: d.name + " " + (k + 1), open: () => this.setState({ box: src }) })) : [],
+      lightbox: this.state.box, closeBox: () => this.setState({ box: "" }),
+      hasDocs: !!(d && d.docs.length),
+      f: this.state.f, sent: this.state.sent, notSent: !this.state.sent, formErr: this.state.formErr,
+      sendLabel: this.state.sending ? t.sending : t.sendReq, sendBg: this.state.sending ? "#999" : "#7a1c29",
+      onName: (e) => this.setState((st) => ({ f: { ...st.f, name: e.target.value } })), onPhone: (e) => this.setState((st) => ({ f: { ...st.f, phone: e.target.value } })),
+      onEmail: (e) => this.setState((st) => ({ f: { ...st.f, email: e.target.value } })), onDate: (e) => this.setState((st) => ({ f: { ...st.f, date: e.target.value } })),
+      onMsg: (e) => this.setState((st) => ({ f: { ...st.f, msg: e.target.value } })), submitForm: () => this.submitForm(),
+      chatOpen: this.state.chatOpen, chatBusy: this.state.chatBusy, chatInput: this.state.chatInput,
+      msgs: [{ text: d ? t.aiHello.replace("{n}", d.name) : "", bg: "#fff", fg: "#2a1c1c", self: "flex-start" }, ...this.state.chatMsgs.map((m) => ({ text: m.content, bg: m.role === "user" ? "#7a1c29" : "#fff", fg: m.role === "user" ? "#fff" : "#2a1c1c", self: m.role === "user" ? "flex-end" : "flex-start" }))],
+      openChat: () => this.setState({ chatOpen: true }), closeChat: () => this.setState({ chatOpen: false }),
+      onChatInput: (e) => this.setState({ chatInput: e.target.value }), sendChat: () => this.sendChat(), onChatKey: (e) => { if (e.key === "Enter") { e.preventDefault(); this.setState({ chatInput: e.target.value }, () => this.sendChat()); } },
+    };
+  }
+}
+</script>
+</body>
+</html>

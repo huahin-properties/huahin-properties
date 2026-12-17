@@ -1044,6 +1044,19 @@ export async function saveHomeSections(patch) {
 export async function saveHomeProjects(list) {
   await setDoc("siteContent", "homeProjects", { list, updatedAt: Date.now() });
 }
+// PDF / brochure / price list for a project's download buttons (same public-read siteContent/ storage path as the photos)
+export async function uploadHomeProjectFile(projectId, file) {
+  const safe = String(file.name || "file").replace(/[^A-Za-z0-9._-]+/g, "_").slice(-60);
+  return uploadImage(file, `siteContent/projdoc-${projectId}-${Date.now()}-${safe}`);
+}
+// Project sales assistant: same deployed Claude proxy the website chat already uses (no new backend)
+export async function askProjectAssistant(system, messages) {
+  const res = await fetch("https://claudecomplete-3j4ldf4pja-as.a.run.app", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ system, messages, max_tokens: 500 }),
+  });
+  const data = await res.json();
+  return data.completion || data.reply || data.text || "";
+}
 export async function uploadHomeProjectPhoto(projectId, dataUrl) {
   const blob = await dataUrlToBlob(dataUrl);
   return uploadImage(blob, `siteContent/proj-${projectId}-${Date.now()}.webp`);

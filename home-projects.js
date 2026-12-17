@@ -36,10 +36,26 @@ function pick(p, field, i) {
   return en || d(i) || th || "";   // other languages: built-in translation if the project has one, else the English text typed by admin
 }
 
+export const FIELDS = ["badge", "specs", "price", "concept", "highlights", "location"];
+
+// Everything the detail page needs for one project in language index i (or null if the id is unknown)
+export function buildDetail(doc, id, i) {
+  const p = loadList(doc).find((x) => x.id === id && x.visible !== false);
+  if (!p) return null;
+  const list = (t) => (t || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  return {
+    id: p.id, name: p.name || "", img: p.photoUrl || p.photoDefault || "logo.png", alt: p.alt || ((p.name || "") + " — Hua Hin"),
+    badge: pick(p, "badge", i), specs: pick(p, "specs", i), price: pick(p, "price", i), concept: pick(p, "concept", i),
+    highlights: list(pick(p, "highlights", i)), location: pick(p, "location", i), mapUrl: p.mapUrl || "", href: p.href || "",
+    gallery: Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [],
+    docs: Array.isArray(p.docs) ? p.docs.filter((x) => x && x.url) : [],
+  };
+}
+
 export function buildProjects(doc, i) {
   return loadList(doc).filter((p) => p.visible !== false).map((p) => ({
     id: p.id, name: p.name || "", img: p.photoUrl || p.photoDefault || "logo.png",
     alt: p.alt || ((p.name || "") + " — Hua Hin"), badge: pick(p, "badge", i), specs: pick(p, "specs", i), price: pick(p, "price", i),
-    href: p.href || "Contact.dc.html",
+    detailHref: "Project%20Detail.dc.html?id=" + encodeURIComponent(p.id),
   }));
 }
