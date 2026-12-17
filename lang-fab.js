@@ -2,7 +2,7 @@
 // Picking a language saves it in localStorage "hh_lang" (the value every page already reads) and reloads the page,
 // so the whole site switches to that language everywhere. The old per-page switchers were removed.
 (function () {
-  var PAGES = /(^|\/)(index\.html|Home\.dc\.html|Search(%20| )Results\.dc\.html|Property(%20| )Details\.dc\.html|About\.dc\.html|Contact\.dc\.html|Sell\.dc\.html|Agent(%20| )Profile\.dc\.html|Agent(%20| )Signup\.dc\.html|Collection(%20| )View\.dc\.html|Owner(%20| )Submission\.dc\.html|Advertise\.dc\.html|Project(%20| )Detail\.dc\.html|SEO(%20| )Landing(%20| )Pages\.dc\.html|customer-space\.html|resources\.html)?$/i;
+  var PAGES = /(^|\/)(index\.html|Home\.dc\.html|Search(%20| )Results\.dc\.html|Property(%20| )Details\.dc\.html|About\.dc\.html|Contact\.dc\.html|Sell\.dc\.html|Agent(%20| )Profile\.dc\.html|Agent(%20| )Signup\.dc\.html|Collection(%20| )View\.dc\.html|Owner(%20| )Submission\.dc\.html|Advertise\.dc\.html|SEO(%20| )Landing(%20| )Pages\.dc\.html|customer-space\.html|resources\.html)?$/i;
   var path = window.location.pathname || "/";
   if (!PAGES.test(path)) return;
   if (/[?&]nolang=1(&|$)/.test(window.location.search)) return;
