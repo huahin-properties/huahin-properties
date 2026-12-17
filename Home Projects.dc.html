@@ -73,9 +73,9 @@
           <div style="position:relative; width:190px; height:100px; border-radius:8px; overflow:hidden; background:#eee; flex-shrink:0;"><img src="{{ p.heroImg }}" alt="" style="width:100%; height:100%; object-fit:cover;" /><input type="file" accept="image/*" onChange="{{ p.onHero }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
           <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:130px;">แตะรูปเพื่อเปลี่ยน<br><span style="color:#b07d1a;">{{ p.heroNote }}</span></div>
         </div>
-        <label class="hp-lbl">🏷 โลโก้โครงการ (แสดงมุมซ้ายบนของภาพฮีโร่ — ควรเป็นไฟล์ PNG พื้นโปร่งใส)</label>
+        <label class="hp-lbl">🏷 โลโก้โครงการ (แสดงมุมซ้ายบนของภาพฮีโร่ — ตัดเป็นวงกลมให้เองหลังเลือกรูป)</label>
         <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
-          <div style="position:relative; width:110px; height:110px; border-radius:10px; overflow:hidden; background:#7a1c29; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#e7c9bf; font-size:12.5px; text-align:center;"><sc-if value="{{ p.hasLogo }}"><img src="{{ p.logoImg }}" alt="" style="width:100%; height:100%; object-fit:contain;" /></sc-if><sc-if value="{{ p.noLogo }}"><span>แตะเพื่อเลือกโลโก้</span></sc-if><input type="file" accept="image/*" onChange="{{ p.onLogo }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
+          <div style="position:relative; width:110px; height:110px; border-radius:50%; overflow:hidden; background:#e8e0d8; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#e7c9bf; font-size:12.5px; text-align:center;"><sc-if value="{{ p.hasLogo }}"><img src="{{ p.logoImg }}" alt="" style="width:100%; height:100%; object-fit:contain;" /></sc-if><sc-if value="{{ p.noLogo }}"><span>แตะเพื่อเลือกโลโก้</span></sc-if><input type="file" accept="image/*" onChange="{{ p.onLogo }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
           <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:130px;"><span style="color:#b07d1a;">{{ p.logoNote }}</span></div>
         </div>
         <label class="hp-lbl">ข้อความบนภาพฮีโร่ — ไทย</label>
@@ -155,13 +155,32 @@
     <div style="flex:1; font-size:12.5px; line-height:1.4; color:{{ msgColor }};">{{ msg }}</div>
     <div class="hp-btn" onClick="{{ saveAll }}" style="background:{{ saveBg }}; color:#fff; border-radius:10px; padding:13px 22px; font-weight:600; font-size:15px; white-space:nowrap;">{{ saveLabel }}</div>
   </div>
+
+  <sc-if value="{{ cropOpen }}">
+    <div style="position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.72); display:flex; align-items:center; justify-content:center; padding:14px;">
+      <div style="background:#fff; border-radius:14px; padding:16px; width:100%; max-width:360px; text-align:center;">
+        <div style="font-weight:700; font-size:16px; color:#7a1c29; margin-bottom:4px;">ปรับโลโก้ให้พอดีวงกลม</div>
+        <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; margin-bottom:10px;">ลากรูปเพื่อเลื่อน • ใช้แถบด้านล่างขยาย/ย่อ • ส่วนนอกวงกลมจะโปร่งใส (ไม่มีแถบดำ)</div>
+        <canvas ref="{{ cropRef }}" width="280" height="280" style="width:280px; max-width:100%; aspect-ratio:1; border-radius:12px; touch-action:none; background:#eee; cursor:grab;"></canvas>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:12px;">
+          <div class="hp-btn" onClick="{{ zoomOut }}" style="width:44px; height:44px; border:1.5px solid #cdbfb6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px;">−</div>
+          <input type="range" min="30" max="400" value="{{ zoomVal }}" ref="{{ zoomRef }}" style="flex:1; min-width:0;" />
+          <div class="hp-btn" onClick="{{ zoomIn }}" style="width:44px; height:44px; border:1.5px solid #cdbfb6; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:22px;">+</div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <div class="hp-btn" onClick="{{ cropCancel }}" style="flex:1; padding:13px; border:1.5px solid #cdbfb6; border-radius:10px; font-weight:600;">ยกเลิก</div>
+          <div class="hp-btn" onClick="{{ cropOk }}" style="flex:1; padding:13px; background:#7a1c29; color:#fff; border-radius:10px; font-weight:600;">✅ ใช้โลโก้นี้</div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
 </div>
 </x-dc>
 
 <script type="text/x-dc" data-dc-script>
 const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 class Component extends DCLogic {
-  state = { loading: true, list: [], pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, pendingLogo: {}, delId: "", msg: "", msgKind: "", busy: false, dirty: false };
+  state = { loading: true, list: [], pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, pendingLogo: {}, cropId: "", cropZoom: 100, delId: "", msg: "", msgKind: "", busy: false, dirty: false };
 
   async componentDidMount() {
     const key = await freshKey();
@@ -255,9 +274,43 @@ class Component extends DCLogic {
 
   async pickLogo(id, file) {
     if (!file) return;
-    try { const url = await this._fb.fileToDataUrl(file, 800); this.setState((st) => ({ pendingLogo: { ...st.pendingLogo, [id]: url }, dirty: true, msg: "" })); }
-    catch (e) { this.setState({ msg: "❌ อ่านรูปนี้ไม่ได้ ลองเลือกรูปอื่น", msgKind: "err" }); }
+    try {
+      const bmp = await createImageBitmap(file);
+      this._cx = { img: bmp, x: 0, y: 0 };
+      this.setState({ cropId: id, cropZoom: 100 }, () => this.drawCrop());
+    } catch (e) { this.setState({ msg: "❌ อ่านรูปนี้ไม่ได้ ลองเลือกรูปอื่น", msgKind: "err" }); }
   }
+  // draw the crop preview (V = viewport px) or the final export (V = 600). zoom 100 = whole picture fits inside the circle box
+  paintCrop(cv, V, withChecker) {
+    const c = this._cx; if (!c) return;
+    const ctx = cv.getContext("2d"); const k = V / 280;
+    ctx.clearRect(0, 0, V, V);
+    ctx.save(); ctx.beginPath(); ctx.arc(V / 2, V / 2, V / 2 - (withChecker ? 6 * k : 0), 0, Math.PI * 2); ctx.clip();
+    if (withChecker) { const q = 14 * k; for (let i = 0; i * q < V; i++) for (let j = 0; j * q < V; j++) { ctx.fillStyle = (i + j) % 2 ? "#e4e4e4" : "#fafafa"; ctx.fillRect(i * q, j * q, q, q); } }
+    const sc = (V / Math.max(c.img.width, c.img.height)) * (this.state.cropZoom / 100);
+    const w = c.img.width * sc, h = c.img.height * sc;
+    ctx.drawImage(c.img, V / 2 - w / 2 + c.x * k, V / 2 - h / 2 + c.y * k, w, h);
+    ctx.restore();
+    if (withChecker) { ctx.strokeStyle = "#7a1c29"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(V / 2, V / 2, V / 2 - 6 * k, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  drawCrop() { const cv = this._cv; if (cv) this.paintCrop(cv, 280, true); }
+  cropRef = (el) => {
+    if (!el || this._cv === el) return;
+    this._cv = el; let last = null;
+    el.addEventListener("pointerdown", (e) => { last = [e.clientX, e.clientY]; try { el.setPointerCapture(e.pointerId); } catch (x) {} });
+    el.addEventListener("pointermove", (e) => { if (!last || !this._cx) return; const r = el.getBoundingClientRect(), f = 280 / r.width; this._cx.x += (e.clientX - last[0]) * f; this._cx.y += (e.clientY - last[1]) * f; last = [e.clientX, e.clientY]; this.drawCrop(); });
+    const up = () => { last = null; }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    this.drawCrop();
+  };
+  setZoom(v) { this.setState({ cropZoom: Math.max(30, Math.min(400, v)) }, () => this.drawCrop()); }
+  cropOk() {
+    const id = this.state.cropId; if (!id || !this._cx) return;
+    const cv = document.createElement("canvas"); cv.width = cv.height = 600; this.paintCrop(cv, 600, false);
+    const url = cv.toDataURL("image/webp", 0.92);
+    this._cx = null; this._cv = null;
+    this.setState((st) => ({ cropId: "", pendingLogo: { ...st.pendingLogo, [id]: url }, dirty: true, msg: "" }));
+  }
+  cropCancel() { this._cx = null; this._cv = null; this.setState({ cropId: "" }); }
   async pickPlan(id, file) {
     if (!file) return;
     try { const url = await this._fb.fileToDataUrl(file, 2400); this.setState((st) => ({ pendingPlan: { ...st.pendingPlan, [id]: url }, dirty: true, msg: "" })); }
@@ -373,6 +426,8 @@ class Component extends DCLogic {
       delBg: this.state.delId === p.id ? "#b3261e" : "#fff", delFg: this.state.delId === p.id ? "#fff" : "#b3261e",
     }));
     return {
+      cropOpen: !!this.state.cropId, cropRef: this.cropRef, zoomVal: this.state.cropZoom, zoomRef: (el) => { if (el && !el._hh) { el._hh = 1; el.addEventListener('input', (e) => this.setZoom(+e.target.value)); } }, zoomIn: () => this.setZoom(this.state.cropZoom + 10), zoomOut: () => this.setZoom(this.state.cropZoom - 10),
+      cropOk: () => this.cropOk(), cropCancel: () => this.cropCancel(),
       loading: this.state.loading, items, addProject: () => this.add(), saveAll: () => this.saveAll(),
       msg: this.state.msg || (this.state.dirty ? "มีการแก้ไขที่ยังไม่บันทึก" : ""), msgColor: this.state.msgKind === "err" ? "#b3261e" : this.state.msgKind === "ok" ? "#1b7a3a" : "#6a5a58",
       saveLabel: this.state.busy ? "กำลังบันทึก…" : "💾 บันทึกทั้งหมด", saveBg: this.state.busy ? "#999" : "#7a1c29",
