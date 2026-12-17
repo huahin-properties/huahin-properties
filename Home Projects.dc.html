@@ -92,11 +92,11 @@ class Component extends DCLogic {
   state = { loading: true, list: [], pending: {}, delId: "", msg: "", msgKind: "", busy: false, dirty: false };
 
   async componentDidMount() {
-    const fb = await import("./firebase-client.js");
+    const fb = await import("./firebase-client.js?v=" + Date.now());
     await fb.onAdminAuthReady();
     if (!fb.requireAdminAuth()) return;
     this._fb = fb;
-    this._hp = await import("./home-projects.js");
+    this._hp = await import("./home-projects.js?v=" + Date.now());
     let doc = null;
     try { const sc = await fb.fetchSiteContent(); doc = sc.homeProjects || null; } catch (e) { console.warn(e); }
     const list = this._hp.loadList(doc).map((p) => this.toForm(p));
