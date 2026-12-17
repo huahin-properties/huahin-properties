@@ -401,6 +401,7 @@ const D = {
   qProj: ["จัดการโครงการ", "Manage projects", "Управление проектами", "管理项目", "Projekte verwalten", "Administrer prosjekter", "Gérer les projets", "Gestisci progetti"],
   qAi: ["เพิ่มบ้านด้วย AI", "Add listing with AI", "Добавить объект с ИИ", "AI 快速添加房源", "Objekt mit KI hinzufügen", "Legg til bolig med KI", "Ajouter un bien avec l'IA", "Aggiungi immobile con l'IA"],
   qOwn: ["เจ้าของ / ผู้เช่า / ผู้ซื้อ", "Owners / tenants / buyers", "Владельцы / арендаторы / покупатели", "业主 / 租客 / 买家", "Eigentümer / Mieter / Käufer", "Eiere / leietakere / kjøpere", "Propriétaires / locataires / acheteurs", "Proprietari / inquilini / acquirenti"],
+  qLeads: ["ลูกค้าสนใจ / นัดชม", "Leads / viewings", "Заявки / просмотры", "客户咨询 / 预约", "Anfragen / Besichtigungen", "Henvendelser / visninger", "Demandes / visites", "Richieste / visite"],
   qApp: ["อนุมัติประกาศ", "Listing approvals", "Одобрение объявлений", "房源审核", "Inserate freigeben", "Godkjenn annonser", "Validation des annonces", "Approvazione annunci"],
   qMine: ["ประกาศของฉัน", "My listings", "Мои объявления", "我的房源", "Meine Inserate", "Mine annonser", "Mes annonces", "I miei annunci"],
   qBill: ["แพ็กเกจและการชำระเงิน", "Plan & billing", "Тариф и оплата", "套餐与付款", "Tarif & Zahlung", "Abonnement og betaling", "Forfait et facturation", "Piano e pagamenti"],
@@ -569,7 +570,7 @@ class Component extends DCLogic {
       accTitle: loggedIn ? T.accAs + ": " + this.state.acctEmail : T.accIn,
       menuAccLabel: loggedIn ? "👤 " + T.accOut : "👤 " + T.accMenuIn,
       quick: (isAdminRole
-        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["🏢", "qProj", "Home%20Projects.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"]]
+        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["🏢", "qProj", "Home%20Projects.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["📞", "qLeads", "Leads.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"]]
         : [["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["💳", "qBill", "Lister%20Billing.dc.html"]]
       ).map(([icon, k, href]) => ({ icon, label: T[k], href })),
       dashHref: isAdminRole ? "Admin%20Dashboard.dc.html" : "Lister%20Dashboard.dc.html",
