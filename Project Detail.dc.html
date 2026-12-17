@@ -164,7 +164,6 @@
       <div class="pd-sec" style="padding-top:22px;"><div class="pd-card" style="text-align:center; font-size:14px; line-height:1.7; color:#5a4a48;">{{ t.soon }}</div></div>
     </sc-if>
 
-    <sc-if value="{{ hasDocs }}">
       <div class="pd-sec" style="padding-top:22px;"><a id="ask"></a>
       <div class="pd-card" style="border:2px solid #d9a441; background:#fffaf0;">
         <h2 class="pd-h2" style="margin-top:0;">💬 {{ t.aiHead }} {{ d.name }}</h2>
@@ -179,6 +178,7 @@
       </div>
     </div>
 
+    <sc-if value="{{ hasDocs }}">
     <div class="pd-sec" style="padding-top:22px;"><a id="docs"></a><h2 class="pd-h2">{{ t.docs }}</h2>
         <div class="pd-card" style="display:flex; flex-direction:column; gap:10px;">
           <sc-for list="{{ docsList }}" as="dc" hint-placeholder-count="2"><a href="{{ dc.url }}" target="_blank" class="pd-btn" style="display:flex; align-items:center; gap:10px; border:1.5px solid #d9a441; border-radius:10px; padding:12px 14px; font-size:14px; font-weight:500; color:#7a1c29;">📄 <span style="flex:1; min-width:0; overflow-wrap:anywhere; word-break:break-word; line-height:1.35;">{{ dc.title }}</span><span style="font-size:12px; color:#8a7a78; flex-shrink:0;">{{ t.open }}</span></a></sc-for>
@@ -187,16 +187,21 @@
     </sc-if>
 
     <a id="visit"></a>
-    <div class="pd-sec" style="padding:22px 16px 50px;"><h2 class="pd-h2">{{ t.visitTitle }}</h2>
+    <div class="pd-sec" style="padding:22px 16px 50px;"><h2 class="pd-h2">{{ formTitle }}</h2>
+      <sc-if value="{{ isAgent }}"><div style="display:flex; gap:8px; margin-bottom:10px;">
+        <div class="pd-btn" onClick="{{ modeCust }}" style="flex:1; text-align:center; padding:11px 8px; border-radius:10px; font-size:13.5px; font-weight:600; border:1.5px solid #7a1c29; background:{{ custBg }}; color:{{ custFg }};">{{ t.modeCust }}</div>
+        <div class="pd-btn" onClick="{{ modeAgent }}" style="flex:1; text-align:center; padding:11px 8px; border-radius:10px; font-size:13.5px; font-weight:600; border:1.5px solid #7a1c29; background:{{ agBg }}; color:{{ agFg }};">{{ t.modeAgent }}</div>
+      </div></sc-if>
+      <sc-if value="{{ showAgentLink }}"><a href="Agent%20Signup.dc.html" class="pd-btn" style="display:block; margin-bottom:10px; font-size:13px; color:#7a1c29; text-decoration:underline;">{{ t.agentLink }}</a></sc-if>
       <div class="pd-card">
-        <sc-if value="{{ sent }}"><div style="text-align:center; padding:14px 6px; font-size:15px; line-height:1.7; color:#1b6a3a;">✅ {{ t.thanks }}</div></sc-if>
+        <sc-if value="{{ sent }}"><div style="text-align:center; padding:14px 6px; font-size:15px; line-height:1.7; color:#1b6a3a;">✅ {{ thanksText }}</div></sc-if>
         <sc-if value="{{ notSent }}">
-          <div style="font-size:13.5px; color:#5a4a48; margin-bottom:12px; line-height:1.6;">{{ t.visitHint }}</div>
+          <div style="font-size:13.5px; color:#5a4a48; margin-bottom:12px; line-height:1.6;">{{ formHint }}</div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px;">
-            <input class="pd-in" placeholder="{{ t.fName }}" value="{{ f.name }}" onChange="{{ onName }}" />
+            <input class="pd-in" placeholder="{{ nameLabel }}" value="{{ f.name }}" onChange="{{ onName }}" />
             <input class="pd-in" placeholder="{{ t.fPhone }}" type="tel" value="{{ f.phone }}" onChange="{{ onPhone }}" />
             <input class="pd-in" placeholder="{{ t.fEmail }}" type="email" value="{{ f.email }}" onChange="{{ onEmail }}" />
-            <input class="pd-in" type="date" value="{{ f.date }}" onChange="{{ onDate }}" />
+            <div><div style="font-size:12px; color:#6a5a58; margin:0 0 4px 4px;">{{ t.dateLbl }}</div><input class="pd-in" type="date" value="{{ f.date }}" onChange="{{ onDate }}" /></div>
           </div>
           <textarea class="pd-in" rows="3" placeholder="{{ t.fMsg }}" value="{{ f.msg }}" onChange="{{ onMsg }}" style="margin-top:10px;"></textarea>
           <sc-if value="{{ formErr }}"><div style="color:#b3261e; font-size:13px; margin-top:8px;">{{ formErr }}</div></sc-if>
@@ -292,6 +297,14 @@ const S = {
   q1: ["ราคาเท่าไหร่", "What are the prices?", "Какие цены?", "价格是多少？", "Was kostet es?", "Hva koster det?", "Quels sont les prix ?", "Quali sono i prezzi?"],
   q2: ["เงื่อนไขการจอง", "Booking terms", "Условия брони", "预订条件", "Buchungsbedingungen", "Bookingvilkår", "Conditions de réservation", "Condizioni di prenotazione"],
   q3: ["ใกล้ทะเลไหม", "How far is the beach?", "Как далеко море?", "离海多远？", "Wie weit ist der Strand?", "Hvor langt til stranden?", "Distance de la plage ?", "Quanto dista la spiaggia?"],
+  modeCust: ["ลูกค้านัดชมเอง", "Customer viewing", "Просмотр клиента", "客户预约", "Kundenbesichtigung", "Kundevisning", "Visite client", "Visita cliente"],
+  modeAgent: ["ลงทะเบียนลูกค้าของฉัน", "Register my client", "Зарегистрировать клиента", "登记我的客户", "Meinen Kunden registrieren", "Registrer min kunde", "Enregistrer mon client", "Registra il mio cliente"],
+  agentTitle: ["ลงทะเบียนลูกค้าของเอเจนต์", "Agent client registration", "Регистрация клиента агентом", "代理客户登记", "Kundenregistrierung durch Makler", "Agentens kunderegistrering", "Enregistrement client par l'agent", "Registrazione cliente dell'agente"],
+  agentHint: ["กรอกข้อมูลลูกค้าของคุณ ระบบบันทึกชื่อเอเจนต์และเวลาลงทะเบียนไว้เพื่อป้องกันสิทธิ์ลูกค้า (ลูกค้าที่ลงทะเบียนก่อนเป็นเจ้าของสิทธิ์)", "Enter your client's details. Your agent name and the registration time are recorded to protect your client (first registration holds the rights).", "Введите данные клиента. Имя агента и время регистрации фиксируются для защиты клиента (первая регистрация имеет приоритет).", "请填写您的客户信息。系统会记录代理姓名与登记时间以保护客户（先登记者享有归属权）。", "Geben Sie die Kundendaten ein. Maklername und Zeitpunkt werden zum Kundenschutz gespeichert (Erstregistrierung gilt).", "Fyll inn kundens opplysninger. Agentnavn og tidspunkt lagres for å beskytte kunden (første registrering gjelder).", "Saisissez les informations de votre client. Le nom de l'agent et l'heure sont enregistrés pour protéger le client (premier enregistrement prioritaire).", "Inserisci i dati del cliente. Nome agente e orario vengono registrati per tutelare il cliente (vale la prima registrazione)."],
+  agentName: ["ชื่อ-นามสกุลลูกค้า", "Client full name", "Имя клиента", "客户姓名", "Name des Kunden", "Kundens navn", "Nom du client", "Nome del cliente"],
+  agentLink: ["เป็นเอเจนต์? เข้าสู่ระบบเพื่อลงทะเบียนลูกค้าของคุณ", "Are you an agent? Sign in to register your client", "Вы агент? Войдите, чтобы зарегистрировать клиента", "您是代理吗？登录后可登记客户", "Sind Sie Makler? Anmelden, um Ihren Kunden zu registrieren", "Er du agent? Logg inn for å registrere kunden din", "Vous êtes agent ? Connectez-vous pour enregistrer votre client", "Sei un agente? Accedi per registrare il tuo cliente"],
+  dateLbl: ["วันที่อยากเข้าชม (ไม่บังคับ)", "Preferred viewing date (optional)", "Желаемая дата просмотра (необязательно)", "期望参观日期（选填）", "Gewünschtes Besichtigungsdatum (optional)", "Ønsket visningsdato (valgfritt)", "Date de visite souhaitée (facultatif)", "Data di visita preferita (facoltativo)"],
+  thanksAgent: ["ลงทะเบียนลูกค้าเรียบร้อย ทีมขายจะติดต่อกลับเอเจนต์ ขอบคุณค่ะ", "Client registered. The sales team will contact you. Thank you.", "Клиент зарегистрирован. Отдел продаж свяжется с вами.", "客户已登记，销售团队将与您联系。谢谢。", "Kunde registriert. Das Verkaufsteam meldet sich bei Ihnen.", "Kunden er registrert. Salgsteamet kontakter deg.", "Client enregistré. L'équipe commerciale vous contactera.", "Cliente registrato. Il team vendite ti contatterà."],
   back: ["กลับหน้าแรก", "Back to home", "На главную", "返回首页", "Zur Startseite", "Til forsiden", "Retour à l'accueil", "Torna alla home"],
   concept: ["แนวคิดโครงการ", "Project concept", "Концепция проекта", "项目理念", "Projektkonzept", "Prosjektkonsept", "Concept du projet", "Concept del progetto"],
   highlights: ["จุดเด่นและสิ่งอำนวยความสะดวก", "Highlights & facilities", "Преимущества и удобства", "项目亮点与配套设施", "Highlights & Ausstattung", "Høydepunkter og fasiliteter", "Points forts et équipements", "Punti di forza e servizi"],
@@ -316,7 +329,7 @@ const FLAGS = {
 };
 
 class Component extends DCLogic {
-  state = { lang: "th", langOpen: false, adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
+  state = { lang: "th", langOpen: false, agent: null, mode: "customer", adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
 
   async componentDidMount() {
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
@@ -326,6 +339,7 @@ class Component extends DCLogic {
     try {
       await fb.onAdminAuthReady();
       try { if (fb.getCurrentAuthUser()) this.setState({ acctIn: true }); } catch (e) {}
+      try { const me = await fb.fetchMyListerDoc(); if (me) this.setState({ agent: { uid: me.id, name: me.name || me.displayName || me.email || "", phone: me.phone || "", email: me.email || "" } }); } catch (e) {}
       try {
         if (fb.isAdminAuthed()) {
           let build = window.HH_BUILD;
@@ -355,7 +369,11 @@ class Component extends DCLogic {
     this.setState({ sending: true, formErr: "" });
     try {
       const fb = await import("./firebase-client.js?v=" + (await freshKey()));
-      await fb.saveLead({ name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), message: (f.msg || "").trim(), type: "project-viewing", projectId: d ? d.id : "", projectName: d ? d.name : "", preferredDate: f.date || "", lang: this.state.lang, propertyId: null });
+      const phone = f.phone.trim(), ag = this.state.mode === "agent" ? this.state.agent : null;
+      await fb.saveLead({ name: f.name.trim(), phone, phoneKey: phone.replace(/\D/g, "").replace(/^66/, "0"), email: f.email.trim(), message: (f.msg || "").trim(),
+        type: ag ? "project-register" : "project-viewing", source: ag ? "agent" : "customer",
+        ...(ag ? { agentId: ag.uid, agentName: ag.name, agentPhone: ag.phone, agentEmail: ag.email } : {}),
+        projectId: d ? d.id : "", projectName: d ? d.name : "", preferredDate: f.date || "", lang: this.state.lang, propertyId: null });
       this.setState({ sending: false, sent: true });
     } catch (e) { console.warn("lead failed", e); this.setState({ sending: false, formErr: S.failSend[i] }); }
   }
@@ -411,6 +429,12 @@ class Component extends DCLogic {
         const facts = [u.land && t.uLand.replace("{n}", u.land), u.area && t.uArea.replace("{n}", u.area), (u.beds || u.baths) && [u.beds && t.uBeds.replace("{n}", u.beds), u.baths && t.uBaths.replace("{n}", u.baths)].filter(Boolean).join(" · ")].filter(Boolean).join("\n");
         return { code: u.code || "—", type: (u.typeI18n && u.typeI18n[this.state.lang]) || u.type || "", facts, price: u.price ? u.price + " " + t.mb : "", stLabel: t["st" + st[0].toUpperCase() + st.slice(1)], stBg: st === "available" ? "#2e8b57" : st === "reserved" ? "#d19a1d" : "#b3261e", op: st === "sold" ? "0.6" : "1" };
       }) : [],
+      thanksText: this.state.mode === "agent" && this.state.agent ? t.thanksAgent : t.thanks,
+      isAgent: !!this.state.agent, showAgentLink: !this.state.agent && !this.state.acctIn,
+      formTitle: this.state.mode === "agent" && this.state.agent ? t.agentTitle : t.visitTitle, formHint: this.state.mode === "agent" && this.state.agent ? t.agentHint : t.visitHint,
+      nameLabel: this.state.mode === "agent" && this.state.agent ? t.agentName : t.fName,
+      modeCust: () => this.setState({ mode: "customer" }), modeAgent: () => this.setState({ mode: "agent" }),
+      custBg: this.state.mode === "customer" ? "#7a1c29" : "#fff", custFg: this.state.mode === "customer" ? "#fff" : "#7a1c29", agBg: this.state.mode === "agent" ? "#7a1c29" : "#fff", agFg: this.state.mode === "agent" ? "#fff" : "#7a1c29",
       f: this.state.f, sent: this.state.sent, notSent: !this.state.sent, formErr: this.state.formErr,
       sendLabel: this.state.sending ? t.sending : t.sendReq, sendBg: this.state.sending ? "#999" : "#7a1c29",
       onName: (e) => this.setState((st) => ({ f: { ...st.f, name: e.target.value } })), onPhone: (e) => this.setState((st) => ({ f: { ...st.f, phone: e.target.value } })),

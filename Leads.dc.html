@@ -68,6 +68,12 @@
         </sc-for>
       </div>
 
+      <div style="display:flex; gap:8px; margin:-8px 0 18px; flex-wrap:wrap;">
+        <sc-for list="{{ srcFilters }}" as="f" hint-placeholder-count="3">
+          <div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div>
+        </sc-for>
+      </div>
+
       <div style="display:flex; flex-direction:column; gap:10px;">
         <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
           <div style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:10px; padding:16px 18px;">
@@ -76,9 +82,14 @@
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:3px;">
                   <div style="font-size:14.5px; font-weight:700; color:oklch(28% 0.02 60);">{{ r.name }}</div>
                   <div style="{{ r.statusStyle }}">{{ r.statusLabel }}</div>
+                  <sc-if value="{{ r.hasSrc }}"><div style="{{ r.srcStyle }}">{{ r.srcLabel }}</div></sc-if>
                   <sc-if value="{{ r.isOverdue }}"><div style="background:oklch(94% 0.06 30); color:oklch(42% 0.16 30); font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:100px;">ยังไม่โทร {{ r.waitLabel }}</div></sc-if>
                 </div>
                 <div style="font-size:12.5px; color:oklch(45% 0.02 60);">{{ r.contactLabel }}</div>
+                <sc-if value="{{ r.isDup }}"><div style="background:oklch(95% 0.07 80); border:1px solid oklch(80% 0.12 80); color:oklch(38% 0.1 70); border-radius:6px; padding:7px 10px; margin-top:6px; font-size:12px; line-height:1.5;">{{ r.dupLabel }}</div></sc-if>
+                <sc-if value="{{ r.isAgentLead }}"><div style="font-size:12.5px; color:oklch(38% 0.12 250); margin-top:3px; font-weight:600;">{{ r.agentLabel }}</div></sc-if>
+                <sc-if value="{{ r.hasProject }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">โครงการ: {{ r.projectLabel }}</div></sc-if>
+                <sc-if value="{{ r.hasPref }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">📅 วันที่ขอเข้าชม: {{ r.prefLabel }}</div></sc-if>
                 <sc-if value="{{ r.hasProperty }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">สนใจบ้าน: {{ r.propertyLabel }}</div></sc-if>
                 <div style="font-size:11.5px; color:oklch(60% 0.02 60); margin-top:2px;">เข้ามาเมื่อ {{ r.dateLabel }}</div>
                 <sc-if value="{{ r.hasMessage }}">
@@ -174,7 +185,7 @@ const STATUS_MAP = {
 class Component extends DCLogic {
   state = {
     loaded: false, allowed: false, adminRole: null, showDevBar: false,
-    leads: [], filter: "all", openNoteId: "", openChatId: "", drafts: {}, savingId: "",
+    leads: [], filter: "all", openNoteId: "", openChatId: "", srcFilter: "all", drafts: {}, savingId: "",
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
@@ -407,9 +418,15 @@ class Component extends DCLogic {
       { key: "lost", label: `⚪ ไม่สนใจ (${counts.lost})` },
     ];
 
-    const visible = this.state.filter === "all"
-      ? this.state.leads
-      : this.state.leads.filter((l) => (l.leadStatus || "new") === this.state.filter);
+    // who registered a phone number FIRST for a project owns the client (client protection); later entries with the same phone+project are flagged
+    const keyOf = (l) => { const k = String(l.phoneKey || l.phone || "").replace(/\D/g, "").replace(/^66/, "0"); return k.length >= 8 && (l.projectId || l.propertyId) ? (l.projectId || l.propertyId) + "|" + k : ""; };
+    const firstBy = {};
+    this.state.leads.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach((l) => { const k = keyOf(l); if (k && !firstBy[k]) firstBy[k] = l; });
+    const srcCount = { all: this.state.leads.length, customer: 0, agent: 0 };
+    this.state.leads.forEach((l) => { if (l.source === "agent") srcCount.agent++; else srcCount.customer++; });
+    const srcDefs = [{ key: "all", label: `ทุกที่มา (${srcCount.all})` }, { key: "customer", label: `🙋 ลูกค้าเอง (${srcCount.customer})` }, { key: "agent", label: `🤝 เอเจนต์ลงทะเบียน (${srcCount.agent})` }];
+    const byStatus = this.state.filter === "all" ? this.state.leads : this.state.leads.filter((l) => (l.leadStatus || "new") === this.state.filter);
+    const visible = this.state.srcFilter === "all" ? byStatus : byStatus.filter((l) => (this.state.srcFilter === "agent") === (l.source === "agent"));
 
     const overdue = this.state.leads.filter((l) => !l.contacted && (l.leadStatus || "new") === "new" && (now - (l.createdAt || now)) > 2 * 3600 * 1000);
 
@@ -437,7 +454,16 @@ class Component extends DCLogic {
           style: "white-space:pre-wrap; font-size:12.5px; line-height:1.55; padding:7px 11px; border-radius:12px; max-width:92%; " + (cust ? "align-self:flex-end; background:oklch(22% 0.02 60); color:oklch(97% 0.01 80);" : "align-self:flex-start; background:oklch(93% 0.012 75); color:oklch(25% 0.02 60);"),
         };
       });
+      const first = firstBy[keyOf(l)];
+      const isDup = !!first && first.id !== l.id;
+      const ownerName = first ? (first.source === "agent" ? ("เอเจนต์ " + (first.agentName || "-")) : "ลูกค้านัดเอง") : "";
       return {
+        isAgentLead: l.source === "agent", agentLabel: l.source === "agent" ? ("🤝 เอเจนต์: " + (l.agentName || "-") + (l.agentPhone ? " · " + l.agentPhone : "")) : "",
+        srcLabel: l.source === "agent" ? "เอเจนต์ลงทะเบียน" : (l.type === "project-viewing" ? "ลูกค้านัดชม" : ""),
+        srcStyle: "font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:100px; background:" + (l.source === "agent" ? "oklch(93% 0.05 250); color:oklch(38% 0.12 250);" : "oklch(94% 0.05 150); color:oklch(36% 0.1 150);"),
+        hasSrc: l.source === "agent" || l.type === "project-viewing",
+        hasProject: !!l.projectName, projectLabel: l.projectName || "", hasPref: !!l.preferredDate, prefLabel: l.preferredDate || "",
+        isDup, dupLabel: isDup ? ("⚠️ ซ้ำ — เจ้าของสิทธิ์ลูกค้าคือ " + ownerName + " (ลงทะเบียนก่อน " + fmt(first.createdAt) + ")") : "",
         hasTranscript: chatLines.length > 0,
         transcriptCount: chatLines.length,
         chatOpen: this.state.openChatId === l.id,
@@ -490,6 +516,7 @@ class Component extends DCLogic {
         style: this.state.filter === f.key ? pillOn : pillOff,
         onClick: () => this.setState({ filter: f.key }),
       })),
+      srcFilters: srcDefs.map((f) => ({ label: f.label, style: this.state.srcFilter === f.key ? pillOn : pillOff, onClick: () => this.setState({ srcFilter: f.key }) })),
       rows,
       noRows: this.state.loaded && rows.length === 0,
       emptyLabel: this.state.leads.length === 0 ? "ยังไม่มีลูกค้าติดต่อเข้ามา" : "ไม่มีลูกค้าในหมวดนี้",
