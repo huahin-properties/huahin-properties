@@ -25,8 +25,11 @@ export function loadList(doc) {
 }
 
 // Text to show for language index i.
+const LG = ["th", "en", "ru", "zh", "de", "no", "fr", "it"];
 function pick(p, field, i) {
   const th = p[field + "Th"], en = p[field + "En"];
+  const tr = p[field + "I18n"]; // AI translation made once when the admin saved (see Home Projects page)
+  if (tr && tr[LG[i]] && !(i === 0 && th) && !(i === 1 && en)) return tr[LG[i]];
   const d = (j) => defaultText(p, field, j);
   if (i === 0) return th || d(0) || en || "";
   if (i === 1) return en || d(1) || th || "";
