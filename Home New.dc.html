@@ -372,7 +372,7 @@ class Component extends DCLogic {
           // short admin-only build label, e.g. "V75" (running build number), also put first in the browser tab title
           const ver = window.HH_BUILD ? "V" + window.HH_BUILD : "V";
           this.setState({ adminVer: ver });
-          try { document.title = ver + " · huahin.properties"; } catch (e) {}
+          const setT = () => { try { document.title = ver + " · huahin.properties"; } catch (e) {} }; setT(); setTimeout(setT, 800); setTimeout(setT, 2500);
         }
       } catch (e) {}
       // Same rule as index.html: while the site is in maintenance mode, only someone who entered the
