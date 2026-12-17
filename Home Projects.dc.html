@@ -207,7 +207,7 @@ class Component extends DCLogic {
     const d = this._hp.defaultText;
     const f = (field, th) => { const v = (p[field + (th ? "Th" : "En")] || "").trim(); return v === d(p, field, th ? 0 : 1) ? "" : v; };
     const o = { id: p.id, name: (p.name || "").trim(), photoUrl: p.photoUrl || "", href: (p.href || "").trim(), visible: p.visible !== false,
-      mapUrl: (p.mapUrl || "").trim(), heroUrl: p.heroUrl || "", masterPlanUrl: p.masterPlanUrl || "", logoUrl: p.logoUrl || "", units: (p.units || []).filter((u) => (u.code || "").trim() || (u.type || "").trim()).map((u) => ({ code: (u.code || "").trim(), type: (u.type || "").trim(), land: String(u.land || "").trim(), area: String(u.area || "").trim(), beds: String(u.beds || "").trim(), baths: String(u.baths || "").trim(), price: String(u.price || "").trim(), status: u.status || "available" })), gallery: (p.gallery || []).filter(Boolean), docs: (p.docs || []).filter((x) => x && x.url).map((x) => ({ title: x.title || "", url: x.url })) };
+      mapUrl: (p.mapUrl || "").trim(), heroUrl: p.heroUrl || "", masterPlanUrl: p.masterPlanUrl || "", masterPlanAt: p.masterPlanAt || 0, logoUrl: p.logoUrl || "", units: (p.units || []).filter((u) => (u.code || "").trim() || (u.type || "").trim()).map((u) => ({ code: (u.code || "").trim(), type: (u.type || "").trim(), land: String(u.land || "").trim(), area: String(u.area || "").trim(), beds: String(u.beds || "").trim(), baths: String(u.baths || "").trim(), price: String(u.price || "").trim(), status: u.status || "available" })), gallery: (p.gallery || []).filter(Boolean), docs: (p.docs || []).filter((x) => x && x.url).map((x) => ({ title: x.title || "", url: x.url })) };
     this._hp.FIELDS.forEach((k) => { o[k + "Th"] = f(k, true); o[k + "En"] = f(k, false); });
     this._hp.FIELDS.forEach((k) => { if (p[k + "I18n"]) { o[k + "I18n"] = p[k + "I18n"]; o[k + "Src"] = p[k + "Src"] || ""; } });
     if (p.key) { o.key = p.key; o.photoDefault = p.photoDefault || ""; o.alt = p.alt || ""; }
@@ -355,7 +355,7 @@ class Component extends DCLogic {
     this.setState({ busy: true, msg: "⏳ กำลังบันทึก… อย่าเพิ่งปิดหน้านี้", msgKind: "info" });
     try {
       const list = [];
-      const urls = {}; const heroNow = {}; const planNow = {}; const logoNow = {};
+      const urls = {}; const heroNow = {}; const planNow = {}; const planAt = {}; const logoNow = {};
       for (const p of this.state.list) {
         let photoUrl = p.photoUrl || "";
         const pend = this.state.pending[p.id];
@@ -367,10 +367,10 @@ class Component extends DCLogic {
         let heroUrl = p.heroUrl || "";
         if (this.state.pendingHero[p.id]) { heroUrl = await this._fb.uploadHomeProjectPhoto(p.id + "-hero", this.state.pendingHero[p.id]); heroNow[p.id] = heroUrl; }
         let masterPlanUrl = p.masterPlanUrl || "";
-        if (this.state.pendingPlan[p.id]) { masterPlanUrl = await this._fb.uploadHomeProjectPhoto(p.id + "-plan", this.state.pendingPlan[p.id]); planNow[p.id] = masterPlanUrl; }
+        if (this.state.pendingPlan[p.id]) { masterPlanUrl = await this._fb.uploadHomeProjectPhoto(p.id + "-plan", this.state.pendingPlan[p.id]); planNow[p.id] = masterPlanUrl; planAt[p.id] = Date.now(); }
         let logoUrl = p.logoUrl || "";
         if (this.state.pendingLogo[p.id]) { logoUrl = await this._fb.uploadHomeProjectPhoto(p.id + "-logo", this.state.pendingLogo[p.id]); logoNow[p.id] = logoUrl; }
-        const q = await this.withTranslations({ ...p, photoUrl, heroUrl, masterPlanUrl, logoUrl, gallery, docs });
+        const q = await this.withTranslations({ ...p, photoUrl, heroUrl, masterPlanUrl, masterPlanAt: planAt[p.id] || p.masterPlanAt || 0, logoUrl, gallery, docs });
         list.push(this.toSaved(q));
       }
       await this._fb.saveHomeProjects(list);
@@ -378,7 +378,7 @@ class Component extends DCLogic {
       const fresh = await this._fb.fetchSiteContent();
       const back = fresh.homeProjects && fresh.homeProjects.list;
       if (!back || back.length !== list.length || back.some((b, k) => b.id !== list[k].id)) throw new Error("บันทึกแล้วแต่อ่านกลับไม่ตรง");
-      this.setState((s) => ({ busy: false, dirty: false, pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, pendingLogo: {}, list: s.list.map((p) => ({ ...p, gallery: galleryNow[p.id] || p.gallery, docs: docsNow[p.id] || p.docs, ...(heroNow[p.id] ? { heroUrl: heroNow[p.id] } : {}), ...(planNow[p.id] ? { masterPlanUrl: planNow[p.id] } : {}), ...(logoNow[p.id] ? { logoUrl: logoNow[p.id] } : {}), ...(urls[p.id] ? { photoUrl: urls[p.id] } : {}) })),
+      this.setState((s) => ({ busy: false, dirty: false, pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, pendingLogo: {}, list: s.list.map((p) => ({ ...p, gallery: galleryNow[p.id] || p.gallery, docs: docsNow[p.id] || p.docs, ...(heroNow[p.id] ? { heroUrl: heroNow[p.id] } : {}), ...(planNow[p.id] ? { masterPlanUrl: planNow[p.id], masterPlanAt: planAt[p.id] } : {}), ...(logoNow[p.id] ? { logoUrl: logoNow[p.id] } : {}), ...(urls[p.id] ? { photoUrl: urls[p.id] } : {}) })),
         msg: "✅ บันทึกแล้ว และตรวจยืนยันในระบบแล้ว — หน้าแรกจะแสดงตามนี้ (เปิดหน้าแรกใหม่ หรือรอ 1–2 นาที)", msgKind: "ok" }));
     } catch (e) {
       console.warn("save failed", e);
@@ -407,7 +407,7 @@ class Component extends DCLogic {
       logoImg: this.state.pendingLogo[p.id] || p.logoUrl || "", hasLogo: !!(this.state.pendingLogo[p.id] || p.logoUrl), noLogo: !(this.state.pendingLogo[p.id] || p.logoUrl), onLogo: (e) => this.pickLogo(p.id, e.target.files && e.target.files[0]),
       logoNote: this.state.pendingLogo[p.id] ? "เลือกรูปใหม่แล้ว — กดบันทึกด้านล่าง" : "",
       planImg: this.state.pendingPlan[p.id] || p.masterPlanUrl || "", hasPlan: !!(this.state.pendingPlan[p.id] || p.masterPlanUrl), noPlan: !(this.state.pendingPlan[p.id] || p.masterPlanUrl), onPlan: (e) => this.pickPlan(p.id, e.target.files && e.target.files[0]),
-      planNote: this.state.pendingPlan[p.id] ? "เลือกรูปใหม่แล้ว — กดบันทึกด้านล่าง" : "",
+      planNote: this.state.pendingPlan[p.id] ? "เลือกรูปใหม่แล้ว — กดบันทึกด้านล่าง (ระบบจะลงวันที่อัปเดตผังให้อัตโนมัติ)" : (p.masterPlanAt ? "อัปเดตผังล่าสุด: " + new Date(p.masterPlanAt).toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" }) : ""),
       bookingTh: p.bookingTh || "", bookingEn: p.bookingEn || "", onBookingTh: (e) => this.setItem(p.id, { bookingTh: e.target.value }), onBookingEn: (e) => this.setItem(p.id, { bookingEn: e.target.value }),
       taglineTh: p.taglineTh || "", taglineEn: p.taglineEn || "", onTaglineTh: (e) => this.setItem(p.id, { taglineTh: e.target.value }), onTaglineEn: (e) => this.setItem(p.id, { taglineEn: e.target.value }),
       units: this.unitRows(p), unitCount: (p.units || []).length, addUnit: () => this.addUnit(p.id),

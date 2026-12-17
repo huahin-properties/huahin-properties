@@ -101,6 +101,7 @@
 
     <sc-if value="{{ d.masterPlan }}">
       <div class="pd-sec" style="padding-top:22px;"><a id="plan"></a><h2 class="pd-h2">{{ t.mPlan }}</h2>
+        <sc-if value="{{ planDate }}"><div style="display:inline-block; margin:-4px 0 10px; background:#fbefd3; color:#6b4a14; border:1px solid #e0b866; border-radius:999px; padding:4px 12px; font-size:12.5px; font-weight:600;">🕒 {{ planDate }}</div></sc-if>
         <div class="pd-btn pd-card" onClick="{{ openPlan }}" style="padding:8px;"><img src="{{ d.masterPlan }}" alt="{{ d.name }} master plan" loading="lazy" style="width:100%; display:block; border-radius:8px;" /><div style="text-align:center; font-size:12.5px; color:#8a7a78; margin-top:6px;">🔍 {{ t.tapZoom }}</div></div>
       </div>
     </sc-if>
@@ -258,6 +259,7 @@ const S = {
   uBaths: ["{n} ห้องน้ำ", "{n} bathrooms", "Ванных: {n}", "{n} 卫浴", "{n} Bäder", "{n} bad", "{n} salles de bains", "{n} bagni"],
   mb: ["ล้านบาท", "M THB", "млн ฿", "百万泰铢", "Mio. THB", "mill. THB", "M THB", "mln THB"],
   mPlan: ["ผังโครงการ", "Master plan", "Генплан", "总平面图", "Masterplan", "Områdeplan", "Plan masse", "Masterplan"],
+  planUpd: ["อัปเดตผังเมื่อ {d}", "Plan updated {d}", "План обновлён {d}", "平面图更新于 {d}", "Plan aktualisiert am {d}", "Plan oppdatert {d}", "Plan mis à jour le {d}", "Piano aggiornato il {d}"],
   mBooking: ["เงื่อนไขการจอง", "Booking terms", "Условия брони", "预订条件", "Buchungsbedingungen", "Bookingvilkår", "Conditions de réservation", "Condizioni di prenotazione"],
   mMap: ["แผนที่", "Map", "Карта", "地图", "Karte", "Kart", "Carte", "Mappa"],
   mAsk: ["ถามข้อมูล", "Ask", "Вопрос", "咨询", "Fragen", "Spør", "Question", "Chiedi"],
@@ -355,6 +357,7 @@ class Component extends DCLogic {
       hasUnits: !!(d && d.units.length),
       hasBooking: !!(d && d.booking), bookingLines: d && d.booking ? d.booking.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) : [],
       remainText: d && d.units.length ? t.remain.replace("{a}", d.units.filter((u) => (u.status || "available") === "available").length).replace("{n}", d.units.length) : "",
+      planDate: d && d.masterPlan && d.masterPlanAt ? t.planUpd.replace("{d}", (() => { try { return new Date(d.masterPlanAt).toLocaleDateString({ th: "th-TH", en: "en-GB", ru: "ru-RU", zh: "zh-CN", de: "de-DE", no: "nb-NO", fr: "fr-FR", it: "it-IT" }[this.state.lang] || "en-GB", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; } })()) : "",
       openPlan: () => this.setState({ box: d.masterPlan }),
       askNow: () => this.sendAsk(), onAskKey: (e) => { if (e.key === "Enter") { e.preventDefault(); this.setState({ chatInput: e.target.value }, () => this.sendAsk()); } },
       quick: [t.q1, t.q2, t.q3].map((label) => ({ label, go: () => this.setState({ chatInput: label }, () => this.sendAsk()) })),
