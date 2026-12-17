@@ -1011,6 +1011,7 @@ class Component extends DCLogic {
   }
 
   renderVals() {
+    const visitorPrev = (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })(); // admin "view as visitor" switch
     window.__hhWelcomeOpen = !!this.state.showWelcome;
     const gateVals = {
       showDevBar: this.state.showDevBar,
@@ -1233,9 +1234,9 @@ class Component extends DCLogic {
       t: tMerged,
       w,
       showWelcome: this.state.showWelcome, welcomeDismissing: this.state.welcomeDismissing,
-      welcomeLoginLabel: this.state.welcomeIsAdmin ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[0] : this.state.isLoggedIn ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[1] : t.login_signup,
-      welcomeLoginHref: this.state.welcomeIsAdmin ? "Admin Dashboard.dc.html" : this.state.personHref,
-      welcomeShowLogout: !!(this.state.welcomeIsAdmin || this.state.isLoggedIn),
+      welcomeLoginLabel: (this.state.welcomeIsAdmin && !visitorPrev) ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[0] : (this.state.isLoggedIn && !visitorPrev) ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[1] : t.login_signup,
+      welcomeLoginHref: (this.state.welcomeIsAdmin && !visitorPrev) ? "Admin Dashboard.dc.html" : visitorPrev ? "Agent Signup.dc.html" : this.state.personHref,
+      welcomeShowLogout: !visitorPrev && !!(this.state.welcomeIsAdmin || this.state.isLoggedIn),
       onWelcomeLogout: () => { try { this._fb.logoutAdmin(); } catch (e) {} try { localStorage.removeItem("hhWelcomeSeenDate"); localStorage.removeItem("hh_site_bypass"); } catch (e) {} setTimeout(() => { window.location.href = "index.html"; }, 400); },
       onWelcomeMarkSeen: () => this.markWelcomeSeen(),
       welcomeOpacity: this.state.welcomeDismissing ? 0 : 1,
@@ -1311,8 +1312,8 @@ class Component extends DCLogic {
       onWelcomeDismiss: () => this.dismissWelcome(),
       lang,
       personHref: this.state.personHref,
-      isLoggedIn: this.state.isLoggedIn,
-      showSignupBtn: !this.state.isLoggedIn,
+      isLoggedIn: this.state.isLoggedIn && !visitorPrev,
+      showSignupBtn: !(this.state.isLoggedIn && !visitorPrev),
       onLogout: () => { this._fb.logoutAdmin(); window.location.reload(); },
       isDesktopNav: !this.state.isMobile,
       isMobileNav: this.state.isMobile,

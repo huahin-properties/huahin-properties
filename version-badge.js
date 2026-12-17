@@ -4,8 +4,8 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.17-7";
-  var BUILD = 78; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
+  var VERSION = "v2026.12.17-9";
+  var BUILD = 80; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; window.HH_BUILD = BUILD; } catch (e) {}
@@ -38,11 +38,61 @@
       document.body.appendChild(d);
     } catch (e) {}
   }
+  // ADMIN-ONLY "view as visitor" switch: a floating button on every public page. It stores hh_visitor_preview in this browser and reloads;
+  // pages that know about it then hide their admin-only extras (build label, admin login bar...) so the owner sees what outsiders see.
+  var PUBLIC_PAGES = /(^|\/)(index\.html|Home\.dc\.html|Home(%20| )New\.dc\.html|Search(%20| )Results\.dc\.html|Property(%20| )Details\.dc\.html|About\.dc\.html|Contact\.dc\.html|Sell\.dc\.html|Agent(%20| )Profile\.dc\.html|Agent(%20| )Signup\.dc\.html|Collection(%20| )View\.dc\.html|Owner(%20| )Submission\.dc\.html|Advertise\.dc\.html|SEO(%20| )Landing(%20| )Pages\.dc\.html|customer-space\.html|resources\.html)?$/i;
+  function visitorOn() { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } }
+  function addVisitorToggle() {
+    try {
+      if (document.getElementById("hh-visitor-toggle") || !document.body) return;
+      if (!PUBLIC_PAGES.test(window.location.pathname || "/")) return;
+      var on = visitorOn();
+      var d = document.createElement("div");
+      d.id = "hh-visitor-toggle";
+      d.setAttribute("role", "button");
+      d.textContent = on ? "\uD83D\uDC41 กำลังดูแบบคนนอก — แตะเพื่อกลับเป็นแอดมิน" : "\uD83D\uDC41 ดูแบบคนนอก";
+      d.style.cssText = "position:fixed;left:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:2147483500;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 13px;border-radius:999px;background:#222;color:#fff;border:2px solid #f2c86a;font:600 12px/1.25 'Prompt','Work Sans',system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;";
+      // Draggable (touch or mouse) so it can be moved off any text it covers; the spot is remembered. A tap without moving switches the mode.
+      var pos = null;
+      try { pos = JSON.parse(localStorage.getItem("hh_visitor_pos") || "null"); } catch (e) {}
+      function place(x, y) {
+        var w = d.offsetWidth || 120, h = d.offsetHeight || 34;
+        x = Math.max(4, Math.min(window.innerWidth - w - 4, x)); y = Math.max(4, Math.min(window.innerHeight - h - 4, y));
+        d.style.left = x + "px"; d.style.top = y + "px"; d.style.bottom = "auto"; d.style.right = "auto";
+        return [x, y];
+      }
+      if (pos && typeof pos[0] === "number") setTimeout(function () { place(pos[0], pos[1]); }, 0);
+      d.style.touchAction = "none"; d.style.userSelect = "none"; d.style.webkitUserSelect = "none";
+      var sx = 0, sy = 0, ox = 0, oy = 0, moved = false, down = false;
+      d.addEventListener("pointerdown", function (e) {
+        down = true; moved = false; sx = e.clientX; sy = e.clientY;
+        var r = d.getBoundingClientRect(); ox = r.left; oy = r.top;
+        try { d.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      d.addEventListener("pointermove", function (e) {
+        if (!down) return;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (!moved && Math.abs(dx) + Math.abs(dy) < 8) return;
+        moved = true; place(ox + dx, oy + dy);
+      });
+      d.addEventListener("pointerup", function () {
+        if (!down) return; down = false;
+        if (moved) { try { var r = d.getBoundingClientRect(); localStorage.setItem("hh_visitor_pos", JSON.stringify([r.left, r.top])); } catch (e) {} return; }
+        try { localStorage.setItem("hh_visitor_preview", on ? "0" : "1"); } catch (e) {}
+        window.location.reload();
+      });
+      d.addEventListener("pointercancel", function () { down = false; });
+      var st = document.createElement("style");
+      st.textContent = "@media print{#hh-visitor-toggle{display:none!important}}";
+      document.head.appendChild(st);
+      document.body.appendChild(d);
+    } catch (e) {}
+  }
   function adminOnlyBadge() {
     try {
       if (/[?&]nover=1(&|$)/.test(window.location.search)) return;
       import("./firebase-client.js").then(function (fb) {
-        return fb.onAdminAuthReady().then(function () { if (fb.isAdminAuthed()) addBadge(); });
+        return fb.onAdminAuthReady().then(function () { if (fb.isAdminAuthed()) { if (!visitorOn()) addBadge(); addVisitorToggle(); } });
       }).catch(function () {});
     } catch (e) {}
   }

@@ -267,6 +267,9 @@
       <div style="text-align:center; font-size:11px; color:#dbbfb6; padding-top:16px;">{{ t.copy }}</div>
     </div>
   </div>
+
+    </div>
+  </sc-if>
 </div>
 
 <script type="text/x-dc" data-dc-script>
@@ -362,7 +365,7 @@ const LAND_PRICES = ["6.0 MB", "2.5 MB", "5.5 MB"];
 const LAND_LOCS = ["Soi 88", "Thap Tai", "Hin Lek Fai"];
 
 class Component extends DCLogic {
-  state = { lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "" };
+  state = { lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, asVisitor: (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })() };
 
   async componentDidMount() {
     this._onLang = (e) => { const l = (e && e.detail) || (() => { try { return localStorage.getItem("hh_lang") || "th"; } catch (x) { return "th"; } })(); if (LG.indexOf(l) >= 0) this.setState({ lang: l }); };
@@ -383,8 +386,9 @@ class Component extends DCLogic {
             if (m) build = Number(m[1]);
           } catch (e) {}
           const ver = build ? "V" + build : "V?";
-          this.setState({ adminVer: ver });
-          const setT = () => { try { document.title = ver + " · huahin.properties"; } catch (e) {} }; setT(); setTimeout(setT, 800); setTimeout(setT, 2500);
+          this._ver = ver;
+          this.setState({ adminVer: ver, isAdmin: true });
+          this._applyTitle();
         }
       } catch (e) {}
       // Same rule as index.html: while the site is in maintenance mode, only someone who entered the
@@ -402,6 +406,11 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { window.removeEventListener("langchange", this._onLang); }
 
+  // Admin-only: the browser tab title carries the build number, unless "view as visitor" is on.
+  _applyTitle() {
+    const set = () => { try { document.title = (this._ver && !this.state.asVisitor ? this._ver + " · " : "") + (this.state.asVisitor || !this._ver ? "huahin.properties — Hua Hin Property" : "huahin.properties"); } catch (e) {} };
+    set(); setTimeout(set, 800); setTimeout(set, 2500);
+  }
   async pickLang(l) {
     this.setState({ lang: l, langOpen: false });
     try { const mod = await import("./data.js"); mod.setLang(l); } catch (e) { try { localStorage.setItem("hh_lang", l); } catch (x) {} }
@@ -432,7 +441,7 @@ class Component extends DCLogic {
     const chips = [["chip1", "Search%20Results.dc.html?q=M36"], ["chip2", "Search%20Results.dc.html?q=Pyne"], ["chip3", "#owner"], ["chip4", "#land"]].map(([k, href]) => ({ label: T[k], href }));
     const heroImg = this.state.heroUrl || "home-new/proj-pyne.jpg";
     return {
-      curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: this.state.adminVer,
+      curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: (this.state.isAdmin && !this.state.asVisitor) ? this.state.adminVer : "",
       toggleLang: () => this.setState((st) => ({ langOpen: !st.langOpen })),
       langList: LG.map((l) => ({ name: FLAGS[l][0], flag: FLAGS[l][1], bg: l === LG[i] ? "#f4ece4" : "#fff", pick: () => this.pickLang(l) })),
       t: T, navItems, resales, lands, agentBoxes, chips,
