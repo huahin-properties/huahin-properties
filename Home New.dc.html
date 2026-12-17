@@ -440,12 +440,13 @@ const LOCS = [
   ["หินเหล็กไฟ", "Hin Lek Fai", "Хин Лек Фай", "欣勒法伊", "Hin Lek Fai", "Hin Lek Fai", "Hin Lek Fai", "Hin Lek Fai"],
 ];
 
+const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 class Component extends DCLogic {
   state = { hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })() };
 
   async componentDidMount() {
     try { this._seoTitle = document.title; } catch (e) {}
-    import("./home-projects.js").then((m) => this.setState({ hp: m })).catch((e) => console.warn("home-projects load failed", e));
+    freshKey().then((k) => import("./home-projects.js?v=" + k)).then((m) => this.setState({ hp: m })).catch((e) => console.warn("home-projects load failed", e));
     this._onLang = (e) => { const l = (e && e.detail) || (() => { try { return localStorage.getItem("hh_lang") || "th"; } catch (x) { return "th"; } })(); if (LG.indexOf(l) >= 0) this.setState({ lang: l }); };
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
     window.addEventListener("langchange", this._onLang);

@@ -88,14 +88,14 @@
         <sc-for list="{{ p.docs }}" as="dc" hint-placeholder-count="0">
           <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;"><div style="flex-shrink:0;">{{ dc.icon }}</div><input class="hp-in" value="{{ dc.title }}" onChange="{{ dc.onTitle }}" /><div class="hp-btn" onClick="{{ dc.remove }}" style="width:44px; height:44px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border:1.5px solid #b3261e; color:#b3261e; border-radius:10px;">✖</div></div>
         </sc-for>
-        <div style="position:relative; display:inline-block; padding:11px 16px; border:1.5px solid #7a1c29; color:#7a1c29; border-radius:10px; font-weight:600; font-size:14px; margin-bottom:6px;">📎 เพิ่มเอกสาร<input type="file" accept=".pdf,image/*" multiple onChange="{{ p.onDocs }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
+        <div style="position:relative; display:inline-block; padding:11px 16px; border:1.5px solid #7a1c29; color:#7a1c29; border-radius:10px; font-weight:600; font-size:14px; margin-bottom:6px;">📎 เพิ่มเอกสาร<input type="file" accept=".pdf,image/*" ref="{{ p.multiRef }}" onChange="{{ p.onDocs }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
         <label class="hp-lbl">รูปแกลเลอรี ({{ p.galleryCount }} รูป) — แตะ ✖ เพื่อเอาออก</label>
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <sc-for list="{{ p.gallery }}" as="g" hint-placeholder-count="0">
             <div style="position:relative; width:84px; height:62px; border-radius:6px; overflow:hidden; background:#eee;"><img src="{{ g.src }}" alt="" style="width:100%; height:100%; object-fit:cover;" /><div class="hp-btn" onClick="{{ g.remove }}" style="position:absolute; top:0; right:0; background:rgba(0,0,0,.65); color:#fff; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:13px;">✖</div></div>
           </sc-for>
         </div>
-        <div style="position:relative; display:inline-block; padding:11px 16px; border:1.5px solid #7a1c29; color:#7a1c29; border-radius:10px; font-weight:600; font-size:14px;">➕ เพิ่มรูปแกลเลอรี (เลือกได้หลายรูป)<input type="file" accept="image/*" multiple onChange="{{ p.onGallery }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
+        <div style="position:relative; display:inline-block; padding:11px 16px; border:1.5px solid #7a1c29; color:#7a1c29; border-radius:10px; font-weight:600; font-size:14px;">➕ เพิ่มรูปแกลเลอรี (เลือกได้หลายรูป)<input type="file" accept="image/*" ref="{{ p.multiRef }}" onChange="{{ p.onGallery }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
 
         <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
           <div class="hp-btn" onClick="{{ p.toggleVisible }}" style="flex:1; min-width:120px; text-align:center; padding:12px; border:1.5px solid #7a1c29; color:#7a1c29; border-radius:10px; font-weight:600; font-size:14px;">{{ p.visLabel }}</div>
@@ -115,15 +115,17 @@
 </x-dc>
 
 <script type="text/x-dc" data-dc-script>
+const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 class Component extends DCLogic {
   state = { loading: true, list: [], pending: {}, pendingGallery: {}, pendingDocs: {}, delId: "", msg: "", msgKind: "", busy: false, dirty: false };
 
   async componentDidMount() {
-    const fb = await import("./firebase-client.js?v=" + Date.now());
+    const key = await freshKey();
+    const fb = await import("./firebase-client.js?v=" + key);
     await fb.onAdminAuthReady();
     if (!fb.requireAdminAuth()) return;
     this._fb = fb;
-    this._hp = await import("./home-projects.js?v=" + Date.now());
+    this._hp = await import("./home-projects.js?v=" + key);
     let doc = null;
     try { const sc = await fb.fetchSiteContent(); doc = sc.homeProjects || null; } catch (e) { console.warn(e); }
     const list = this._hp.loadList(doc).map((p) => this.toForm(p));
@@ -216,7 +218,7 @@ class Component extends DCLogic {
     } catch (e) { this.setState({ msg: "❌ อ่านรูปบางรูปไม่ได้ ลองเลือกใหม่", msgKind: "err" }); }
   }
   removeGallery(id, kind, idx) {
-    if (kind === "saved") { const p = this.state.list.find((x) => x.id === id); this.setItem(id, { gallery: (p.gallery || []).filter((_, k) => k !== idx) }); }
+    if (kind === "saved") { const p = this.state.list.find((x) => x.id === id); this.setItem(id, { gallery: (p.gallery || []).filter((_, k) => k !== idx) }); this.setState({ msg: "ลบรูปออกจากรายการแล้ว — กด \"บันทึกทั้งหมด\" เพื่อยืนยัน", msgKind: "info" }); }
     else this.setState((s) => ({ dirty: true, pendingGallery: { ...s.pendingGallery, [id]: (s.pendingGallery[id] || []).filter((_, k) => k !== idx) } }));
   }
 
@@ -266,6 +268,7 @@ class Component extends DCLogic {
       onMapUrl: (e) => this.setItem(p.id, { mapUrl: e.target.value }),
       galleryCount: (p.gallery || []).length + (this.state.pendingGallery[p.id] || []).length,
       gallery: [...(p.gallery || []).map((src, k) => ({ src, remove: () => this.removeGallery(p.id, "saved", k) })), ...(this.state.pendingGallery[p.id] || []).map((src, k) => ({ src, remove: () => this.removeGallery(p.id, "pending", k) }))],
+      multiRef: (el) => { if (el) el.multiple = true; },   // the page builder drops a plain "multiple" attribute, so set it in code
       onGallery: (e) => this.pickGallery(p.id, e.target.files),
       docs: this.docRows(p), onDocs: (e) => this.pickDocs(p.id, e.target.files),
       name: p.name || "", badgeTh: p.badgeTh || "", badgeEn: p.badgeEn || "", specsTh: p.specsTh || "", specsEn: p.specsEn || "",

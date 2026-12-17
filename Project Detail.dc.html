@@ -152,6 +152,7 @@
 </x-dc>
 
 <script type="text/x-dc" data-dc-script>
+const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 const LG = ["th", "en", "ru", "zh", "de", "no", "fr", "it"];
 const S = {
   visitBtn: ["นัดหมายชมโครงการ", "Book a viewing", "Записаться на просмотр", "预约参观", "Besichtigung buchen", "Bestill visning", "Réserver une visite", "Prenota una visita"],
@@ -192,13 +193,14 @@ class Component extends DCLogic {
 
   async componentDidMount() {
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
-    const fb = await import("./firebase-client.js");
+    const key = await freshKey();
+    const fb = await import("./firebase-client.js?v=" + key);
     // site maintenance gate: only visitors with the site password / admins see this page, same as the home page
     try {
       await fb.onAdminAuthReady();
       if (!fb.hasSiteBypass() && !fb.isAdminAuthed() && (await fb.fetchMaintenanceMode())) { window.location.replace("index.html"); return; }
     } catch (e) {}
-    const hp = await import("./home-projects.js");
+    const hp = await import("./home-projects.js?v=" + key);
     let doc = null;
     try { const sc = await fb.fetchSiteContent(); doc = sc.homeProjects || null; } catch (e) {}
     this.setState({ hp, doc, loading: false });
@@ -217,7 +219,7 @@ class Component extends DCLogic {
     if (!f.name.trim() || !f.phone.trim()) { this.setState({ formErr: S.needFields[i] }); return; }
     this.setState({ sending: true, formErr: "" });
     try {
-      const fb = await import("./firebase-client.js");
+      const fb = await import("./firebase-client.js?v=" + (await freshKey()));
       await fb.saveLead({ name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), message: (f.msg || "").trim(), type: "project-viewing", projectId: d ? d.id : "", projectName: d ? d.name : "", preferredDate: f.date || "", lang: this.state.lang, propertyId: null });
       this.setState({ sending: false, sent: true });
     } catch (e) { console.warn("lead failed", e); this.setState({ sending: false, formErr: S.failSend[i] }); }
@@ -236,7 +238,7 @@ class Component extends DCLogic {
     const msgs = [...this.state.chatMsgs, { role: "user", content: text }];
     this.setState({ chatMsgs: msgs, chatInput: "", chatBusy: true, userCount: this.state.userCount + 1 });
     try {
-      const fb = await import("./firebase-client.js");
+      const fb = await import("./firebase-client.js?v=" + (await freshKey()));
       const reply = await fb.askProjectAssistant(this.systemPrompt(d), msgs.slice(-10));
       this.setState((s) => ({ chatBusy: false, chatMsgs: [...s.chatMsgs, { role: "assistant", content: reply || S.aiErr[i] }] }));
     } catch (e) { this.setState((s) => ({ chatBusy: false, chatMsgs: [...s.chatMsgs, { role: "assistant", content: S.aiErr[i] }] })); }
