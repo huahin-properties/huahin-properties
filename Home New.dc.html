@@ -102,6 +102,14 @@
           <div style="font-size:14px; font-weight:600; color:#f2c86a;">{{ menuAccLabel }}</div>
           <sc-if value="{{ acctIn }}"><div style="font-size:11px; color:#e7c9bf; font-weight:300;">● {{ t.accAs }}: {{ acctEmail }} ({{ roleLabel }})</div></sc-if>
         </a>
+        <sc-if value="{{ acctIn }}">
+          <div style="display:flex; flex-direction:column; gap:2px; padding:2px 0 6px; border-top:1px solid rgba(255,255,255,.18); margin-top:4px;">
+            <div style="font-size:11px; color:#e7c9bf; padding:8px 4px 2px; letter-spacing:.04em;">{{ t.qTitle }}</div>
+            <sc-for list="{{ quick }}" as="q" hint-placeholder-count="4">
+              <a href="{{ q.href }}" style="display:block; padding:9px 4px; color:#fff; font-size:14px; font-weight:500;">{{ q.icon }} {{ q.label }}</a>
+            </sc-for>
+          </div>
+        </sc-if>
       </div>
       <a class="hn-line hn-btn" href="https://line.me/R/ti/p/@huahin.properties" target="_blank" style="margin-left:auto; flex-shrink:0; border:1.5px solid #d9a441; color:#fff; border-radius:10px; padding:7px 12px; font-size:11.5px; font-weight:500; text-align:center; line-height:1.35; width:176px; box-sizing:border-box;">{{ t.lineBtn }}</a>
       <div class="hn-burger hn-btn" onClick="{{ toggleMenu }}" aria-label="Menu" style="margin-left:auto; width:44px; height:44px; min-width:44px; flex-shrink:0; box-sizing:border-box; border:1.5px solid #d9a441; border-radius:12px; align-items:center; justify-content:center; cursor:pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
@@ -404,6 +412,13 @@ const D = {
   footFb: ["Facebook Group 100,000+ members", "Facebook Group 100,000+ members", "Группа в Facebook: 100 000+ участников", "Facebook 群组 100,000+ 成员", "Facebook-Gruppe mit 100.000+ Mitgliedern", "Facebook-gruppe med 100 000+ medlemmer", "Groupe Facebook de 100 000+ membres", "Gruppo Facebook con oltre 100.000 membri"],
   accIn: ["เข้าสู่ระบบ", "Log in", "Войти", "登录", "Anmelden", "Logg inn", "Se connecter", "Accedi"],
   accMenuIn: ["เข้าสู่ระบบ / สมัครสมาชิก", "Log in / Sign up", "Войти / Регистрация", "登录 / 注册", "Anmelden / Registrieren", "Logg inn / Registrer deg", "Connexion / Inscription", "Accedi / Registrati"],
+  qTitle: ["ห้องทำงานหลังบ้าน", "Back office", "Рабочие разделы", "后台工作区", "Arbeitsbereiche", "Arbeidsrom", "Espaces de travail", "Aree di lavoro"],
+  qDash: ["แดชบอร์ด", "Dashboard", "Панель управления", "控制面板", "Dashboard", "Dashbord", "Tableau de bord", "Dashboard"],
+  qAi: ["เพิ่มบ้านด้วย AI", "Add listing with AI", "Добавить объект с ИИ", "AI 快速添加房源", "Objekt mit KI hinzufügen", "Legg til bolig med KI", "Ajouter un bien avec l'IA", "Aggiungi immobile con l'IA"],
+  qOwn: ["เจ้าของ / ผู้เช่า / ผู้ซื้อ", "Owners / tenants / buyers", "Владельцы / арендаторы / покупатели", "业主 / 租客 / 买家", "Eigentümer / Mieter / Käufer", "Eiere / leietakere / kjøpere", "Propriétaires / locataires / acheteurs", "Proprietari / inquilini / acquirenti"],
+  qApp: ["อนุมัติประกาศ", "Listing approvals", "Одобрение объявлений", "房源审核", "Inserate freigeben", "Godkjenn annonser", "Validation des annonces", "Approvazione annunci"],
+  qMine: ["ประกาศของฉัน", "My listings", "Мои объявления", "我的房源", "Meine Inserate", "Mine annonser", "Mes annonces", "I miei annunci"],
+  qBill: ["แพ็กเกจและการชำระเงิน", "Plan & billing", "Тариф и оплата", "套餐与付款", "Tarif & Zahlung", "Abonnement og betaling", "Forfait et facturation", "Piano e pagamenti"],
   accOut: ["ออกจากระบบ", "Log out", "Выйти", "退出登录", "Abmelden", "Logg ut", "Se déconnecter", "Esci"],
   accSignup: ["สมัครสมาชิก", "Sign up", "Регистрация", "注册", "Registrieren", "Registrer deg", "S'inscrire", "Registrati"],
   accEmail: ["อีเมล", "Email", "Эл. почта", "邮箱", "E-Mail", "E-post", "E-mail", "Email"],
@@ -562,6 +577,10 @@ class Component extends DCLogic {
       accBg: loggedIn ? "#fff" : "transparent", accFg: loggedIn ? "#7a1c29" : "#fff",
       accTitle: loggedIn ? T.accAs + ": " + this.state.acctEmail : T.accIn,
       menuAccLabel: loggedIn ? "👤 " + T.accOut : "👤 " + T.accMenuIn,
+      quick: (isAdminRole
+        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"]]
+        : [["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["💳", "qBill", "Lister%20Billing.dc.html"]]
+      ).map(([icon, k, href]) => ({ icon, label: T[k], href })),
       dashHref: isAdminRole ? "Admin%20Dashboard.dc.html" : "Lister%20Dashboard.dc.html",
       dashLabel: isAdminRole ? T.accGoAdmin : T.accGoMember,
       openAcc: () => this.setState({ accOpen: true, accErr: "", menuOpen: false }),
