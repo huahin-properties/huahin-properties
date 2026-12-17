@@ -268,6 +268,38 @@
     </div>
   </sc-if>
 
+  <sc-if value="{{ bookView }}">
+    <div style="position:fixed; inset:0; z-index:170; background:rgba(20,8,8,.6); display:flex; align-items:flex-end; justify-content:center;">
+      <div style="background:#faf5ee; width:100%; max-width:560px; max-height:92%; border-radius:18px 18px 0 0; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#741925; color:#fff;"><div style="font-size:15.5px; font-weight:700;">📅 {{ formTitle }}</div><div class="pd-btn" onClick="{{ closeBook }}" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:16px;">✖</div></div>
+        <div style="overflow-y:auto; padding:14px 16px 20px;">
+          <div style="display:flex; align-items:center; gap:10px; background:#fbf3e0; border:1.5px solid #d9a441; border-radius:12px; padding:10px 12px; margin-bottom:12px;">
+            <img src="{{ bk.photo }}" alt="" style="width:56px; height:44px; object-fit:cover; border-radius:8px; flex-shrink:0;" />
+            <div style="min-width:0;"><div style="font-size:11.5px; color:#8a6a1a;">🔒 {{ t.lockedUnit }}</div><div style="font-size:16px; font-weight:700; color:#7a1c29;">{{ bk.code }} <span style="font-size:13px; font-weight:500; color:#5a4a48;">{{ bk.type }}</span></div></div>
+          </div>
+          <sc-if value="{{ isAgent }}"><div style="display:flex; gap:8px; margin-bottom:10px;">
+            <div class="pd-btn" onClick="{{ modeCust }}" style="flex:1; text-align:center; padding:10px 6px; border-radius:10px; font-size:13px; font-weight:600; border:1.5px solid #7a1c29; background:{{ custBg }}; color:{{ custFg }};">{{ t.modeCust }}</div>
+            <div class="pd-btn" onClick="{{ modeAgent }}" style="flex:1; text-align:center; padding:10px 6px; border-radius:10px; font-size:13px; font-weight:600; border:1.5px solid #7a1c29; background:{{ agBg }}; color:{{ agFg }};">{{ t.modeAgent }}</div>
+          </div></sc-if>
+          <sc-if value="{{ showAgentLink }}"><a href="Agent%20Signup.dc.html" class="pd-btn" style="display:block; margin-bottom:10px; font-size:13px; color:#7a1c29; text-decoration:underline;">{{ t.agentLink }}</a></sc-if>
+          <sc-if value="{{ sent }}"><div style="text-align:center; padding:18px 6px; font-size:15px; line-height:1.7; color:#1b6a3a;">✅ {{ thanksText }}</div></sc-if>
+          <sc-if value="{{ notSent }}">
+            <div style="font-size:13.5px; color:#5a4a48; margin-bottom:10px; line-height:1.6;">{{ formHint }}</div>
+            <div style="display:grid; grid-template-columns:1fr; gap:10px;">
+              <input class="pd-in" placeholder="{{ nameLabel }}" value="{{ f.name }}" onChange="{{ onName }}" />
+              <input class="pd-in" placeholder="{{ t.fPhone }}" type="tel" value="{{ f.phone }}" onChange="{{ onPhone }}" />
+              <input class="pd-in" placeholder="{{ t.fEmail }}" type="email" value="{{ f.email }}" onChange="{{ onEmail }}" />
+              <div><div style="font-size:12px; color:#6a5a58; margin:0 0 4px 4px;">{{ t.dateLbl }}</div><input class="pd-in" type="date" value="{{ f.date }}" onChange="{{ onDate }}" /></div>
+              <textarea class="pd-in" rows="2" placeholder="{{ t.fMsg }}" value="{{ f.msg }}" onChange="{{ onMsg }}"></textarea>
+            </div>
+            <sc-if value="{{ formErr }}"><div style="color:#b3261e; font-size:13px; margin-top:8px;">{{ formErr }}</div></sc-if>
+            <div class="pd-btn" onClick="{{ submitForm }}" style="margin-top:12px; text-align:center; background:{{ sendBg }}; color:#fff; border-radius:10px; padding:14px; font-size:15px; font-weight:600;">{{ sendLabel }}</div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ lightbox }}">
     <div class="pd-btn" onClick="{{ closeBox }}" style="position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:200; display:flex; align-items:center; justify-content:center; padding:16px;">
       <img src="{{ lightbox }}" alt="" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:6px;" />
@@ -315,6 +347,7 @@ const S = {
   bookUnit: ["นัดชมหลังนี้", "Book a viewing of this home", "Записаться на просмотр этого дома", "预约参观此房", "Besichtigung dieses Hauses buchen", "Bestill visning av denne boligen", "Réserver une visite de cette maison", "Prenota una visita di questa casa"],
   msgUnit: ["สนใจบ้านหลัง {c} {t}", "Interested in home {c} {t}", "Интересует дом {c} {t}", "对 {c} {t} 号房感兴趣", "Interesse an Haus {c} {t}", "Interessert i bolig {c} {t}", "Intéressé par la maison {c} {t}", "Interessato alla casa {c} {t}"],
   uPrice: ["ราคา", "Price", "Цена", "价格", "Preis", "Pris", "Prix", "Prezzo"],
+  lockedUnit: ["หลังที่คุณสนใจ (ล็อกอัตโนมัติ)", "Home you are interested in (locked)", "Выбранный дом (зафиксирован)", "您感兴趣的房源（已锁定）", "Ihr gewähltes Haus (fest)", "Valgt bolig (låst)", "Maison choisie (verrouillée)", "Casa scelta (bloccata)"],
   interested: ["สนใจหลังนี้ นัดชม", "Interested — book a viewing", "Интересует — записаться", "感兴趣，预约参观", "Interesse – Termin buchen", "Interessert – bestill visning", "Intéressé — réserver", "Interessato — prenota"],
   fAll: ["ทั้งหมด", "All", "Все", "全部", "Alle", "Alle", "Tous", "Tutti"],
   stAvailable: ["ว่าง", "Available", "Свободно", "可售", "Verfügbar", "Ledig", "Disponible", "Disponibile"],
@@ -371,7 +404,7 @@ const FLAGS = {
 };
 
 class Component extends DCLogic {
-  state = { lang: "th", langOpen: false, agent: null, mode: "customer", adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", unitSel: -1, uPh: 0, chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
+  state = { lang: "th", langOpen: false, agent: null, mode: "customer", adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", unitSel: -1, uPh: 0, bookIdx: -1, chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
 
   async componentDidMount() {
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
@@ -411,11 +444,12 @@ class Component extends DCLogic {
     this.setState({ sending: true, formErr: "" });
     try {
       const fb = await import("./firebase-client.js?v=" + (await freshKey()));
+      const bu = d && this.state.bookIdx >= 0 ? d.units[this.state.bookIdx] : null;
       const phone = f.phone.trim(), ag = this.state.mode === "agent" ? this.state.agent : null;
       await fb.saveLead({ name: f.name.trim(), phone, phoneKey: phone.replace(/\D/g, "").replace(/^66/, "0"), email: f.email.trim(), message: (f.msg || "").trim(),
         type: ag ? "project-register" : "project-viewing", source: ag ? "agent" : "customer",
         ...(ag ? { agentId: ag.uid, agentName: ag.name, agentPhone: ag.phone, agentEmail: ag.email } : {}),
-        projectId: d ? d.id : "", projectName: d ? d.name : "", preferredDate: f.date || "", lang: this.state.lang, propertyId: null });
+        projectId: d ? d.id : "", projectName: d ? d.name : "", ...(bu ? { unitCode: bu.code || "", unitType: bu.type || "", message: ("[" + (bu.code || "") + "] " + (f.msg || "").trim()).trim() } : {}), preferredDate: f.date || "", lang: this.state.lang, propertyId: null });
       this.setState({ sending: false, sent: true });
     } catch (e) { console.warn("lead failed", e); this.setState({ sending: false, formErr: S.failSend[i] }); }
   }
@@ -469,13 +503,7 @@ class Component extends DCLogic {
       price: u.price ? u.price + " " + t.mb : "", desc: (u.descI18n && u.descI18n[lang]) || u.desc || "", stLabel: t["st" + st[0].toUpperCase() + st.slice(1)], stBg: st === "available" ? "#2e8b57" : st === "reserved" ? "#d19a1d" : "#b3261e" };
   }
 
-  bookUnit(idx) {
-    const d = this.detail(), u = d && d.units[idx]; if (!u) return;
-    const t = {}; const i = LG.indexOf(this.state.lang); Object.keys(S).forEach((k) => { t[k] = S[k][i]; });
-    const ty = (u.typeI18n && u.typeI18n[this.state.lang]) || u.type || "";
-    const msg = t.msgUnit.replace("{c}", u.code || "").replace("{t}", ty ? "(" + ty + ")" : "").trim();
-    this.setState((st) => ({ unitSel: -1, f: { ...st.f, msg } }), () => { try { const el = document.getElementById("visit"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} });
-  }
+  bookUnit(idx) { this.setState({ bookIdx: idx, sent: false, formErr: "" }); }
 
   renderVals() {
     const i = LG.indexOf(this.state.lang);
@@ -524,6 +552,9 @@ class Component extends DCLogic {
           bookLabel: t.bookUnit + " " + m.code, book: () => this.bookUnit(idx) };
       })(),
       closeUnit: () => this.setState({ unitSel: -1 }),
+      bookView: !!d && this.state.bookIdx >= 0 && !!d.units[this.state.bookIdx],
+      bk: (() => { if (!d || this.state.bookIdx < 0 || !d.units[this.state.bookIdx]) return {}; const m = this.unitModel(d, d.units[this.state.bookIdx], t); return { code: m.code, type: m.type, photo: m.photos[0] }; })(),
+      closeBook: () => this.setState({ bookIdx: -1 }),
       thanksText: this.state.mode === "agent" && this.state.agent ? t.thanksAgent : t.thanks,
       isAgent: !!this.state.agent, showAgentLink: !this.state.agent && !this.state.acctIn,
       formTitle: this.state.mode === "agent" && this.state.agent ? t.agentTitle : t.visitTitle, formHint: this.state.mode === "agent" && this.state.agent ? t.agentHint : t.visitHint,

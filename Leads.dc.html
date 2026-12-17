@@ -462,7 +462,7 @@ class Component extends DCLogic {
         srcLabel: l.source === "agent" ? "เอเจนต์ลงทะเบียน" : (l.type === "project-viewing" ? "ลูกค้านัดชม" : ""),
         srcStyle: "font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:100px; background:" + (l.source === "agent" ? "oklch(93% 0.05 250); color:oklch(38% 0.12 250);" : "oklch(94% 0.05 150); color:oklch(36% 0.1 150);"),
         hasSrc: l.source === "agent" || l.type === "project-viewing",
-        hasProject: !!l.projectName, projectLabel: l.projectName || "", hasPref: !!l.preferredDate, prefLabel: l.preferredDate || "",
+        hasProject: !!l.projectName, projectLabel: (l.projectName || "") + (l.unitCode ? " · " + l.unitCode : ""), hasPref: !!l.preferredDate, prefLabel: l.preferredDate || "",
         isDup, dupLabel: isDup ? ("⚠️ ซ้ำ — เจ้าของสิทธิ์ลูกค้าคือ " + ownerName + " (ลงทะเบียนก่อน " + fmt(first.createdAt) + ")") : "",
         hasTranscript: chatLines.length > 0,
         transcriptCount: chatLines.length,
