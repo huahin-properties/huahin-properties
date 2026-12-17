@@ -26,13 +26,15 @@ export function loadList(doc) {
 
 // Text to show for language index i.
 const LG = ["th", "en", "ru", "zh", "de", "no", "fr", "it"];
+const hasThai = (x) => /[\u0E00-\u0E7F]/.test(x || "");
 function pick(p, field, i) {
   const th = p[field + "Th"], en = p[field + "En"];
   const tr = p[field + "I18n"]; // AI translation made once when the admin saved (see Home Projects page)
-  if (tr && tr[LG[i]] && !(i === 0 && th) && !(i === 1 && en)) return tr[LG[i]];
   const d = (j) => defaultText(p, field, j);
-  if (i === 0) return th || d(0) || en || "";
-  if (i === 1) return en || d(1) || th || "";
+  const t = tr && tr[LG[i]];
+  if (i === 0) { if (th && (hasThai(th) || !t)) return th; if (th && t) return t; return d(0) || t || en || ""; }   // Thai page: never show English typed in the Thai box if a Thai translation exists
+  if (i === 1) { if (en && (!hasThai(en) || !t)) return en; if (en && t) return t; return d(1) || t || th || ""; } // English page: never show Thai typed in the English box if an English translation exists
+  if (t) return t;
   return en || d(i) || th || "";   // other languages: built-in translation if the project has one, else the English text typed by admin
 }
 
