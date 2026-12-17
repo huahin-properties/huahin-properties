@@ -32,10 +32,16 @@ function pick(p, field, i) {
   const tr = p[field + "I18n"]; // AI translation made once when the admin saved (see Home Projects page)
   const d = (j) => defaultText(p, field, j);
   const t = tr && tr[LG[i]];
-  if (i === 0) { if (th && (hasThai(th) || !t)) return th; if (th && t) return t; return d(0) || t || en || ""; }   // Thai page: never show English typed in the Thai box if a Thai translation exists
-  if (i === 1) { if (en && (!hasThai(en) || !t)) return en; if (en && t) return t; return d(1) || t || th || ""; } // English page: never show Thai typed in the English box if an English translation exists
+  if (th && !en) {   // single-box text (any language, auto-translated at save time): the translation for this language wins, then the typed text
+    if (t) return t;
+    if (i === 0) return th;
+    if (i === 1) return hasThai(th) ? (d(1) || th) : th;
+    return hasThai(th) ? (d(i) || th) : th;
+  }
+  if (i === 0) { if (th && (hasThai(th) || !t)) return th; if (th && t) return t; return d(0) || t || en || ""; }   // older two-box data: never show English typed in the Thai box if a Thai translation exists
+  if (i === 1) { if (en && (!hasThai(en) || !t)) return en; if (en && t) return t; return d(1) || t || th || ""; } // never show Thai typed in the English box if an English translation exists
   if (t) return t;
-  return en || d(i) || th || "";   // other languages: built-in translation if the project has one, else the English text typed by admin
+  return en || d(i) || th || "";
 }
 
 export const FIELDS = ["badge", "specs", "price", "concept", "highlights", "location", "tagline", "booking"];

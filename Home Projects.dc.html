@@ -53,20 +53,15 @@
           <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:140px;">แตะรูปเพื่อเปลี่ยนรูปปก<br><span style="color:#b07d1a;">{{ p.photoNote }}</span></div>
         </div>
 
+        <div style="background:#fbf3e0; border:1px solid #e3c98a; border-radius:8px; padding:9px 12px; font-size:12.5px; line-height:1.6; color:#6a4f12; margin-bottom:6px;">🌐 พิมพ์ช่องละครั้งเดียว จะเป็นภาษาไทยหรือภาษาอื่นก็ได้ — พอกด "บันทึกทั้งหมด" ระบบจะให้ AI แปลเป็น 8 ภาษาให้อัตโนมัติ</div>
         <label class="hp-lbl">ชื่อโครงการ</label>
         <input class="hp-in" value="{{ p.name }}" onChange="{{ p.onName }}" />
-        <label class="hp-lbl">ป้ายบนรูป — ไทย</label>
+        <label class="hp-lbl">ป้ายบนรูป</label>
         <input class="hp-in" value="{{ p.badgeTh }}" onChange="{{ p.onBadgeTh }}" />
-        <label class="hp-lbl">ป้ายบนรูป — English</label>
-        <input class="hp-in" value="{{ p.badgeEn }}" onChange="{{ p.onBadgeEn }}" />
-        <label class="hp-lbl">รายละเอียดสั้น — ไทย</label>
+        <label class="hp-lbl">รายละเอียดสั้น</label>
         <textarea class="hp-in" rows="2" value="{{ p.specsTh }}" onChange="{{ p.onSpecsTh }}"></textarea>
-        <label class="hp-lbl">รายละเอียดสั้น — English</label>
-        <textarea class="hp-in" rows="2" value="{{ p.specsEn }}" onChange="{{ p.onSpecsEn }}"></textarea>
-        <label class="hp-lbl">ราคา / ข้อความราคา — ไทย (เว้นว่างได้)</label>
+        <label class="hp-lbl">ราคา / ข้อความราคา (เว้นว่างได้)</label>
         <input class="hp-in" value="{{ p.priceTh }}" onChange="{{ p.onPriceTh }}" />
-        <label class="hp-lbl">ราคา / ข้อความราคา — English (เว้นว่างได้)</label>
-        <input class="hp-in" value="{{ p.priceEn }}" onChange="{{ p.onPriceEn }}" />
         <div style="margin:18px 0 4px; padding-top:12px; border-top:1px dashed #cdbfb6; font-weight:600; font-size:14px; color:#7a1c29;">📄 หน้ารายละเอียดโครงการ (แตะที่การ์ดแล้วเข้าหน้านี้)</div>
         <label class="hp-lbl">🖼 ภาพฮีโร่ด้านบนสุดของหน้าโครงการ (แนวนอน ภาพโครงการที่เห็นหลายหลัง — ไม่ใส่ = ใช้รูปปก)</label>
         <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
@@ -78,31 +73,21 @@
           <div style="position:relative; width:110px; height:110px; border-radius:50%; overflow:hidden; background:#e8e0d8; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#e7c9bf; font-size:12.5px; text-align:center;"><sc-if value="{{ p.hasLogo }}"><img src="{{ p.logoImg }}" alt="" style="width:100%; height:100%; object-fit:contain;" /></sc-if><sc-if value="{{ p.noLogo }}"><span>แตะเพื่อเลือกโลโก้</span></sc-if><input type="file" accept="image/*" onChange="{{ p.onLogo }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
           <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:130px;"><span style="color:#b07d1a;">{{ p.logoNote }}</span></div>
         </div>
-        <label class="hp-lbl">ข้อความบนภาพฮีโร่ — ไทย</label>
+        <label class="hp-lbl">ข้อความบนภาพฮีโร่</label>
         <input class="hp-in" value="{{ p.taglineTh }}" onChange="{{ p.onTaglineTh }}" placeholder="เช่น พูลวิลล่าสไตล์โมเดิร์น ใกล้ทะเลหัวหิน" />
-        <label class="hp-lbl">ข้อความบนภาพฮีโร่ — English</label>
-        <input class="hp-in" value="{{ p.taglineEn }}" onChange="{{ p.onTaglineEn }}" />
         <label class="hp-lbl">🗺 ผังโครงการ (Master Plan) — รูปผังทั้งโครงการ</label>
         <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
           <div style="position:relative; width:190px; height:110px; border-radius:8px; overflow:hidden; background:#eee; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#8a7a78; font-size:12.5px; text-align:center;"><sc-if value="{{ p.hasPlan }}"><img src="{{ p.planImg }}" alt="" style="width:100%; height:100%; object-fit:contain;" /></sc-if><sc-if value="{{ p.noPlan }}"><span>แตะเพื่อเลือกรูปผัง</span></sc-if><input type="file" accept="image/*" onChange="{{ p.onPlan }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
           <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:130px;"><span style="color:#b07d1a;">{{ p.planNote }}</span></div>
         </div>
-        <label class="hp-lbl">📝 เงื่อนไขการจอง — ไทย (1 บรรทัด = 1 ข้อ เช่น เงินจอง 50,000 บาท)</label>
+        <label class="hp-lbl">📝 เงื่อนไขการจอง (1 บรรทัด = 1 ข้อ เช่น เงินจอง 50,000 บาท)</label>
         <textarea class="hp-in" rows="4" value="{{ p.bookingTh }}" onChange="{{ p.onBookingTh }}"></textarea>
-        <label class="hp-lbl">📝 เงื่อนไขการจอง — English</label>
-        <textarea class="hp-in" rows="4" value="{{ p.bookingEn }}" onChange="{{ p.onBookingEn }}"></textarea>
-        <label class="hp-lbl">แนวคิดโครงการ — ไทย (หรือ English อย่างใดอย่างหนึ่งก็ได้)</label>
+        <label class="hp-lbl">แนวคิดโครงการ</label>
         <textarea class="hp-in" rows="4" value="{{ p.conceptTh }}" onChange="{{ p.onConceptTh }}"></textarea>
-        <label class="hp-lbl">แนวคิดโครงการ — English</label>
-        <textarea class="hp-in" rows="3" value="{{ p.conceptEn }}" onChange="{{ p.onConceptEn }}"></textarea>
-        <label class="hp-lbl">จุดเด่น / สิ่งอำนวยความสะดวก — ไทย (1 บรรทัด = 1 ข้อ)</label>
+        <label class="hp-lbl">จุดเด่น / สิ่งอำนวยความสะดวก (1 บรรทัด = 1 ข้อ)</label>
         <textarea class="hp-in" rows="5" value="{{ p.highlightsTh }}" onChange="{{ p.onHighlightsTh }}" placeholder="สระว่ายน้ำส่วนตัว&#10;รปภ. 24 ชั่วโมง"></textarea>
-        <label class="hp-lbl">จุดเด่น / สิ่งอำนวยความสะดวก — English (1 line = 1 item)</label>
-        <textarea class="hp-in" rows="4" value="{{ p.highlightsEn }}" onChange="{{ p.onHighlightsEn }}"></textarea>
-        <label class="hp-lbl">ทำเล / พิกัด — ไทย</label>
+        <label class="hp-lbl">ทำเล / พิกัด</label>
         <textarea class="hp-in" rows="2" value="{{ p.locationTh }}" onChange="{{ p.onLocationTh }}" placeholder="เช่น ซอยหัวหิน 88 ห่างทะเล 5 นาที"></textarea>
-        <label class="hp-lbl">ทำเล / พิกัด — English</label>
-        <textarea class="hp-in" rows="2" value="{{ p.locationEn }}" onChange="{{ p.onLocationEn }}"></textarea>
         <label class="hp-lbl">ลิงก์ Google Maps (ไม่บังคับ)</label>
         <input class="hp-in" value="{{ p.mapUrl }}" onChange="{{ p.onMapUrl }}" placeholder="https://maps.app.goo.gl/…" />
         <label class="hp-lbl">ลิงก์ปุ่ม "ดูรายการบ้านของโครงการ" (ไม่บังคับ)</label>
@@ -199,7 +184,7 @@ class Component extends DCLogic {
   toForm(p) {
     const d = this._hp.defaultText;
     const o = { ...p, visible: p.visible !== false, units: Array.isArray(p.units) ? p.units.map((u) => ({ ...u })) : [], mapUrl: p.mapUrl || "", gallery: Array.isArray(p.gallery) ? p.gallery.slice() : [] };
-    this._hp.FIELDS.forEach((k) => { o[k + "Th"] = p[k + "Th"] || d(p, k, 0); o[k + "En"] = p[k + "En"] || d(p, k, 1); });
+    this._hp.FIELDS.forEach((k) => { o[k + "Th"] = p[k + "Th"] || p[k + "En"] || d(p, k, 0); o[k + "En"] = ""; });  // one box per text: any language, auto-translated to 8 on save
     return o;
   }
   // saved copy: text equal to the built-in text is stored as "" so the 8-language translation keeps working
@@ -245,7 +230,7 @@ class Component extends DCLogic {
     const d = this._hp.defaultText;
     const q = { ...p };
     for (const field of this._hp.FIELDS) {
-      const th = (p[field + "Th"] || "").trim(), en = (p[field + "En"] || "").trim();
+      const th = (p[field + "Th"] || "").trim(), en = (p[field + "En"] || "").trim();  // en is always empty now (single box)
       const thEdited = th && th !== d(p, field, 0), enEdited = en && en !== d(p, field, 1);
       const src = enEdited ? en : (thEdited ? th : "");
       if (!src) { delete q[field + "I18n"]; delete q[field + "Src"]; continue; }
