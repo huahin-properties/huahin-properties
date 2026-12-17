@@ -65,7 +65,7 @@
 
   <!-- ===== HEADER ===== -->
   <div style="position:sticky; top:0; z-index:60; background:#741925; border-bottom:2px solid #c9953a;">
-    <sc-if value="{{ adminVer }}"><div style="position:absolute; top:2px; left:50%; transform:translateX(-50%); z-index:5; background:#f2c86a; color:#3b2406; font:700 11px/1 ui-monospace,Menlo,Consolas,monospace; padding:2px 8px; border-radius:0 0 6px 6px; letter-spacing:.03em;">{{ adminVer }}</div></sc-if>
+    <sc-if value="{{ adminVer }}"><div style="background:#4a0d17; color:#f2c86a; font:700 12px/1 ui-monospace,Menlo,Consolas,monospace; padding:5px 14px; letter-spacing:.04em; text-align:left;">{{ adminVer }}</div></sc-if>
     <div class="hn-hdr" style="position:relative; max-width:1280px; margin:0 auto; padding:10px 16px 10px 20px; display:flex; align-items:center; gap:18px; box-sizing:border-box;">
       <a href="#top" style="display:flex; align-items:center; gap:11px; flex-shrink:0;">
         <img class="hn-logo" src="logo.png" alt="huahin.properties" style="width:46px; height:46px; border-radius:50%; object-fit:cover; background:#f6e6cf; border:2px solid #c9953a;" />
@@ -373,8 +373,15 @@ class Component extends DCLogic {
       try { await fb.onAdminAuthReady(); } catch (e) {}
       try {
         if (fb.isAdminAuthed()) {
-          // short admin-only build label, e.g. "V75" (running build number), also put first in the browser tab title
-          const ver = window.HH_BUILD ? "V" + window.HH_BUILD : "V";
+          // short admin-only build label, e.g. "V76" = running build number. Read straight from the live
+          // version-badge.js (no-store) so a cached copy of that script can never show an old / empty number.
+          let build = window.HH_BUILD;
+          try {
+            const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" });
+            const m = (await r.text()).match(/var BUILD = (\d+);/);
+            if (m) build = Number(m[1]);
+          } catch (e) {}
+          const ver = build ? "V" + build : "V?";
           this.setState({ adminVer: ver });
           const setT = () => { try { document.title = ver + " · huahin.properties"; } catch (e) {} }; setT(); setTimeout(setT, 800); setTimeout(setT, 2500);
         }
