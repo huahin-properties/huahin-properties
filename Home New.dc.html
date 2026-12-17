@@ -446,6 +446,8 @@ class Component extends DCLogic {
 
   async componentDidMount() {
     try { this._seoTitle = document.title; } catch (e) {}
+    // the project page's burger / account buttons open the same menu / login sheet here
+    try { const q = new URLSearchParams(window.location.search); if (q.get("menu") === "1") this.setState({ menuOpen: true }); if (q.get("acc") === "1") this.setState({ accOpen: true, accErr: "" }); } catch (e) {}
     freshKey().then((k) => import("./home-projects.js?v=" + k)).then((m) => this.setState({ hp: m })).catch((e) => console.warn("home-projects load failed", e));
     this._onLang = (e) => { const l = (e && e.detail) || (() => { try { return localStorage.getItem("hh_lang") || "th"; } catch (x) { return "th"; } })(); if (LG.indexOf(l) >= 0) this.setState({ lang: l }); };
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}

@@ -21,6 +21,7 @@
     body { margin: 0; background: #fbf6ef; font-family: 'Prompt', 'Work Sans', system-ui, sans-serif; color: #2a1c1c; }
     a { text-decoration: none; color: inherit; }
     @media (max-width: 520px) { .pd-bt { display: none; } }
+    #hh-version-badge, #hh-lang-fab { display: none !important; }
     .pd-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .pd-sec { max-width: 940px; margin: 0 auto; padding: 0 16px; }
     .pd-h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600; color: #8a1f2d; }
@@ -34,10 +35,13 @@
     <div style="max-width:1280px; margin:0 auto; padding:8px 12px; display:flex; align-items:center; gap:10px; box-sizing:border-box; min-height:60px;">
       <a href="Home%20New.dc.html" style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
         <img src="logo.png" alt="huahin.properties" style="width:40px; height:40px; border-radius:50%; object-fit:cover; background:#f6e6cf; border:2px solid #c9953a; flex-shrink:0;" />
-        <div style="font-size:14.5px; font-weight:700; color:#fff; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">HUAHIN.PROPERTIES</div>
+        <div style="line-height:1.15; min-width:0;">
+          <div style="font-size:14.5px; font-weight:700; color:#fff; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">HUAHIN.PROPERTIES</div>
+          <sc-if value="{{ adminVer }}"><div style="font:700 11px/1.2 ui-monospace,Menlo,Consolas,monospace; color:#f2c86a; letter-spacing:.04em; margin-top:1px;">{{ adminVer }}</div></sc-if>
+        </div>
       </a>
-      <a href="Home%20New.dc.html#projects" class="pd-btn" aria-label="{{ t.back }}" style="margin-left:auto; flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; height:44px; padding:0 12px; box-sizing:border-box; border:1.5px solid #d9a441; border-radius:12px; color:#f6dca0; font-size:13px; white-space:nowrap;">← <span class="pd-bt">{{ t.back }}</span></a>
-      <div style="position:relative; flex-shrink:0; margin-left:2px;">
+      <a href="Home%20New.dc.html?menu=1" class="pd-btn" aria-label="Menu" style="margin-left:auto; width:44px; height:44px; min-width:44px; flex-shrink:0; box-sizing:border-box; border:1.5px solid #d9a441; border-radius:12px; display:flex; align-items:center; justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></a>
+      <div style="position:relative; flex-shrink:0; margin-left:10px;">
         <div class="pd-btn" onClick="{{ toggleLang }}" aria-label="Language" style="display:flex; align-items:center; justify-content:center; width:44px; height:44px; min-width:44px; box-sizing:border-box; border-radius:12px; background:#fff; border:1.5px solid #d9a441; box-shadow:0 2px 8px rgba(0,0,0,.18);">
           <span style="display:inline-block; width:24px; height:16px; border-radius:2px; background:{{ curFlag }}; box-shadow:0 0 0 1px rgba(0,0,0,.15);"></span>
         </div>
@@ -312,7 +316,7 @@ const FLAGS = {
 };
 
 class Component extends DCLogic {
-  state = { lang: "th", langOpen: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
+  state = { lang: "th", langOpen: false, adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
 
   async componentDidMount() {
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
@@ -321,6 +325,14 @@ class Component extends DCLogic {
     // site maintenance gate: only visitors with the site password / admins see this page, same as the home page
     try {
       await fb.onAdminAuthReady();
+      try { if (fb.getCurrentAuthUser()) this.setState({ acctIn: true }); } catch (e) {}
+      try {
+        if (fb.isAdminAuthed()) {
+          let build = window.HH_BUILD;
+          try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); if (m) build = Number(m[1]); } catch (e) {}
+          this.setState({ adminVer: build ? "V" + build : "V?" });
+        }
+      } catch (e) {}
       if (!fb.hasSiteBypass() && !fb.isAdminAuthed() && (await fb.fetchMaintenanceMode())) { window.location.replace("index.html"); return; }
     } catch (e) {}
     const hp = await import("./home-projects.js?v=" + key);
@@ -405,6 +417,7 @@ class Component extends DCLogic {
       onMsg: (e) => this.setState((st) => ({ f: { ...st.f, msg: e.target.value } })), submitForm: () => this.submitForm(),
       chatOpen: this.state.chatOpen, chatBusy: this.state.chatBusy, chatInput: this.state.chatInput,
       msgs: [{ text: d ? t.aiHello.replace("{n}", d.name) : "", bg: "#fff", fg: "#2a1c1c", self: "flex-start" }, ...this.state.chatMsgs.map((m) => ({ text: m.content, bg: m.role === "user" ? "#7a1c29" : "#fff", fg: m.role === "user" ? "#fff" : "#2a1c1c", self: m.role === "user" ? "flex-end" : "flex-start" }))],
+      adminVer: this.state.adminVer, acctIn: this.state.acctIn, accBg: this.state.acctIn ? "#fff" : "transparent", accFg: this.state.acctIn ? "#7a1c29" : "#fff",
       curFlag: FLAGS[this.state.lang][1], langOpen: this.state.langOpen,
       toggleLang: () => this.setState((st) => ({ langOpen: !st.langOpen })),
       langList: LG.map((l) => ({ name: FLAGS[l][0], flag: FLAGS[l][1], bg: l === this.state.lang ? "#f4ece4" : "#fff", pick: () => { try { localStorage.setItem("hh_lang", l); } catch (e) {} this.setState({ lang: l, langOpen: false }); } })),
