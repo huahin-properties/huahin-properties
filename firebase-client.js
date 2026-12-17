@@ -1020,7 +1020,7 @@ export function hasSiteBypass() {
 // The security rules protect one document in this collection (projectDashboard), and Firestore cannot prove that to a
 // whole-collection query — so listing "siteContent" is refused for everyone (homepage AND admin). Read the public
 // documents one by one instead: the hero photo and the three area cards.
-const SITE_CONTENT_PUBLIC_IDS = ["hero", "area-hua-hin", "area-pranburi", "area-cha-am", "collection-villa", "collection-beachfront", "collection-mountain", "collection-investment", "collection-family", "collection-luxury", "homeSections"];
+const SITE_CONTENT_PUBLIC_IDS = ["hero", "area-hua-hin", "area-pranburi", "area-cha-am", "collection-villa", "collection-beachfront", "collection-mountain", "collection-investment", "collection-family", "collection-luxury", "homeSections", "homeProjects"];
 export async function fetchSiteContent() {
   const byId = {};
   await Promise.all(SITE_CONTENT_PUBLIC_IDS.map(async (id) => {
@@ -1037,6 +1037,16 @@ export async function saveHomeSections(patch) {
   const existing = await db().collection("siteContent").doc("homeSections").get();
   const prior = existing.exists ? existing.data() : {};
   await setDoc("siteContent", "homeSections", { ...prior, ...patch });
+}
+
+// Home page "Official projects" list (add / delete / reorder). Stored in siteContent/homeProjects — an existing
+// public-read / owner-write document path, so no security-rule change is involved.
+export async function saveHomeProjects(list) {
+  await setDoc("siteContent", "homeProjects", { list, updatedAt: Date.now() });
+}
+export async function uploadHomeProjectPhoto(projectId, dataUrl) {
+  const blob = await dataUrlToBlob(dataUrl);
+  return uploadImage(blob, `siteContent/proj-${projectId}-${Date.now()}.webp`);
 }
 
 export async function saveSiteContentText(id, desc) {

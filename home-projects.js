@@ -1,0 +1,42 @@
+// Shared by "Home New.dc.html" (public home page) and "Home Projects.dc.html" (admin editor).
+// The saved list lives in the existing Firestore doc siteContent/homeProjects (public read, owner write),
+// so no security-rule change is needed. If that doc does not exist yet, the two original projects below are shown.
+// Language order: th, en, ru, zh, de, no, fr, it
+export const DEFAULTS = {"c1Badge": ["LAST 1 UNIT REMAINING! • หลังสุดท้าย แปลง M36", "LAST 1 UNIT REMAINING! • Final home, plot M36", "ОСТАЛСЯ 1 ДОМ! • Последний дом, участок M36", "仅剩 1 套！• M36 地块最后一栋", "NUR NOCH 1 EINHEIT! • Letztes Haus, Parzelle M36", "SISTE ENHET! • Siste bolig, tomt M36", "DERNIÈRE VILLA ! • Dernier lot M36", "ULTIMA UNITÀ! • Ultima casa, lotto M36"], "c1Specs": ["3 Bedrooms • 3 Bathrooms • Private Pool • Fully Furnished • Ready to Move In", "3 Bedrooms • 3 Bathrooms • Private Pool • Fully Furnished • Ready to Move In", "3 спальни • 3 ванные • Собственный бассейн • С мебелью • Готов к заселению", "3 卧室 • 3 卫浴 • 私人泳池 • 全套家具 • 可立即入住", "3 Schlafzimmer • 3 Bäder • Privatpool • Voll möbliert • Sofort bezugsfertig", "3 soverom • 3 bad • Privat basseng • Møblert • Innflyttingsklar", "3 chambres • 3 salles de bain • Piscine privée • Meublée • Prête à habiter", "3 camere • 3 bagni • Piscina privata • Arredata • Pronta da abitare"], "c1Price": ["สอบถามราคาพิเศษ แปลง M36", "Ask for the special price, plot M36", "Спросите специальную цену, участок M36", "M36 地块特价请咨询", "Sonderpreis auf Anfrage, Parzelle M36", "Spør om spesialpris, tomt M36", "Prix spécial sur demande, lot M36", "Prezzo speciale su richiesta, lotto M36"], "c2Badge": ["OFFICIAL EXCLUSIVE SALES • เปิดจองอย่างเป็นทางการ", "OFFICIAL EXCLUSIVE SALES • Now open for booking", "ОФИЦИАЛЬНЫЕ ПРОДАЖИ • Открыто бронирование", "官方独家销售 • 正式开放预订", "OFFIZIELLER EXKLUSIVVERKAUF • Buchung geöffnet", "OFFISIELT EKSKLUSIVT SALG • Booking åpen", "VENTE EXCLUSIVE OFFICIELLE • Réservations ouvertes", "VENDITA ESCLUSIVA UFFICIALE • Prenotazioni aperte"], "c2Specs": ["Modern Luxury Pool Villas • Prime Location Soi 88 Area • Pre-Sales Booking", "Modern Luxury Pool Villas • Prime Location Soi 88 Area • Pre-Sales Booking", "Современные роскошные виллы с бассейном • Лучшее место, район Сой 88 • Предпродажа", "现代奢华泳池别墅 • 88 巷黄金地段 • 预售预订", "Moderne Luxus-Poolvillen • Top-Lage Soi 88 • Vorverkauf", "Moderne luksus poolvillaer • Toppbeliggenhet Soi 88 • Forhåndssalg", "Villas de luxe modernes avec piscine • Emplacement idéal Soi 88 • Prévente", "Ville di lusso moderne con piscina • Posizione top Soi 88 • Prevendita"]};
+
+export const DEFAULT_PROJECTS = [
+  { id: "coco", key: "coco", name: "COCO LUXURY HUA HIN 88", photoUrl: "", photoDefault: "home-new/proj-coco.jpg", href: "Search%20Results.dc.html?q=M36", visible: true,
+    alt: "Coco Luxury Hua Hin 88 — 3-bedroom private pool villa, plot M36, Hua Hin" },
+  { id: "pyne", key: "pyne", name: "THE PYNE+ HUA HIN", photoUrl: "", photoDefault: "home-new/proj-pyne.jpg", href: "Search%20Results.dc.html?q=Pyne", visible: true,
+    alt: "The Pyne+ Hua Hin — modern luxury pool villas, Soi 88 area, Hua Hin" },
+];
+const FIELD_KEYS = { coco: { badge: "c1Badge", specs: "c1Specs", price: "c1Price" }, pyne: { badge: "c2Badge", specs: "c2Specs", price: "" } };
+
+// default text of a project field in one language (index i), "" if none
+export function defaultText(p, field, i) {
+  const k = p.key && FIELD_KEYS[p.key] && FIELD_KEYS[p.key][field];
+  return k && DEFAULTS[k] ? DEFAULTS[k][i] : "";
+}
+
+// Merge the saved list (or defaults) → list the admin page edits. Texts left as "" mean "use the built-in translation".
+export function loadList(doc) {
+  const saved = doc && Array.isArray(doc.list) ? doc.list : null;
+  return (saved || DEFAULT_PROJECTS).map((p) => ({ ...p }));
+}
+
+// Text to show for language index i.
+function pick(p, field, i) {
+  const th = p[field + "Th"], en = p[field + "En"];
+  const d = (j) => defaultText(p, field, j);
+  if (i === 0) return th || d(0) || en || "";
+  if (i === 1) return en || d(1) || th || "";
+  return en || d(i) || th || "";   // other languages: built-in translation if the project has one, else the English text typed by admin
+}
+
+export function buildProjects(doc, i) {
+  return loadList(doc).filter((p) => p.visible !== false).map((p) => ({
+    id: p.id, name: p.name || "", img: p.photoUrl || p.photoDefault || "logo.png",
+    alt: p.alt || ((p.name || "") + " — Hua Hin"), badge: pick(p, "badge", i), specs: pick(p, "specs", i), price: pick(p, "price", i),
+    href: p.href || "Contact.dc.html",
+  }));
+}

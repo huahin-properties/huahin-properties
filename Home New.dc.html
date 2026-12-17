@@ -166,33 +166,22 @@
       <h2 class="hn-sectitle" style="margin:0 0 12px; text-align:center; font-size:21px; font-weight:600; color:#8a1f2d;">{{ t.s1Title }}</h2>
       <div style="text-align:center; margin-bottom:22px;"><span style="display:inline-block; background:#fbefd3; border:1px solid #e0b866; color:#6b4a14; border-radius:999px; padding:4px 16px; font-size:12px;">{{ t.s1Pill }}</span></div>
       <div class="hn-g2" style="display:grid; grid-template-columns:1fr 1fr; gap:26px;">
-        <div class="hn-card" style="border:1.5px solid #e1b562; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 3px 14px rgba(90,20,30,.1);">
-          <div style="position:relative; height:238px; overflow:hidden;"><img src="home-new/proj-coco.jpg" width="573" height="253" alt="Coco Luxury Hua Hin 88 — 3-bedroom private pool villa, plot M36, Hua Hin" loading="lazy" decoding="async" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
-            <div style="position:absolute; top:10px; left:12px; background:#7a1c29; color:#fff; font-size:11.5px; font-weight:600; padding:5px 11px; border-radius:6px; box-shadow:0 0 0 1.5px #d9a441;">{{ t.c1Badge }}</div>
-          </div>
-          <div style="padding:16px 16px 18px;">
-            <h3 style="margin:0 0 6px; font-size:18px; font-weight:600; color:#8a1f2d;">COCO LUXURY HUA HIN 88</h3>
-            <div style="font-size:12px; color:#4a3b3b; margin-bottom:8px;">{{ t.c1Specs }}</div>
-            <div style="font-size:17px; font-weight:600; color:#b07d1a; margin-bottom:12px;">{{ t.c1Price }}</div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a href="Search%20Results.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:8px 14px; font-size:12.5px; font-weight:500;">{{ t.c1B1 }}</a>
-              <a href="Contact.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:8px 14px; font-size:12.5px; font-weight:500;">{{ t.c1B2 }}</a>
+        <sc-for list="{{ projects }}" as="pj" hint-placeholder-count="2">
+          <div class="hn-card" style="border:1.5px solid #e1b562; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 3px 14px rgba(90,20,30,.1);">
+            <div style="position:relative; height:238px; overflow:hidden;"><img src="{{ pj.img }}" width="573" height="253" alt="{{ pj.alt }}" loading="lazy" decoding="async" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
+              <sc-if value="{{ pj.badge }}"><div style="position:absolute; top:10px; left:12px; background:#7a1c29; color:#fff; font-size:11.5px; font-weight:600; padding:5px 11px; border-radius:6px; box-shadow:0 0 0 1.5px #d9a441;">{{ pj.badge }}</div></sc-if>
+            </div>
+            <div style="padding:16px 16px 18px;">
+              <h3 style="margin:0 0 6px; font-size:18px; font-weight:600; color:#8a1f2d;">{{ pj.name }}</h3>
+              <div style="font-size:12px; color:#4a3b3b; margin-bottom:8px;">{{ pj.specs }}</div>
+              <sc-if value="{{ pj.price }}"><div style="font-size:17px; font-weight:600; color:#b07d1a; margin-bottom:12px;">{{ pj.price }}</div></sc-if>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+                <a href="{{ pj.href }}" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:8px 14px; font-size:12.5px; font-weight:500;">{{ t.pjB1 }}</a>
+                <a href="Contact.dc.html" class="hn-btn" style="background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:7px; padding:7px 14px; font-size:12.5px; font-weight:500;">{{ t.pjB2 }}</a>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="hn-card" style="border:1.5px solid #e1b562; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 3px 14px rgba(90,20,30,.1);">
-          <div style="position:relative; height:238px; overflow:hidden;"><img src="home-new/proj-pyne.jpg" width="573" height="253" alt="The Pyne+ Hua Hin — modern luxury pool villas, Soi 88 area, Hua Hin" loading="lazy" decoding="async" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
-            <div style="position:absolute; top:10px; left:12px; background:#7a1c29; color:#fff; font-size:11.5px; font-weight:600; padding:5px 11px; border-radius:6px; box-shadow:0 0 0 1.5px #d9a441;">{{ t.c2Badge }}</div>
-          </div>
-          <div style="padding:16px 16px 18px;">
-            <h3 style="margin:0 0 6px; font-size:18px; font-weight:600; color:#8a1f2d;">THE PYNE+ HUA HIN</h3>
-            <div style="font-size:12px; color:#4a3b3b; margin-bottom:16px;">{{ t.c2Specs }}</div>
-            <div style="display:flex; flex-wrap:wrap; gap:10px;">
-              <a href="Contact.dc.html" class="hn-btn" style="background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:7px; padding:7px 14px; font-size:12.5px; font-weight:500;">{{ t.c2B1 }}</a>
-              <a href="Contact.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:8px 14px; font-size:12.5px; font-weight:500;">{{ t.c2B2 }}</a>
-            </div>
-          </div>
-        </div>
+        </sc-for>
       </div>
     </div>
   </div>
@@ -360,16 +349,9 @@ const D = {
   chip3: ["บ้านมือสองเจ้าของขาย", "Owner-Direct Homes", "Дома от владельцев", "业主直售二手房", "Häuser vom Eigentümer", "Boliger fra eier", "Maisons en direct", "Case dal proprietario"],
   chip4: ["ที่ดินเปล่าหัวหิน", "Hua Hin Land", "Земля в Хуа Хине", "华欣土地", "Grundstücke Hua Hin", "Tomter i Hua Hin", "Terrains à Hua Hin", "Terreni a Hua Hin"],
   s1Title: ["โครงการบริหารงานขายอย่างเป็นทางการ (OFFICIAL MANAGED PROJECTS)", "OFFICIAL MANAGED PROJECTS", "ОФИЦИАЛЬНЫЕ ПРОЕКТЫ", "官方管理项目", "OFFIZIELL VERWALTETE PROJEKTE", "OFFISIELT FORVALTEDE PROSJEKTER", "PROJETS GÉRÉS OFFICIELLEMENT", "PROGETTI GESTITI UFFICIALMENTE"],
+  pjB1: ["ดูรายละเอียด", "View details", "Подробнее", "查看详情", "Details ansehen", "Se detaljer", "Voir les détails", "Vedi dettagli"],
+  pjB2: ["ลงทะเบียนสนใจ", "Register interest", "Оставить заявку", "登记意向", "Interesse anmelden", "Meld interesse", "Je suis intéressé", "Registra interesse"],
   s1Pill: ["ทีมงานฝ่ายขายโครงการโดยตรง / Official Direct Sales Team", "Official Direct Sales Team", "Официальная команда продаж", "官方直属销售团队", "Offizielles Direktvertriebsteam", "Offisielt salgsteam", "Équipe de vente officielle", "Team vendite ufficiale"],
-  c1Badge: ["LAST 1 UNIT REMAINING! • หลังสุดท้าย แปลง M36", "LAST 1 UNIT REMAINING! • Final home, plot M36", "ОСТАЛСЯ 1 ДОМ! • Последний дом, участок M36", "仅剩 1 套！• M36 地块最后一栋", "NUR NOCH 1 EINHEIT! • Letztes Haus, Parzelle M36", "SISTE ENHET! • Siste bolig, tomt M36", "DERNIÈRE VILLA ! • Dernier lot M36", "ULTIMA UNITÀ! • Ultima casa, lotto M36"],
-  c1Specs: ["3 Bedrooms • 3 Bathrooms • Private Pool • Fully Furnished • Ready to Move In", "3 Bedrooms • 3 Bathrooms • Private Pool • Fully Furnished • Ready to Move In", "3 спальни • 3 ванные • Собственный бассейн • С мебелью • Готов к заселению", "3 卧室 • 3 卫浴 • 私人泳池 • 全套家具 • 可立即入住", "3 Schlafzimmer • 3 Bäder • Privatpool • Voll möbliert • Sofort bezugsfertig", "3 soverom • 3 bad • Privat basseng • Møblert • Innflyttingsklar", "3 chambres • 3 salles de bain • Piscine privée • Meublée • Prête à habiter", "3 camere • 3 bagni • Piscina privata • Arredata • Pronta da abitare"],
-  c1Price: ["สอบถามราคาพิเศษ แปลง M36", "Ask for the special price, plot M36", "Спросите специальную цену, участок M36", "M36 地块特价请咨询", "Sonderpreis auf Anfrage, Parzelle M36", "Spør om spesialpris, tomt M36", "Prix spécial sur demande, lot M36", "Prezzo speciale su richiesta, lotto M36"],
-  c1B1: ["ข้อมูลแปลง M36 / View Details", "View Details (M36)", "Подробнее (M36)", "查看 M36 详情", "Details (M36)", "Se detaljer (M36)", "Voir les détails (M36)", "Dettagli (M36)"],
-  c1B2: ["นัดชมบ้าน / Schedule Viewing", "Schedule Viewing", "Записаться на просмотр", "预约看房", "Besichtigung vereinbaren", "Bestill visning", "Planifier une visite", "Prenota una visita"],
-  c2Badge: ["OFFICIAL EXCLUSIVE SALES • เปิดจองอย่างเป็นทางการ", "OFFICIAL EXCLUSIVE SALES • Now open for booking", "ОФИЦИАЛЬНЫЕ ПРОДАЖИ • Открыто бронирование", "官方独家销售 • 正式开放预订", "OFFIZIELLER EXKLUSIVVERKAUF • Buchung geöffnet", "OFFISIELT EKSKLUSIVT SALG • Booking åpen", "VENTE EXCLUSIVE OFFICIELLE • Réservations ouvertes", "VENDITA ESCLUSIVA UFFICIALE • Prenotazioni aperte"],
-  c2Specs: ["Modern Luxury Pool Villas • Prime Location Soi 88 Area • Pre-Sales Booking", "Modern Luxury Pool Villas • Prime Location Soi 88 Area • Pre-Sales Booking", "Современные роскошные виллы с бассейном • Лучшее место, район Сой 88 • Предпродажа", "现代奢华泳池别墅 • 88 巷黄金地段 • 预售预订", "Moderne Luxus-Poolvillen • Top-Lage Soi 88 • Vorverkauf", "Moderne luksus poolvillaer • Toppbeliggenhet Soi 88 • Forhåndssalg", "Villas de luxe modernes avec piscine • Emplacement idéal Soi 88 • Prévente", "Ville di lusso moderne con piscina • Posizione top Soi 88 • Prevendita"],
-  c2B1: ["ผังโครงการ & แบบบ้าน / Master Plan", "Master Plan & House Types", "Генплан и планировки", "总平面图与户型", "Masterplan & Haustypen", "Masterplan og boligtyper", "Plan masse & modèles", "Masterplan e tipologie"],
-  c2B2: ["จองสิทธิ์ / Register Interest", "Register Interest", "Записаться", "登记意向", "Interesse anmelden", "Meld interesse", "Manifester son intérêt", "Registra interesse"],
   s2Title: ["บ้านและพูลวิลล่ามือสอง เจ้าของขายเองโดยตรง (OWNER-DIRECT RESALE PROPERTIES)", "OWNER-DIRECT RESALE HOMES & POOL VILLAS", "ВТОРИЧНЫЕ ДОМА И ВИЛЛЫ НАПРЯМУЮ ОТ ВЛАДЕЛЬЦЕВ", "业主直售二手房与泳池别墅", "GEBRAUCHTE HÄUSER & POOLVILLEN DIREKT VOM EIGENTÜMER", "BRUKTE BOLIGER OG POOLVILLAER DIREKTE FRA EIER", "MAISONS ET VILLAS D'OCCASION EN DIRECT PROPRIÉTAIRE", "CASE E VILLE USATE DIRETTAMENTE DAL PROPRIETARIO"],
   s2Pill: ["เฉพาะบ้านมือสองจากเจ้าของบ้าน ไม่ใช่โครงการใหม่ / 100% Owner-Direct Resales Only", "100% Owner-Direct Resales Only — not new projects", "Только вторичка напрямую от владельцев — не новые проекты", "100% 业主直售二手房，非新项目", "Nur Gebrauchtimmobilien direkt vom Eigentümer — keine Neubauprojekte", "Kun bruktboliger direkte fra eier — ikke nye prosjekter", "Uniquement de la revente en direct — pas de nouveaux projets", "Solo usato direttamente dal proprietario — non nuovi progetti"],
   r1Badge: ["LAST 1 UNIT REMAINING!", "LAST 1 UNIT REMAINING!", "ОСТАЛСЯ 1 ДОМ!", "仅剩 1 套！", "NUR NOCH 1 EINHEIT!", "SISTE ENHET!", "DERNIÈRE UNITÉ !", "ULTIMA UNITÀ!"],
@@ -414,6 +396,7 @@ const D = {
   accMenuIn: ["เข้าสู่ระบบ / สมัครสมาชิก", "Log in / Sign up", "Войти / Регистрация", "登录 / 注册", "Anmelden / Registrieren", "Logg inn / Registrer deg", "Connexion / Inscription", "Accedi / Registrati"],
   qTitle: ["ห้องทำงานหลังบ้าน", "Back office", "Рабочие разделы", "后台工作区", "Arbeitsbereiche", "Arbeidsrom", "Espaces de travail", "Aree di lavoro"],
   qDash: ["แดชบอร์ด", "Dashboard", "Панель управления", "控制面板", "Dashboard", "Dashbord", "Tableau de bord", "Dashboard"],
+  qProj: ["จัดการโครงการ", "Manage projects", "Управление проектами", "管理项目", "Projekte verwalten", "Administrer prosjekter", "Gérer les projets", "Gestisci progetti"],
   qAi: ["เพิ่มบ้านด้วย AI", "Add listing with AI", "Добавить объект с ИИ", "AI 快速添加房源", "Objekt mit KI hinzufügen", "Legg til bolig med KI", "Ajouter un bien avec l'IA", "Aggiungi immobile con l'IA"],
   qOwn: ["เจ้าของ / ผู้เช่า / ผู้ซื้อ", "Owners / tenants / buyers", "Владельцы / арендаторы / покупатели", "业主 / 租客 / 买家", "Eigentümer / Mieter / Käufer", "Eiere / leietakere / kjøpere", "Propriétaires / locataires / acheteurs", "Proprietari / inquilini / acquirenti"],
   qApp: ["อนุมัติประกาศ", "Listing approvals", "Одобрение объявлений", "房源审核", "Inserate freigeben", "Godkjenn annonser", "Validation des annonces", "Approvazione annunci"],
@@ -455,10 +438,11 @@ const LOCS = [
 ];
 
 class Component extends DCLogic {
-  state = { lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })() };
+  state = { hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })() };
 
   async componentDidMount() {
     try { this._seoTitle = document.title; } catch (e) {}
+    import("./home-projects.js").then((m) => this.setState({ hp: m })).catch((e) => console.warn("home-projects load failed", e));
     this._onLang = (e) => { const l = (e && e.detail) || (() => { try { return localStorage.getItem("hh_lang") || "th"; } catch (x) { return "th"; } })(); if (LG.indexOf(l) >= 0) this.setState({ lang: l }); };
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
     window.addEventListener("langchange", this._onLang);
@@ -494,6 +478,7 @@ class Component extends DCLogic {
       try {
         const sc = await fb.fetchSiteContent();
         if (sc && sc.hero && sc.hero.photoUrl) this.setState({ heroUrl: sc.hero.photoUrl });
+        if (sc && sc.homeProjects) this.setState({ projDoc: sc.homeProjects });
       } catch (e) {}
     } catch (e) { console.warn("home-new init failed:", e); }
   }
@@ -578,7 +563,7 @@ class Component extends DCLogic {
       accTitle: loggedIn ? T.accAs + ": " + this.state.acctEmail : T.accIn,
       menuAccLabel: loggedIn ? "👤 " + T.accOut : "👤 " + T.accMenuIn,
       quick: (isAdminRole
-        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"]]
+        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["🏢", "qProj", "Home%20Projects.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"]]
         : [["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["💳", "qBill", "Lister%20Billing.dc.html"]]
       ).map(([icon, k, href]) => ({ icon, label: T[k], href })),
       dashHref: isAdminRole ? "Admin%20Dashboard.dc.html" : "Lister%20Dashboard.dc.html",
@@ -588,7 +573,7 @@ class Component extends DCLogic {
       accEmailRef: (el) => { this._accEmail = el; }, accPassRef: (el) => { this._accPass = el; },
       onAccKey: (e) => { if (e && e.key === "Enter") this.doLogin(); },
       doLogin: () => this.doLogin(), doLogout: () => this.doLogout(),
-      t: T, navItems, resales, lands, agentBoxes, chips,
+      projects: this.state.hp ? this.state.hp.buildProjects(this.state.projDoc, i) : [], t: T, navItems, resales, lands, agentBoxes, chips,
       heroBg: "url('" + heroImg + "') center/cover",
       rootClass: this.state.menuOpen ? "hn-menu-open" : "",
       toggleMenu: () => this.setState((s) => ({ menuOpen: !s.menuOpen })),

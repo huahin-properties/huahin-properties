@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <script src="./version-badge.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <title>Home Projects — huahin.properties Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    body { margin: 0; background: #f6f1ea; font-family: 'Prompt', 'Work Sans', system-ui, sans-serif; color: #2a1c1c; }
+    .hp-btn { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+    .hp-in { width: 100%; box-sizing: border-box; border: 1px solid #d8cfc8; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; background: #fff; }
+    .hp-lbl { font-size: 12px; color: #6a5a58; margin: 10px 0 4px; display: block; }
+  </style>
+</helmet>
+
+<div style="max-width:760px; margin:0 auto; min-height:100vh;">
+  <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:14px 16px; background:#3a1218; color:#fff;">
+    <div style="font-size:17px; font-weight:600;">🏢 จัดการโครงการ (หน้าแรก)</div>
+    <a href="Admin Dashboard.dc.html" style="font-size:13px; color:#f2c86a; text-decoration:none;">← กลับแดชบอร์ด</a>
+  </div>
+
+  <div style="padding:18px 16px 90px;">
+    <div style="font-size:13.5px; color:#5a4a48; line-height:1.6; margin-bottom:14px;">
+      เพิ่ม ลบ และจัดลำดับโครงการที่แสดงในส่วน "โครงการทางการ" ของหน้าแรกใหม่ — ลำดับบนสุดจะแสดงก่อน<br>
+      กรอกภาษาไทยและภาษาอังกฤษ — ภาษาอื่นจะใช้ข้อความอังกฤษ (โครงการเดิมทั้งสองมีคำแปลครบ 8 ภาษาอยู่แล้ว)
+    </div>
+
+    <sc-if value="{{ loading }}"><div style="padding:30px; text-align:center; color:#8a7a78;">กำลังโหลด…</div></sc-if>
+
+    <sc-for list="{{ items }}" as="p" hint-placeholder-count="2">
+      <div style="background:#fff; border:1.5px solid {{ p.border }}; border-radius:12px; padding:14px; margin-bottom:16px; opacity:{{ p.opacity }};">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <div style="font-weight:600; font-size:15px; flex:1; min-width:120px;">{{ p.no }}. {{ p.title }}</div>
+          <div class="hp-btn" onClick="{{ p.up }}" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:1.5px solid #cdbfb6; border-radius:10px; font-size:18px; opacity:{{ p.upOp }};">⬆️</div>
+          <div class="hp-btn" onClick="{{ p.down }}" style="width:44px; height:44px; display:flex; align-items:center; justify-content:center; border:1.5px solid #cdbfb6; border-radius:10px; font-size:18px; opacity:{{ p.downOp }};">⬇️</div>
+        </div>
+
+        <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+          <div style="position:relative; width:150px; height:96px; border-radius:8px; overflow:hidden; background:#eee; flex-shrink:0;">
+            <img src="{{ p.img }}" alt="" style="width:100%; height:100%; object-fit:cover;" />
+            <input type="file" accept="image/*" onChange="{{ p.onFile }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" />
+          </div>
+          <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:140px;">แตะรูปเพื่อเปลี่ยนรูปปก<br><span style="color:#b07d1a;">{{ p.photoNote }}</span></div>
+        </div>
+
+        <label class="hp-lbl">ชื่อโครงการ</label>
+        <input class="hp-in" value="{{ p.name }}" onChange="{{ p.onName }}" />
+        <label class="hp-lbl">ป้ายบนรูป — ไทย</label>
+        <input class="hp-in" value="{{ p.badgeTh }}" onChange="{{ p.onBadgeTh }}" />
+        <label class="hp-lbl">ป้ายบนรูป — English</label>
+        <input class="hp-in" value="{{ p.badgeEn }}" onChange="{{ p.onBadgeEn }}" />
+        <label class="hp-lbl">รายละเอียดสั้น — ไทย</label>
+        <textarea class="hp-in" rows="2" value="{{ p.specsTh }}" onChange="{{ p.onSpecsTh }}"></textarea>
+        <label class="hp-lbl">รายละเอียดสั้น — English</label>
+        <textarea class="hp-in" rows="2" value="{{ p.specsEn }}" onChange="{{ p.onSpecsEn }}"></textarea>
+        <label class="hp-lbl">ราคา / ข้อความราคา — ไทย (เว้นว่างได้)</label>
+        <input class="hp-in" value="{{ p.priceTh }}" onChange="{{ p.onPriceTh }}" />
+        <label class="hp-lbl">ราคา / ข้อความราคา — English (เว้นว่างได้)</label>
+        <input class="hp-in" value="{{ p.priceEn }}" onChange="{{ p.onPriceEn }}" />
+        <label class="hp-lbl">ลิงก์ปุ่ม "ดูรายละเอียด" (เว้นว่าง = ไปหน้าติดต่อ)</label>
+        <input class="hp-in" value="{{ p.href }}" onChange="{{ p.onHref }}" placeholder="เช่น Search Results.dc.html?q=Pyne" />
+
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <div class="hp-btn" onClick="{{ p.toggleVisible }}" style="flex:1; min-width:120px; text-align:center; padding:12px; border:1.5px solid #7a1c29; color:#7a1c29; border-radius:10px; font-weight:600; font-size:14px;">{{ p.visLabel }}</div>
+          <div class="hp-btn" onClick="{{ p.del }}" style="flex:1; min-width:120px; text-align:center; padding:12px; border-radius:10px; font-weight:600; font-size:14px; background:{{ p.delBg }}; color:{{ p.delFg }}; border:1.5px solid #b3261e;">{{ p.delLabel }}</div>
+        </div>
+      </div>
+    </sc-for>
+
+    <div class="hp-btn" onClick="{{ addProject }}" style="text-align:center; padding:14px; border:2px dashed #b07d1a; color:#8a5f10; border-radius:12px; font-weight:600; font-size:15px; background:#fffaf0;">➕ เพิ่มโครงการใหม่</div>
+  </div>
+
+  <div style="position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid #ddd; padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)); display:flex; gap:12px; align-items:center; z-index:50;">
+    <div style="flex:1; font-size:12.5px; line-height:1.4; color:{{ msgColor }};">{{ msg }}</div>
+    <div class="hp-btn" onClick="{{ saveAll }}" style="background:{{ saveBg }}; color:#fff; border-radius:10px; padding:13px 22px; font-weight:600; font-size:15px; white-space:nowrap;">{{ saveLabel }}</div>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { loading: true, list: [], pending: {}, delId: "", msg: "", msgKind: "", busy: false, dirty: false };
+
+  async componentDidMount() {
+    const fb = await import("./firebase-client.js");
+    await fb.onAdminAuthReady();
+    if (!fb.requireAdminAuth()) return;
+    this._fb = fb;
+    this._hp = await import("./home-projects.js");
+    let doc = null;
+    try { const sc = await fb.fetchSiteContent(); doc = sc.homeProjects || null; } catch (e) { console.warn(e); }
+    const list = this._hp.loadList(doc).map((p) => this.toForm(p));
+    this.setState({ list, loading: false });
+  }
+
+  // form copy: fill empty th/en with built-in text so the admin sees what is shown today
+  toForm(p) {
+    const d = this._hp.defaultText;
+    return { ...p, visible: p.visible !== false,
+      badgeTh: p.badgeTh || d(p, "badge", 0), badgeEn: p.badgeEn || d(p, "badge", 1),
+      specsTh: p.specsTh || d(p, "specs", 0), specsEn: p.specsEn || d(p, "specs", 1),
+      priceTh: p.priceTh || d(p, "price", 0), priceEn: p.priceEn || d(p, "price", 1) };
+  }
+  // saved copy: text equal to the built-in text is stored as "" so the 8-language translation keeps working
+  toSaved(p) {
+    const d = this._hp.defaultText;
+    const f = (field, th) => { const v = (p[field + (th ? "Th" : "En")] || "").trim(); return v === d(p, field, th ? 0 : 1) ? "" : v; };
+    const o = { id: p.id, name: (p.name || "").trim(), photoUrl: p.photoUrl || "", href: (p.href || "").trim(), visible: p.visible !== false,
+      badgeTh: f("badge", true), badgeEn: f("badge", false), specsTh: f("specs", true), specsEn: f("specs", false), priceTh: f("price", true), priceEn: f("price", false) };
+    if (p.key) { o.key = p.key; o.photoDefault = p.photoDefault || ""; o.alt = p.alt || ""; }
+    return o;
+  }
+
+  setItem(id, patch) { this.setState((s) => ({ dirty: true, msg: "", list: s.list.map((p) => (p.id === id ? { ...p, ...patch } : p)) })); }
+  move(id, dir) {
+    this.setState((s) => {
+      const a = s.list.slice(); const i = a.findIndex((p) => p.id === id); const j = i + dir;
+      if (i < 0 || j < 0 || j >= a.length) return null;
+      [a[i], a[j]] = [a[j], a[i]];
+      return { list: a, dirty: true, msg: "" };
+    });
+  }
+  add() {
+    const id = "p" + Date.now().toString(36);
+    this.setState((s) => ({ dirty: true, msg: "", list: [...s.list, { id, name: "", photoUrl: "", href: "", visible: true, badgeTh: "", badgeEn: "", specsTh: "", specsEn: "", priceTh: "", priceEn: "" }] }));
+  }
+  del(id) {
+    if (this.state.delId !== id) { this.setState({ delId: id }); setTimeout(() => this.state.delId === id && this.setState({ delId: "" }), 4000); return; }
+    this.setState((s) => { const pend = { ...s.pending }; delete pend[id]; return { list: s.list.filter((p) => p.id !== id), pending: pend, delId: "", dirty: true, msg: "" }; });
+  }
+  async pickPhoto(id, file) {
+    if (!file) return;
+    try {
+      const url = await this._fb.fileToDataUrl(file, 1600);
+      this.setState((s) => ({ pending: { ...s.pending, [id]: url }, dirty: true, msg: "" }));
+    } catch (e) { this.setState({ msg: "❌ อ่านรูปนี้ไม่ได้ ลองเลือกรูปอื่น", msgKind: "err" }); }
+  }
+
+  async saveAll() {
+    if (this.state.busy) return;
+    const bad = this.state.list.find((p) => !(p.name || "").trim());
+    if (bad) { this.setState({ msg: "❌ มีโครงการที่ยังไม่ใส่ชื่อ — กรอกชื่อก่อนบันทึก", msgKind: "err" }); return; }
+    this.setState({ busy: true, msg: "⏳ กำลังบันทึก… อย่าเพิ่งปิดหน้านี้", msgKind: "info" });
+    try {
+      const list = [];
+      const urls = {};
+      for (const p of this.state.list) {
+        let photoUrl = p.photoUrl || "";
+        const pend = this.state.pending[p.id];
+        if (pend) { photoUrl = await this._fb.uploadHomeProjectPhoto(p.id, pend); urls[p.id] = photoUrl; }
+        list.push(this.toSaved({ ...p, photoUrl }));
+      }
+      await this._fb.saveHomeProjects(list);
+      const fresh = await this._fb.fetchSiteContent();
+      const back = fresh.homeProjects && fresh.homeProjects.list;
+      if (!back || back.length !== list.length || back.some((b, k) => b.id !== list[k].id)) throw new Error("บันทึกแล้วแต่อ่านกลับไม่ตรง");
+      this.setState((s) => ({ busy: false, dirty: false, pending: {}, list: s.list.map((p) => (urls[p.id] ? { ...p, photoUrl: urls[p.id] } : p)),
+        msg: "✅ บันทึกแล้ว และตรวจยืนยันในระบบแล้ว — หน้าแรกจะแสดงตามนี้ (เปิดหน้าแรกใหม่ หรือรอ 1–2 นาที)", msgKind: "ok" }));
+    } catch (e) {
+      console.warn("save failed", e);
+      this.setState({ busy: false, msg: "❌ บันทึกไม่สำเร็จ: " + ((e && (e.message || e.code)) || "ไม่ทราบสาเหตุ") + " — ถ่ายภาพหน้าจอนี้ส่งมาได้เลย", msgKind: "err" });
+    }
+  }
+
+  renderVals() {
+    const L = this.state.list;
+    const items = L.map((p, i) => ({
+      no: i + 1, title: p.name || "(ยังไม่มีชื่อ)",
+      border: p.visible ? "#e1b562" : "#cbbfb8", opacity: p.visible ? "1" : "0.6",
+      img: this.state.pending[p.id] || p.photoUrl || p.photoDefault || "logo.png",
+      photoNote: this.state.pending[p.id] ? "เลือกรูปใหม่แล้ว — กดบันทึกด้านล่าง" : (p.photoUrl ? "" : (p.photoDefault ? "ใช้รูปเดิมของระบบ" : "ยังไม่มีรูปปก")),
+      name: p.name || "", badgeTh: p.badgeTh || "", badgeEn: p.badgeEn || "", specsTh: p.specsTh || "", specsEn: p.specsEn || "",
+      priceTh: p.priceTh || "", priceEn: p.priceEn || "", href: p.href || "",
+      onName: (e) => this.setItem(p.id, { name: e.target.value }),
+      onBadgeTh: (e) => this.setItem(p.id, { badgeTh: e.target.value }), onBadgeEn: (e) => this.setItem(p.id, { badgeEn: e.target.value }),
+      onSpecsTh: (e) => this.setItem(p.id, { specsTh: e.target.value }), onSpecsEn: (e) => this.setItem(p.id, { specsEn: e.target.value }),
+      onPriceTh: (e) => this.setItem(p.id, { priceTh: e.target.value }), onPriceEn: (e) => this.setItem(p.id, { priceEn: e.target.value }),
+      onHref: (e) => this.setItem(p.id, { href: e.target.value }),
+      onFile: (e) => this.pickPhoto(p.id, e.target.files && e.target.files[0]),
+      up: () => this.move(p.id, -1), down: () => this.move(p.id, 1), upOp: i === 0 ? "0.3" : "1", downOp: i === L.length - 1 ? "0.3" : "1",
+      toggleVisible: () => this.setItem(p.id, { visible: !p.visible }), visLabel: p.visible ? "👁 แสดงอยู่ (แตะเพื่อซ่อน)" : "🚫 ซ่อนอยู่ (แตะเพื่อแสดง)",
+      del: () => this.del(p.id), delLabel: this.state.delId === p.id ? "⚠️ แตะอีกครั้งเพื่อยืนยันลบ" : "🗑 ลบโครงการ",
+      delBg: this.state.delId === p.id ? "#b3261e" : "#fff", delFg: this.state.delId === p.id ? "#fff" : "#b3261e",
+    }));
+    return {
+      loading: this.state.loading, items, addProject: () => this.add(), saveAll: () => this.saveAll(),
+      msg: this.state.msg || (this.state.dirty ? "มีการแก้ไขที่ยังไม่บันทึก" : ""), msgColor: this.state.msgKind === "err" ? "#b3261e" : this.state.msgKind === "ok" ? "#1b7a3a" : "#6a5a58",
+      saveLabel: this.state.busy ? "กำลังบันทึก…" : "💾 บันทึกทั้งหมด", saveBg: this.state.busy ? "#999" : "#7a1c29",
+    };
+  }
+}
+</script>
+</body>
+</html>
