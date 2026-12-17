@@ -73,6 +73,11 @@
           <div style="position:relative; width:190px; height:100px; border-radius:8px; overflow:hidden; background:#eee; flex-shrink:0;"><img src="{{ p.heroImg }}" alt="" style="width:100%; height:100%; object-fit:cover;" /><input type="file" accept="image/*" onChange="{{ p.onHero }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
           <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:130px;">แตะรูปเพื่อเปลี่ยน<br><span style="color:#b07d1a;">{{ p.heroNote }}</span></div>
         </div>
+        <label class="hp-lbl">🏷 โลโก้โครงการ (แสดงมุมซ้ายบนของภาพฮีโร่ — ควรเป็นไฟล์ PNG พื้นโปร่งใส)</label>
+        <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+          <div style="position:relative; width:110px; height:110px; border-radius:10px; overflow:hidden; background:#7a1c29; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#e7c9bf; font-size:12.5px; text-align:center;"><sc-if value="{{ p.hasLogo }}"><img src="{{ p.logoImg }}" alt="" style="width:100%; height:100%; object-fit:contain;" /></sc-if><sc-if value="{{ p.noLogo }}"><span>แตะเพื่อเลือกโลโก้</span></sc-if><input type="file" accept="image/*" onChange="{{ p.onLogo }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
+          <div style="font-size:12.5px; color:#6a5a58; line-height:1.5; flex:1; min-width:130px;"><span style="color:#b07d1a;">{{ p.logoNote }}</span></div>
+        </div>
         <label class="hp-lbl">ข้อความบนภาพฮีโร่ — ไทย</label>
         <input class="hp-in" value="{{ p.taglineTh }}" onChange="{{ p.onTaglineTh }}" placeholder="เช่น พูลวิลล่าสไตล์โมเดิร์น ใกล้ทะเลหัวหิน" />
         <label class="hp-lbl">ข้อความบนภาพฮีโร่ — English</label>
@@ -156,7 +161,7 @@
 <script type="text/x-dc" data-dc-script>
 const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 class Component extends DCLogic {
-  state = { loading: true, list: [], pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, delId: "", msg: "", msgKind: "", busy: false, dirty: false };
+  state = { loading: true, list: [], pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, pendingLogo: {}, delId: "", msg: "", msgKind: "", busy: false, dirty: false };
 
   async componentDidMount() {
     const key = await freshKey();
@@ -201,7 +206,7 @@ class Component extends DCLogic {
   }
   add() {
     const id = "p" + Date.now().toString(36);
-    this.setState((s) => ({ dirty: true, msg: "", list: [...s.list, { id, name: "", photoUrl: "", href: "", visible: true, badgeTh: "", badgeEn: "", specsTh: "", specsEn: "", priceTh: "", priceEn: "", conceptTh: "", conceptEn: "", highlightsTh: "", highlightsEn: "", locationTh: "", locationEn: "", mapUrl: "", gallery: [], docs: [], units: [], heroUrl: "", masterPlanUrl: "", bookingTh: "", bookingEn: "", taglineTh: "", taglineEn: "" }] }));
+    this.setState((s) => ({ dirty: true, msg: "", list: [...s.list, { id, name: "", photoUrl: "", href: "", visible: true, badgeTh: "", badgeEn: "", specsTh: "", specsEn: "", priceTh: "", priceEn: "", conceptTh: "", conceptEn: "", highlightsTh: "", highlightsEn: "", locationTh: "", locationEn: "", mapUrl: "", gallery: [], docs: [], units: [], heroUrl: "", masterPlanUrl: "", logoUrl: "", bookingTh: "", bookingEn: "", taglineTh: "", taglineEn: "" }] }));
   }
   del(id) {
     if (this.state.delId !== id) { this.setState({ delId: id }); setTimeout(() => this.state.delId === id && this.setState({ delId: "" }), 4000); return; }
@@ -248,6 +253,11 @@ class Component extends DCLogic {
     return [...saved, ...pend];
   }
 
+  async pickLogo(id, file) {
+    if (!file) return;
+    try { const url = await this._fb.fileToDataUrl(file, 800); this.setState((st) => ({ pendingLogo: { ...st.pendingLogo, [id]: url }, dirty: true, msg: "" })); }
+    catch (e) { this.setState({ msg: "❌ อ่านรูปนี้ไม่ได้ ลองเลือกรูปอื่น", msgKind: "err" }); }
+  }
   async pickPlan(id, file) {
     if (!file) return;
     try { const url = await this._fb.fileToDataUrl(file, 2400); this.setState((st) => ({ pendingPlan: { ...st.pendingPlan, [id]: url }, dirty: true, msg: "" })); }
@@ -292,7 +302,7 @@ class Component extends DCLogic {
     this.setState({ busy: true, msg: "⏳ กำลังบันทึก… อย่าเพิ่งปิดหน้านี้", msgKind: "info" });
     try {
       const list = [];
-      const urls = {}; const heroNow = {}; const planNow = {};
+      const urls = {}; const heroNow = {}; const planNow = {}; const logoNow = {};
       for (const p of this.state.list) {
         let photoUrl = p.photoUrl || "";
         const pend = this.state.pending[p.id];
@@ -305,7 +315,9 @@ class Component extends DCLogic {
         if (this.state.pendingHero[p.id]) { heroUrl = await this._fb.uploadHomeProjectPhoto(p.id + "-hero", this.state.pendingHero[p.id]); heroNow[p.id] = heroUrl; }
         let masterPlanUrl = p.masterPlanUrl || "";
         if (this.state.pendingPlan[p.id]) { masterPlanUrl = await this._fb.uploadHomeProjectPhoto(p.id + "-plan", this.state.pendingPlan[p.id]); planNow[p.id] = masterPlanUrl; }
-        const q = await this.withTranslations({ ...p, photoUrl, heroUrl, masterPlanUrl, gallery, docs });
+        let logoUrl = p.logoUrl || "";
+        if (this.state.pendingLogo[p.id]) { logoUrl = await this._fb.uploadHomeProjectPhoto(p.id + "-logo", this.state.pendingLogo[p.id]); logoNow[p.id] = logoUrl; }
+        const q = await this.withTranslations({ ...p, photoUrl, heroUrl, masterPlanUrl, logoUrl, gallery, docs });
         list.push(this.toSaved(q));
       }
       await this._fb.saveHomeProjects(list);
@@ -313,7 +325,7 @@ class Component extends DCLogic {
       const fresh = await this._fb.fetchSiteContent();
       const back = fresh.homeProjects && fresh.homeProjects.list;
       if (!back || back.length !== list.length || back.some((b, k) => b.id !== list[k].id)) throw new Error("บันทึกแล้วแต่อ่านกลับไม่ตรง");
-      this.setState((s) => ({ busy: false, dirty: false, pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, list: s.list.map((p) => ({ ...p, gallery: galleryNow[p.id] || p.gallery, docs: docsNow[p.id] || p.docs, ...(heroNow[p.id] ? { heroUrl: heroNow[p.id] } : {}), ...(planNow[p.id] ? { masterPlanUrl: planNow[p.id] } : {}), ...(urls[p.id] ? { photoUrl: urls[p.id] } : {}) })),
+      this.setState((s) => ({ busy: false, dirty: false, pending: {}, pendingGallery: {}, pendingDocs: {}, pendingHero: {}, pendingPlan: {}, pendingLogo: {}, list: s.list.map((p) => ({ ...p, gallery: galleryNow[p.id] || p.gallery, docs: docsNow[p.id] || p.docs, ...(heroNow[p.id] ? { heroUrl: heroNow[p.id] } : {}), ...(planNow[p.id] ? { masterPlanUrl: planNow[p.id] } : {}), ...(logoNow[p.id] ? { logoUrl: logoNow[p.id] } : {}), ...(urls[p.id] ? { photoUrl: urls[p.id] } : {}) })),
         msg: "✅ บันทึกแล้ว และตรวจยืนยันในระบบแล้ว — หน้าแรกจะแสดงตามนี้ (เปิดหน้าแรกใหม่ หรือรอ 1–2 นาที)", msgKind: "ok" }));
     } catch (e) {
       console.warn("save failed", e);
@@ -339,6 +351,8 @@ class Component extends DCLogic {
       onGallery: (e) => this.pickGallery(p.id, e.target.files),
       heroImg: this.state.pendingHero[p.id] || p.heroUrl || p.photoUrl || p.photoDefault || "logo.png",
       heroNote: this.state.pendingHero[p.id] ? "เลือกรูปใหม่แล้ว — กดบันทึกด้านล่าง" : (p.heroUrl ? "" : "ยังใช้รูปปกเป็นฮีโร่"), onHero: (e) => this.pickHero(p.id, e.target.files && e.target.files[0]),
+      logoImg: this.state.pendingLogo[p.id] || p.logoUrl || "", hasLogo: !!(this.state.pendingLogo[p.id] || p.logoUrl), noLogo: !(this.state.pendingLogo[p.id] || p.logoUrl), onLogo: (e) => this.pickLogo(p.id, e.target.files && e.target.files[0]),
+      logoNote: this.state.pendingLogo[p.id] ? "เลือกรูปใหม่แล้ว — กดบันทึกด้านล่าง" : "",
       planImg: this.state.pendingPlan[p.id] || p.masterPlanUrl || "", hasPlan: !!(this.state.pendingPlan[p.id] || p.masterPlanUrl), noPlan: !(this.state.pendingPlan[p.id] || p.masterPlanUrl), onPlan: (e) => this.pickPlan(p.id, e.target.files && e.target.files[0]),
       planNote: this.state.pendingPlan[p.id] ? "เลือกรูปใหม่แล้ว — กดบันทึกด้านล่าง" : "",
       bookingTh: p.bookingTh || "", bookingEn: p.bookingEn || "", onBookingTh: (e) => this.setItem(p.id, { bookingTh: e.target.value }), onBookingEn: (e) => this.setItem(p.id, { bookingEn: e.target.value }),

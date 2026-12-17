@@ -45,7 +45,7 @@ export function buildDetail(doc, id, i) {
   const list = (t) => (t || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
   return {
     id: p.id, name: p.name || "", img: p.photoUrl || p.photoDefault || "logo.png", alt: p.alt || ((p.name || "") + " — Hua Hin"),
-    badge: pick(p, "badge", i), specs: pick(p, "specs", i), price: pick(p, "price", i), concept: pick(p, "concept", i), tagline: pick(p, "tagline", i), booking: pick(p, "booking", i), masterPlan: p.masterPlanUrl || "",
+    badge: pick(p, "badge", i), specs: pick(p, "specs", i), price: pick(p, "price", i), concept: pick(p, "concept", i), tagline: pick(p, "tagline", i), booking: pick(p, "booking", i), masterPlan: p.masterPlanUrl || "", logo: p.logoUrl || "",
     hero: p.heroUrl || p.photoUrl || p.photoDefault || "logo.png",
     units: Array.isArray(p.units) ? p.units.filter((u) => u && (u.code || u.type)) : [],
     highlights: list(pick(p, "highlights", i)), location: pick(p, "location", i), mapUrl: p.mapUrl || "", href: p.href || "",
