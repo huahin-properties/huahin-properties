@@ -15,7 +15,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <title>huahin.properties — Hua Hin Property</title>
+  <title>Hua Hin Property</title>
   <link rel="icon" type="image/png" href="./logo.png">
   <meta name="robots" content="noindex, nofollow">
   <style>
@@ -408,9 +408,10 @@ class Component extends DCLogic {
 
   // Admin-only: the browser tab title carries the build number, unless "view as visitor" is on.
   _applyTitle() {
-    const set = () => { try { document.title = (this._ver && !this.state.asVisitor ? this._ver + " · " : "") + (this.state.asVisitor || !this._ver ? "huahin.properties — Hua Hin Property" : "huahin.properties"); } catch (e) {} };
+    const set = () => { try { document.title = (this._ver && !this.state.asVisitor) ? this._ver : "Hua Hin Property"; } catch (e) {} };
     set(); setTimeout(set, 800); setTimeout(set, 2500);
   }
+
   async pickLang(l) {
     this.setState({ lang: l, langOpen: false });
     try { const mod = await import("./data.js"); mod.setLang(l); } catch (e) { try { localStorage.setItem("hh_lang", l); } catch (x) {} }
