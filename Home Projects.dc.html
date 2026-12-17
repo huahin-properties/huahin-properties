@@ -118,6 +118,13 @@
               <input class="hp-in" placeholder="ห้องน้ำ" inputmode="numeric" value="{{ u.baths }}" onChange="{{ u.onBaths }}" />
             </div>
             <input class="hp-in" style="margin-top:8px;" placeholder="ราคา (ล้านบาท) เช่น 5.9" inputmode="decimal" value="{{ u.price }}" onChange="{{ u.onPrice }}" />
+            <div style="margin-top:10px; font-size:13px; font-weight:600; color:#7a1c29;">📷 รูปบ้านหลังนี้ ({{ u.photoCount }} รูป) — รูปแรกคือรูปหน้าปก แตะ ✖ เพื่อเอาออก</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin:6px 0;">
+              <sc-for list="{{ u.photos }}" as="ph" hint-placeholder-count="0"><div style="position:relative; width:84px; height:64px; border-radius:8px; overflow:hidden; background:#eee;"><img src="{{ ph.src }}" alt="" style="width:100%; height:100%; object-fit:cover;" /><div class="hp-btn" onClick="{{ ph.remove }}" style="position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center;">✖</div></div></sc-for>
+            </div>
+            <div style="position:relative; display:inline-block; padding:9px 14px; border:1.5px solid #7a1c29; color:#7a1c29; border-radius:10px; font-weight:600; font-size:13px;">➕ เพิ่มรูปบ้านหลังนี้ (เลือกได้หลายรูป)<input type="file" accept="image/*" ref="{{ u.multiRef }}" onChange="{{ u.onPhotos }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
+            <label class="hp-lbl" style="margin-top:10px;">รายละเอียดบ้านหลังนี้ (พิมพ์ภาษาอะไรก็ได้ — กดบันทึกแล้ว AI แปลเป็น 8 ภาษาให้)</label>
+            <textarea class="hp-in" rows="3" placeholder="เช่น หันหน้าทิศใต้ ติดสวนส่วนกลาง สระส่วนตัว ที่จอดรถ 2 คัน" value="{{ u.desc }}" onChange="{{ u.onDesc }}"></textarea>
             <div style="display:flex; gap:8px; margin-top:8px;">
               <div class="hp-btn" onClick="{{ u.cycle }}" style="flex:1; text-align:center; padding:11px; border-radius:10px; color:#fff; font-weight:600; font-size:14px; background:{{ u.stBg }};">{{ u.stLabel }}</div>
               <div class="hp-btn" onClick="{{ u.remove }}" style="width:48px; display:flex; align-items:center; justify-content:center; border:1.5px solid #b3261e; color:#b3261e; border-radius:10px;">✖</div>
@@ -192,7 +199,7 @@ class Component extends DCLogic {
     const d = this._hp.defaultText;
     const f = (field, th) => { const v = (p[field + (th ? "Th" : "En")] || "").trim(); return v === d(p, field, th ? 0 : 1) ? "" : v; };
     const o = { id: p.id, name: (p.name || "").trim(), photoUrl: p.photoUrl || "", href: (p.href || "").trim(), visible: p.visible !== false,
-      mapUrl: (p.mapUrl || "").trim(), heroUrl: p.heroUrl || "", masterPlanUrl: p.masterPlanUrl || "", masterPlanAt: p.masterPlanAt || 0, logoUrl: p.logoUrl || "", units: (p.units || []).filter((u) => (u.code || "").trim() || (u.type || "").trim()).map((u) => ({ code: (u.code || "").trim(), type: (u.type || "").trim(), land: String(u.land || "").trim(), area: String(u.area || "").trim(), beds: String(u.beds || "").trim(), baths: String(u.baths || "").trim(), price: String(u.price || "").trim(), status: u.status || "available", ...(u.typeI18n ? { typeI18n: u.typeI18n, typeSrc: u.typeSrc || "" } : {}) })), gallery: (p.gallery || []).filter(Boolean), docs: (p.docs || []).filter((x) => x && x.url).map((x) => ({ title: x.title || "", url: x.url, ...(x.titleI18n ? { titleI18n: x.titleI18n, titleSrc: x.titleSrc || "" } : {}) })) };
+      mapUrl: (p.mapUrl || "").trim(), heroUrl: p.heroUrl || "", masterPlanUrl: p.masterPlanUrl || "", masterPlanAt: p.masterPlanAt || 0, logoUrl: p.logoUrl || "", units: (p.units || []).filter((u) => (u.code || "").trim() || (u.type || "").trim()).map((u) => ({ code: (u.code || "").trim(), type: (u.type || "").trim(), land: String(u.land || "").trim(), area: String(u.area || "").trim(), beds: String(u.beds || "").trim(), baths: String(u.baths || "").trim(), price: String(u.price || "").trim(), status: u.status || "available", photos: (u.photos || []).filter(Boolean), desc: (u.desc || "").trim(), ...(u.typeI18n ? { typeI18n: u.typeI18n, typeSrc: u.typeSrc || "" } : {}), ...(u.descI18n && (u.desc || "").trim() ? { descI18n: u.descI18n, descSrc: u.descSrc || "" } : {}) })), gallery: (p.gallery || []).filter(Boolean), docs: (p.docs || []).filter((x) => x && x.url).map((x) => ({ title: x.title || "", url: x.url, ...(x.titleI18n ? { titleI18n: x.titleI18n, titleSrc: x.titleSrc || "" } : {}) })) };
     this._hp.FIELDS.forEach((k) => { o[k + "Th"] = f(k, true); o[k + "En"] = f(k, false); });
     this._hp.FIELDS.forEach((k) => { if (p[k + "I18n"]) { o[k + "I18n"] = p[k + "I18n"]; o[k + "Src"] = p[k + "Src"] || ""; } });
     if (p.key) { o.key = p.key; o.photoDefault = p.photoDefault || ""; o.alt = p.alt || ""; }
@@ -249,7 +256,8 @@ class Component extends DCLogic {
       let t = null; try { t = await Promise.race([this._fb.translateDescriptionAll(src), new Promise((r) => setTimeout(() => r(null), 30000))]); } catch (e) {}
       return t ? [t, src] : [null, ""];
     };
-    if (Array.isArray(q.units)) { q.units = []; for (const u of (p.units || [])) { const [i18, sr] = await tr1(u.type, u.typeSrc, u.typeI18n); const o = { ...u }; if (i18) { o.typeI18n = i18; o.typeSrc = sr; } else { delete o.typeI18n; delete o.typeSrc; } q.units.push(o); } }
+    if (Array.isArray(q.units)) { q.units = []; for (const u of (p.units || [])) { const [i18, sr] = await tr1(u.type, u.typeSrc, u.typeI18n); const o = { ...u }; if (i18) { o.typeI18n = i18; o.typeSrc = sr; } else { delete o.typeI18n; delete o.typeSrc; }
+      const [d18, ds] = await tr1(u.desc, u.descSrc, u.descI18n); if (d18) { o.descI18n = d18; o.descSrc = ds; } else { delete o.descI18n; delete o.descSrc; } q.units.push(o); } }
     if (Array.isArray(q.docs)) { q.docs = []; for (const dd of (p.docs || [])) { const [i18, sr] = await tr1(dd.title, dd.titleSrc, dd.titleI18n); const o = { ...dd }; if (i18) { o.titleI18n = i18; o.titleSrc = sr; } else { delete o.titleI18n; delete o.titleSrc; } q.docs.push(o); } }
     return q;
   }
@@ -325,7 +333,10 @@ class Component extends DCLogic {
       const st = ST[u.status] ? u.status : "available";
       const f = (key) => (e) => this.setUnit(p.id, k, { [key]: e.target.value });
       return { code: u.code || "", type: u.type || "", land: u.land || "", area: u.area || "", beds: u.beds || "", baths: u.baths || "", price: u.price || "",
-        onCode: f("code"), onType: f("type"), onLand: f("land"), onArea: f("area"), onBeds: f("beds"), onBaths: f("baths"), onPrice: f("price"),
+        onCode: f("code"), onType: f("type"), onLand: f("land"), onArea: f("area"), onBeds: f("beds"), onBaths: f("baths"), onPrice: f("price"), desc: u.desc || "", onDesc: f("desc"),
+        photoCount: (u.photos || []).length + (u.newPhotos || []).length, multiRef: (el) => { if (el) el.multiple = true; },
+        photos: [...(u.photos || []).map((src, j) => ({ src, remove: () => this.setUnit(p.id, k, { photos: (u.photos || []).filter((_, z) => z !== j) }) })), ...(u.newPhotos || []).map((src, j) => ({ src, remove: () => this.setUnit(p.id, k, { newPhotos: (u.newPhotos || []).filter((_, z) => z !== j) }) }))],
+        onPhotos: async (e) => { const fl = Array.from(e.target.files || []); if (!fl.length) return; try { const urls = []; for (const f1 of fl) urls.push(await this._fb.fileToDataUrl(f1, 1600)); const cur = (this.state.list.find((x) => x.id === p.id).units || [])[k] || {}; this.setUnit(p.id, k, { newPhotos: [...(cur.newPhotos || []), ...urls] }); } catch (er) { this.setState({ msg: "❌ อ่านรูปบางรูปไม่ได้ ลองเลือกใหม่", msgKind: "err" }); } try { e.target.value = ""; } catch (er) {} },
         stLabel: "สถานะ: " + ST[st][0] + " (แตะเพื่อเปลี่ยน)", stBg: ST[st][1], cycle: () => this.setUnit(p.id, k, { status: NEXT[st] }), remove: () => this.removeUnit(p.id, k) };
     });
   }
@@ -351,10 +362,14 @@ class Component extends DCLogic {
     try {
       const list = [];
       const urls = {}; const heroNow = {}; const planNow = {}; const planAt = {}; const logoNow = {};
-      for (const p of this.state.list) {
+      for (const p0 of this.state.list) {
+        let p = p0;
         let photoUrl = p.photoUrl || "";
         const pend = this.state.pending[p.id];
         if (pend) { photoUrl = await this._fb.uploadHomeProjectPhoto(p.id, pend); urls[p.id] = photoUrl; }
+        const unitsUp = [];
+        for (const [uk, u] of (p.units || []).entries()) { const photos = (u.photos || []).slice(); for (const [pk, du] of (u.newPhotos || []).entries()) photos.push(await this._fb.uploadHomeProjectPhoto(p.id + "-u" + uk + "-" + Date.now() + "-" + pk, du)); const { newPhotos, ...rest } = u; unitsUp.push({ ...rest, photos }); }
+        p = { ...p, units: unitsUp };
         const gallery = (p.gallery || []).slice();
         for (const [k, du] of (this.state.pendingGallery[p.id] || []).entries()) gallery.push(await this._fb.uploadHomeProjectPhoto(p.id + "-g" + k, du));
         const docs = (p.docs || []).slice();

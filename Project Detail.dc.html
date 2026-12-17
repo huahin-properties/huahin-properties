@@ -107,14 +107,24 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
           <sc-for list="{{ filters }}" as="fl" hint-placeholder-count="4"><div class="pd-btn" onClick="{{ fl.pick }}" style="padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600; border:1.5px solid {{ fl.bd }}; background:{{ fl.bg }}; color:{{ fl.fg }};">{{ fl.label }}</div></sc-for>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px;">
           <sc-for list="{{ unitCards }}" as="u" hint-placeholder-count="3">
-            <div class="pd-card" style="padding:14px; opacity:{{ u.op }};">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;"><div style="font-size:18px; font-weight:700; color:#2a1c1c;">{{ u.code }}</div><div style="background:{{ u.stBg }}; color:#fff; font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:999px;">{{ u.stLabel }}</div></div>
-              <sc-if value="{{ u.type }}"><div style="font-size:13px; color:#7a1c29; font-weight:600; margin-bottom:6px;">{{ u.type }}</div></sc-if>
-              <div style="font-size:12.5px; color:#5a4a48; line-height:1.7; white-space:pre-line;">{{ u.facts }}</div>
-              <sc-if value="{{ u.price }}"><div style="font-size:17px; font-weight:700; color:#b07d1a; margin-top:8px;">{{ u.price }}</div></sc-if>
-              <a href="#visit" class="pd-btn" style="display:block; text-align:center; margin-top:10px; border:1.5px solid #d9a441; color:#7a1c29; border-radius:8px; padding:8px; font-size:13px; font-weight:600;">{{ t.interested }}</a>
+            <div class="pd-card" style="padding:0; overflow:hidden; opacity:{{ u.op }}; display:flex; flex-direction:column;">
+              <div class="pd-btn" onClick="{{ u.open }}" style="position:relative; aspect-ratio:4/3; background:#efe6d8;">
+                <img src="{{ u.img }}" alt="{{ u.alt }}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                <div style="position:absolute; top:10px; right:10px; background:{{ u.stBg }}; color:#fff; font-size:12px; font-weight:700; padding:4px 12px; border-radius:999px; box-shadow:0 2px 6px rgba(0,0,0,.25);">{{ u.stLabel }}</div>
+                <sc-if value="{{ u.photoCount }}"><div style="position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; padding:3px 10px; border-radius:999px;">📷 {{ u.photoCount }}</div></sc-if>
+                <div style="position:absolute; left:0; right:0; bottom:0; padding:26px 14px 10px; background:linear-gradient(0deg, rgba(20,8,8,.62), rgba(20,8,8,0)); color:#fff;"><div style="font-size:21px; font-weight:700; letter-spacing:.02em;">{{ u.code }}</div></div>
+              </div>
+              <div style="padding:14px; display:flex; flex-direction:column; gap:10px; flex:1;">
+                <sc-if value="{{ u.type }}"><div style="font-size:14px; color:#7a1c29; font-weight:700;">{{ u.type }}</div></sc-if>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;"><sc-for list="{{ u.chips }}" as="c" hint-placeholder-count="3"><span style="background:#faf3e6; border:1px solid #ecd9b0; color:#5a4a48; font-size:12px; padding:4px 10px; border-radius:999px;">{{ c.t }}</span></sc-for></div>
+                <sc-if value="{{ u.price }}"><div style="font-size:20px; font-weight:700; color:#b07d1a;">{{ u.price }}</div></sc-if>
+                <div style="display:flex; gap:8px; margin-top:auto;">
+                  <div class="pd-btn" onClick="{{ u.open }}" style="flex:1; text-align:center; background:#7a1c29; color:#fff; border-radius:9px; padding:10px 6px; font-size:13px; font-weight:600;">{{ t.viewUnit }}</div>
+                  <div class="pd-btn" onClick="{{ u.book }}" style="flex:1; text-align:center; border:1.5px solid #d9a441; color:#7a1c29; border-radius:9px; padding:9px 6px; font-size:13px; font-weight:600;">{{ t.interested }}</div>
+                </div>
+              </div>
             </div>
           </sc-for>
         </div>
@@ -236,6 +246,28 @@
     </sc-if>
   </sc-if>
 
+  <sc-if value="{{ unitView }}">
+    <div style="position:fixed; inset:0; z-index:150; background:rgba(20,8,8,.55); display:flex; align-items:flex-end; justify-content:center;">
+      <div style="background:#faf5ee; width:100%; max-width:640px; max-height:94%; border-radius:18px 18px 0 0; display:flex; flex-direction:column; overflow:hidden;">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#741925; color:#fff;"><div style="font-size:16px; font-weight:700;">{{ uv.code }} <span style="font-weight:400; font-size:13px; opacity:.85;">{{ uv.type }}</span></div><div class="pd-btn" onClick="{{ closeUnit }}" style="width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:16px;">✖</div></div>
+        <div style="overflow-y:auto; padding-bottom:16px;">
+          <div style="position:relative; aspect-ratio:4/3; background:#efe6d8;">
+            <img src="{{ uv.photo }}" alt="{{ uv.alt }}" onClick="{{ uv.zoom }}" style="width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in;" />
+            <div style="position:absolute; top:10px; left:10px; background:{{ uv.stBg }}; color:#fff; font-size:12.5px; font-weight:700; padding:4px 12px; border-radius:999px;">{{ uv.stLabel }}</div>
+            <sc-if value="{{ uv.multi }}"><div class="pd-btn" onClick="{{ uv.prev }}" style="position:absolute; left:8px; top:50%; margin-top:-18px; width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px;">‹</div><div class="pd-btn" onClick="{{ uv.next }}" style="position:absolute; right:8px; top:50%; margin-top:-18px; width:36px; height:36px; border-radius:50%; background:rgba(0,0,0,.5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:18px;">›</div><div style="position:absolute; bottom:10px; right:10px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; padding:3px 10px; border-radius:999px;">{{ uv.counter }}</div></sc-if>
+          </div>
+          <sc-if value="{{ uv.multi }}"><div style="display:flex; gap:6px; overflow-x:auto; padding:8px 12px 0;"><sc-for list="{{ uv.thumbs }}" as="th" hint-placeholder-count="3"><img src="{{ th.src }}" alt="" onClick="{{ th.pick }}" style="flex:0 0 auto; width:68px; height:52px; object-fit:cover; border-radius:6px; cursor:pointer; border:2px solid {{ th.bd }};" /></sc-for></div></sc-if>
+          <div style="padding:14px 16px 0;">
+            <sc-if value="{{ uv.price }}"><div style="font-size:24px; font-weight:700; color:#b07d1a; margin-bottom:10px;">{{ uv.price }}</div></sc-if>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"><sc-for list="{{ uv.facts }}" as="fa" hint-placeholder-count="4"><div style="background:#fff; border:1px solid #ecdfc8; border-radius:10px; padding:10px 12px;"><div style="font-size:18px; line-height:1.2;">{{ fa.k }}</div><div style="font-size:16px; font-weight:700; color:#2a1c1c;">{{ fa.v }}</div></div></sc-for></div>
+            <sc-if value="{{ uv.desc }}"><div style="margin-top:14px; font-size:14px; line-height:1.75; color:#3a2c2a; white-space:pre-line;">{{ uv.desc }}</div></sc-if>
+            <div class="pd-btn" onClick="{{ uv.book }}" style="margin-top:16px; text-align:center; background:#7a1c29; color:#fff; border-radius:12px; padding:14px; font-size:15px; font-weight:700;">📅 {{ uv.bookLabel }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ lightbox }}">
     <div class="pd-btn" onClick="{{ closeBox }}" style="position:fixed; inset:0; background:rgba(0,0,0,.88); z-index:200; display:flex; align-items:center; justify-content:center; padding:16px;">
       <img src="{{ lightbox }}" alt="" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:6px;" />
@@ -279,6 +311,10 @@ const S = {
   mDocs: ["เอกสาร", "Documents", "Документы", "资料", "Dokumente", "Dokumenter", "Documents", "Documenti"],
   mVisit: ["นัดชม", "Viewing", "Просмотр", "预约", "Termin", "Visning", "Visite", "Visita"],
   units: ["บ้านแต่ละหลัง", "Homes in this project", "Дома проекта", "项目房源", "Häuser im Projekt", "Boliger i prosjektet", "Maisons du projet", "Case del progetto"],
+  viewUnit: ["ดูรายละเอียด", "View details", "Подробнее", "查看详情", "Details ansehen", "Se detaljer", "Voir le détail", "Vedi dettagli"],
+  bookUnit: ["นัดชมหลังนี้", "Book a viewing of this home", "Записаться на просмотр этого дома", "预约参观此房", "Besichtigung dieses Hauses buchen", "Bestill visning av denne boligen", "Réserver une visite de cette maison", "Prenota una visita di questa casa"],
+  msgUnit: ["สนใจบ้านหลัง {c} {t}", "Interested in home {c} {t}", "Интересует дом {c} {t}", "对 {c} {t} 号房感兴趣", "Interesse an Haus {c} {t}", "Interessert i bolig {c} {t}", "Intéressé par la maison {c} {t}", "Interessato alla casa {c} {t}"],
+  uPrice: ["ราคา", "Price", "Цена", "价格", "Preis", "Pris", "Prix", "Prezzo"],
   interested: ["สนใจหลังนี้ นัดชม", "Interested — book a viewing", "Интересует — записаться", "感兴趣，预约参观", "Interesse – Termin buchen", "Interessert – bestill visning", "Intéressé — réserver", "Interessato — prenota"],
   fAll: ["ทั้งหมด", "All", "Все", "全部", "Alle", "Alle", "Tous", "Tutti"],
   stAvailable: ["ว่าง", "Available", "Свободно", "可售", "Verfügbar", "Ledig", "Disponible", "Disponibile"],
@@ -335,7 +371,7 @@ const FLAGS = {
 };
 
 class Component extends DCLogic {
-  state = { lang: "th", langOpen: false, agent: null, mode: "customer", adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
+  state = { lang: "th", langOpen: false, agent: null, mode: "customer", adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", unitSel: -1, uPh: 0, chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
 
   async componentDidMount() {
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
@@ -386,7 +422,7 @@ class Component extends DCLogic {
 
   systemPrompt(d) {
     const hp = this.state.hp, th = hp.buildDetail(this.state.doc, d.id, 0), en = hp.buildDetail(this.state.doc, d.id, 1);
-    const block = (x) => ["Name: " + x.name, x.badge && "Highlight tag: " + x.badge, x.specs && "Summary: " + x.specs, x.price && "Price note: " + x.price, x.concept && "Concept: " + x.concept, x.highlights.length && "Highlights/facilities:\n- " + x.highlights.join("\n- "), x.location && "Location: " + x.location, x.booking && "Booking conditions:\n" + x.booking, x.units.length && "Homes in project (status/price):\n" + x.units.map((u) => [u.code, u.type, u.land && u.land + " sq.wah land", u.area && u.area + " sqm", u.beds && u.beds + " bed", u.baths && u.baths + " bath", u.price && u.price + " million THB", u.status || "available"].filter(Boolean).join(", ")).join("\n"), x.docs.length && "Downloadable documents on the page: " + x.docs.map((q) => q.title).join(", ")].filter(Boolean).join("\n");
+    const block = (x) => ["Name: " + x.name, x.badge && "Highlight tag: " + x.badge, x.specs && "Summary: " + x.specs, x.price && "Price note: " + x.price, x.concept && "Concept: " + x.concept, x.highlights.length && "Highlights/facilities:\n- " + x.highlights.join("\n- "), x.location && "Location: " + x.location, x.booking && "Booking conditions:\n" + x.booking, x.units.length && "Homes in project (status/price):\n" + x.units.map((u) => [u.code, u.type, u.land && u.land + " sq.wah land", u.area && u.area + " sqm", u.beds && u.beds + " bed", u.baths && u.baths + " bath", u.price && u.price + " million THB", u.status || "available", u.desc && "note: " + u.desc].filter(Boolean).join(", ")).join("\n"), x.docs.length && "Downloadable documents on the page: " + x.docs.map((q) => q.title).join(", ")].filter(Boolean).join("\n");
     return "You are the AI sales assistant for ONE real-estate project, \"" + d.name + "\", on huahin.properties (Hua Hin, Thailand). Answer ONLY from the PROJECT DATA below. If the customer asks something not covered (exact prices, legal terms, payment plans, commission, other projects, anything else), say you don't have that detail and invite them to use the viewing-request form at the bottom of this page so the sales team can answer. Never invent facts, numbers, discounts or availability. Never mention other projects. Reply in the customer's own language (default: " + this.state.lang + "). Be warm, professional and concise (under 110 words). Do not output URLs. When the customer seems interested, suggest booking a viewing with the form on this page.\n\nPROJECT DATA (Thai):\n" + block(th) + "\n\nPROJECT DATA (English):\n" + block(en);
   }
 
@@ -424,6 +460,23 @@ class Component extends DCLogic {
     return (d.name ? d.name + " " : "") + (txt || "Hua Hin, Thailand");
   }
 
+  unitModel(d, u, t) {
+    const lang = this.state.lang, st = u.status === "sold" ? "sold" : u.status === "reserved" ? "reserved" : "available";
+    const real = (u.photos || []).filter(Boolean);
+    const chips = [u.land && t.uLand.replace("{n}", u.land), u.area && t.uArea.replace("{n}", u.area), u.beds && t.uBeds.replace("{n}", u.beds), u.baths && t.uBaths.replace("{n}", u.baths)].filter(Boolean).map((x) => ({ t: x }));
+    const facts = [["🏞", u.land && t.uLand.replace("{n}", u.land)], ["🏠", u.area && t.uArea.replace("{n}", u.area)], ["🛏", u.beds && t.uBeds.replace("{n}", u.beds)], ["🛁", u.baths && t.uBaths.replace("{n}", u.baths)]].filter((x) => x[1]).map((x) => ({ k: x[0], v: x[1] }));
+    return { st, real: real.length, photos: real.length ? real : [d.hero], code: u.code || "—", type: (u.typeI18n && u.typeI18n[lang]) || u.type || "", chips, facts,
+      price: u.price ? u.price + " " + t.mb : "", desc: (u.descI18n && u.descI18n[lang]) || u.desc || "", stLabel: t["st" + st[0].toUpperCase() + st.slice(1)], stBg: st === "available" ? "#2e8b57" : st === "reserved" ? "#d19a1d" : "#b3261e" };
+  }
+
+  bookUnit(idx) {
+    const d = this.detail(), u = d && d.units[idx]; if (!u) return;
+    const t = {}; const i = LG.indexOf(this.state.lang); Object.keys(S).forEach((k) => { t[k] = S[k][i]; });
+    const ty = (u.typeI18n && u.typeI18n[this.state.lang]) || u.type || "";
+    const msg = t.msgUnit.replace("{c}", u.code || "").replace("{t}", ty ? "(" + ty + ")" : "").trim();
+    this.setState((st) => ({ unitSel: -1, f: { ...st.f, msg } }), () => { try { const el = document.getElementById("visit"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {} });
+  }
+
   renderVals() {
     const i = LG.indexOf(this.state.lang);
     const t = {}; Object.keys(S).forEach((k) => { t[k] = S[k][i]; });
@@ -456,11 +509,21 @@ class Component extends DCLogic {
       menu: d ? [["📋", "#overview", t.mOverview, true], ["🏠", "#units", t.mUnits, d.units.length], ["🗺", "#plan", t.mPlan, d.masterPlan], ["📍", "#location", t.mMap, hasLocation], ["📝", "#booking", t.mBooking, d.booking], ["✨", "#highlights", t.mHighlights, hasHighlights], ["🖼", "#gallery", t.mGallery, hasGallery], ["📄", "#docs", t.mDocs, d.docs.length], ["📅", "#visit", t.mVisit, true]].filter((m) => m[3]).map(([icon, href, label]) => ({ icon, href, label })) : [],
       filters: ["all", "available", "reserved", "sold"].map((k) => ({ label: k === "all" ? t.fAll : t["st" + k[0].toUpperCase() + k.slice(1)], pick: () => this.setState({ unitFilter: k }),
         bg: this.state.unitFilter === k ? "#7a1c29" : "#fff", fg: this.state.unitFilter === k ? "#fff" : "#7a1c29", bd: this.state.unitFilter === k ? "#7a1c29" : "#d9a441" })),
-      unitCards: d ? d.units.filter((u) => this.state.unitFilter === "all" || (u.status || "available") === this.state.unitFilter).map((u) => {
-        const st = u.status === "sold" ? "sold" : u.status === "reserved" ? "reserved" : "available";
-        const facts = [u.land && t.uLand.replace("{n}", u.land), u.area && t.uArea.replace("{n}", u.area), (u.beds || u.baths) && [u.beds && t.uBeds.replace("{n}", u.beds), u.baths && t.uBaths.replace("{n}", u.baths)].filter(Boolean).join(" · ")].filter(Boolean).join("\n");
-        return { code: u.code || "—", type: (u.typeI18n && u.typeI18n[this.state.lang]) || u.type || "", facts, price: u.price ? u.price + " " + t.mb : "", stLabel: t["st" + st[0].toUpperCase() + st.slice(1)], stBg: st === "available" ? "#2e8b57" : st === "reserved" ? "#d19a1d" : "#b3261e", op: st === "sold" ? "0.6" : "1" };
+      unitCards: d ? d.units.map((u, idx) => ({ u, idx })).filter((x) => this.state.unitFilter === "all" || (x.u.status || "available") === this.state.unitFilter).map(({ u, idx }) => {
+        const m = this.unitModel(d, u, t);
+        return { code: m.code, type: m.type, chips: m.chips, price: m.price, stLabel: m.stLabel, stBg: m.stBg, op: m.st === "sold" ? "0.85" : "1", img: m.photos[0], alt: d.name + " " + m.code, photoCount: m.real > 1 ? m.real : 0,
+          open: () => this.setState({ unitSel: idx, uPh: 0 }), book: () => this.bookUnit(idx) };
       }) : [],
+      unitView: !!d && this.state.unitSel >= 0 && !!d.units[this.state.unitSel],
+      uv: (() => {
+        if (!d || this.state.unitSel < 0 || !d.units[this.state.unitSel]) return { thumbs: [], facts: [] };
+        const idx = this.state.unitSel, m = this.unitModel(d, d.units[idx], t), n = m.photos.length, cur = Math.min(this.state.uPh, n - 1);
+        return { code: m.code, type: m.type, price: m.price, stLabel: m.stLabel, stBg: m.stBg, desc: m.desc, alt: d.name + " " + m.code, photo: m.photos[cur], multi: n > 1, counter: (cur + 1) + " / " + n,
+          prev: () => this.setState({ uPh: (cur + n - 1) % n }), next: () => this.setState({ uPh: (cur + 1) % n }), zoom: () => this.setState({ box: m.photos[cur] }),
+          thumbs: m.photos.map((src, k) => ({ src, bd: k === cur ? "#7a1c29" : "transparent", pick: () => this.setState({ uPh: k }) })), facts: m.facts,
+          bookLabel: t.bookUnit + " " + m.code, book: () => this.bookUnit(idx) };
+      })(),
+      closeUnit: () => this.setState({ unitSel: -1 }),
       thanksText: this.state.mode === "agent" && this.state.agent ? t.thanksAgent : t.thanks,
       isAgent: !!this.state.agent, showAgentLink: !this.state.agent && !this.state.acctIn,
       formTitle: this.state.mode === "agent" && this.state.agent ? t.agentTitle : t.visitTitle, formHint: this.state.mode === "agent" && this.state.agent ? t.agentHint : t.visitHint,
