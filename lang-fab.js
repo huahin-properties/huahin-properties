@@ -20,6 +20,7 @@
   function flag(bg, w, h) { return '<span style="display:inline-block;width:' + w + 'px;height:' + h + 'px;border-radius:2px;background:' + bg + ';box-shadow:0 0 0 1px rgba(0,0,0,.12);flex-shrink:0;"></span>'; }
   function build() {
     if (document.getElementById("hh-lang-fab") || !document.body) return;
+    if (document.querySelector('[aria-label="Language"]')) return;   // page already has its own flag button (Home New, Project Detail)
     var c = cur(), cd = LANGS.filter(function (l) { return l[0] === c; })[0] || LANGS[0];
     var st = document.createElement("style");
     st.textContent =

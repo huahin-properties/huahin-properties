@@ -4,8 +4,8 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.17-32";
-  var BUILD = 103; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
+  var VERSION = "v2026.12.17-33";
+  var BUILD = 104; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; window.HH_BUILD = BUILD; } catch (e) {}
@@ -14,11 +14,14 @@
   function selfHeal() {
     try {
       var me = document.currentScript && document.currentScript.src ? document.currentScript.src.split("?")[0] : "version-badge.js";
-      fetch(me + "?c=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+      fetch(me, { cache: "reload" }).then(function (r) { return r.text(); }).then(function (t) {
         var m = /var BUILD = (\d+)/.exec(t); if (!m) return;
         var nb = parseInt(m[1], 10); if (!(nb > BUILD)) return;
         var key = "hh_heal_" + nb; if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1");
-        var u = new URL(location.href); u.searchParams.set("_b", String(nb)); location.replace(u.toString());
+        // "reload" also REPLACES the phone's cached copy, so the shared scripts below are fresh on the next load
+        var base = me.slice(0, me.lastIndexOf("/") + 1);
+        var jobs = ["lang-fab.js", "ui-translate.js", "splash.js", "data.js", "firebase-client.js", "home-projects.js"].map(function (f) { return fetch(base + f, { cache: "reload" }).catch(function () {}); });
+        Promise.all(jobs).then(function () { var u = new URL(location.href); u.searchParams.set("_b", String(nb)); location.replace(u.toString()); });
       }).catch(function () {});
     } catch (e) {}
   }
