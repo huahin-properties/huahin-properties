@@ -935,7 +935,8 @@ class Component extends DCLogic {
       }
     } catch (e) {}
     try { await fb0.onAdminAuthReady(); if (fb0.isAdminAuthed()) this.setState({ welcomeIsAdmin: true }); } catch (e) {}
-    if (!fb0.hasSiteBypass() && !fb0.isAdminAuthed()) {
+    const visitorPrevMode = (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })(); // admin "view as visitor": act like a real outsider
+    if ((!fb0.hasSiteBypass() && !fb0.isAdminAuthed()) || visitorPrevMode) {
       try {
         const on = await fb0.fetchMaintenanceMode();
         if (on) this.setState({ showGate: true });

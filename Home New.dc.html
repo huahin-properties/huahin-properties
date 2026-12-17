@@ -462,7 +462,8 @@ class Component extends DCLogic {
       } catch (e) {}
       // Same rule as index.html: while the site is in maintenance mode, only someone who entered the
       // admin password (site bypass / admin login) may see this page; everyone else goes to the password screen.
-      if (!fb.hasSiteBypass() && !fb.isAdminAuthed()) {
+      // In "view as visitor" mode behave exactly like a real outsider: while the site is in maintenance mode, go to the password / under-construction screen.
+      if ((!fb.hasSiteBypass() && !fb.isAdminAuthed()) || this.state.asVisitor) {
         let on = false;
         try { on = await fb.fetchMaintenanceMode(); } catch (e) { on = false; }
         if (on) { window.location.replace("index.html"); return; }
