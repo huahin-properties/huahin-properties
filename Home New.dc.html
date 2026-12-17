@@ -23,6 +23,7 @@
     .hn-btn:hover { filter: brightness(1.12); }
     .hn-card { transition: transform .18s, box-shadow .18s; }
     .hn-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(90,20,30,.16) !important; }
+    #hh-version-badge, #hh-lang-fab { display: none !important; }
     .hn-burger { display: none; }
     .hn-navwrap { display: flex; }
     @media (max-width: 1060px) {
@@ -57,7 +58,8 @@
 
   <!-- ===== HEADER ===== -->
   <div style="position:sticky; top:0; z-index:60; background:#741925; border-bottom:2px solid #c9953a;">
-    <div style="position:relative; max-width:1280px; margin:0 auto; padding:10px 84px 10px 24px; display:flex; align-items:center; gap:18px; box-sizing:border-box;">
+    <sc-if value="{{ adminVer }}"><div style="position:absolute; top:2px; left:50%; transform:translateX(-50%); z-index:5; background:#f2c86a; color:#3b2406; font:700 11px/1 ui-monospace,Menlo,Consolas,monospace; padding:2px 8px; border-radius:0 0 6px 6px; letter-spacing:.03em;">{{ adminVer }}</div></sc-if>
+    <div style="position:relative; max-width:1280px; margin:0 auto; padding:10px 16px 10px 20px; display:flex; align-items:center; gap:18px; box-sizing:border-box;">
       <a href="#top" style="display:flex; align-items:center; gap:11px; flex-shrink:0;">
         <img src="logo.png" alt="huahin.properties" style="width:46px; height:46px; border-radius:50%; object-fit:cover; background:#f6e6cf; border:2px solid #c9953a;" />
         <div style="line-height:1.15;">
@@ -75,6 +77,22 @@
       </div>
       <a class="hn-line hn-btn" href="https://line.me/R/ti/p/@huahin.properties" target="_blank" style="margin-left:auto; flex-shrink:0; border:1.5px solid #d9a441; color:#fff; border-radius:10px; padding:7px 12px; font-size:11.5px; font-weight:500; text-align:center; line-height:1.35; width:176px; box-sizing:border-box;">{{ t.lineBtn }}</a>
       <div class="hn-burger" onClick="{{ toggleMenu }}" style="margin-left:auto; width:40px; height:40px; border:1.5px solid #d9a441; border-radius:10px; align-items:center; justify-content:center; cursor:pointer; color:#fff; font-size:20px;">☰</div>
+      <div style="position:relative; flex-shrink:0;">
+        <div class="hn-btn" onClick="{{ toggleLang }}" aria-label="Language" style="display:flex; align-items:center; gap:6px; height:38px; padding:0 11px; border-radius:999px; background:#fff; border:1px solid rgba(0,0,0,.14); box-shadow:0 3px 10px rgba(0,0,0,.18);">
+          <span style="display:inline-block; width:24px; height:16px; border-radius:2px; background:{{ curFlag }}; box-shadow:0 0 0 1px rgba(0,0,0,.12);"></span>
+          <span style="font-size:10px; color:#6b5f55;">▾</span>
+        </div>
+        <sc-if value="{{ langOpen }}">
+          <div onClick="{{ toggleLang }}" style="position:fixed; inset:0; z-index:90;"></div>
+          <div style="position:absolute; right:0; top:46px; z-index:100; min-width:170px; background:#fff; border:1px solid rgba(0,0,0,.12); border-radius:12px; box-shadow:0 14px 34px rgba(0,0,0,.25); overflow:hidden;">
+            <sc-for list="{{ langList }}" as="lg" hint-placeholder-count="8">
+              <div onClick="{{ lg.pick }}" style="display:flex; align-items:center; gap:10px; padding:11px 14px; font-size:14px; color:#2a2420; cursor:pointer; background:{{ lg.bg }};">
+                <span style="display:inline-block; width:24px; height:16px; border-radius:2px; background:{{ lg.flag }}; box-shadow:0 0 0 1px rgba(0,0,0,.12); flex-shrink:0;"></span><span>{{ lg.name }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
     </div>
   </div>
 
@@ -323,11 +341,21 @@ const D = {
   footFb: ["Facebook Group 100,000+ members", "Facebook Group 100,000+ members", "Группа в Facebook: 100 000+ участников", "Facebook 群组 100,000+ 成员", "Facebook-Gruppe mit 100.000+ Mitgliedern", "Facebook-gruppe med 100 000+ medlemmer", "Groupe Facebook de 100 000+ membres", "Gruppo Facebook con oltre 100.000 membri"],
   copy: ["© 2020 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2020 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2020 huahin.properties. Все права защищены.", "© 2020 huahin.properties. 版权所有。", "© 2020 huahin.properties. Alle Rechte vorbehalten.", "© 2020 huahin.properties. Alle rettigheter forbeholdt.", "© 2020 huahin.properties. Tous droits réservés.", "© 2020 huahin.properties. Tutti i diritti riservati."],
 };
+const FLAGS = {
+  th: ["ไทย", "linear-gradient(180deg,#A51931 20%,#F4F5F8 20% 35%,#2D2A4A 35% 65%,#F4F5F8 65% 80%,#A51931 80%)"],
+  en: ["English", "repeating-linear-gradient(180deg,#B22234 0 12.5%, #fff 12.5% 25%)"],
+  ru: ["Русский", "linear-gradient(180deg,#fff 0 33%,#0039A6 33% 66%,#D52B1E 66% 100%)"],
+  zh: ["中文", "#DE2910"],
+  de: ["Deutsch", "linear-gradient(180deg,#000 0 33%,#DD0000 33% 66%,#FFCE00 66% 100%)"],
+  no: ["Norsk", "linear-gradient(180deg,#EF2B2D 0 40%,#fff 40% 50%,#002868 50% 60%,#fff 60% 70%,#EF2B2D 70% 100%)"],
+  fr: ["Français", "linear-gradient(90deg,#0055A4 0 33%,#fff 33% 66%,#EF4135 66% 100%)"],
+  it: ["Italiano", "linear-gradient(90deg,#008C45 0 33%,#fff 33% 66%,#CD212A 66% 100%)"],
+};
 const LAND_PRICES = ["6.0 MB", "2.5 MB", "5.5 MB"];
 const LAND_LOCS = ["Soi 88", "Thap Tai", "Hin Lek Fai"];
 
 class Component extends DCLogic {
-  state = { lang: "th", menuOpen: false, heroUrl: "" };
+  state = { lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "" };
 
   async componentDidMount() {
     this._onLang = (e) => { const l = (e && e.detail) || (() => { try { return localStorage.getItem("hh_lang") || "th"; } catch (x) { return "th"; } })(); if (LG.indexOf(l) >= 0) this.setState({ lang: l }); };
@@ -337,6 +365,13 @@ class Component extends DCLogic {
       const fb = await import("./firebase-client.js");
       this._fb = fb;
       try { await fb.onAdminAuthReady(); } catch (e) {}
+      try {
+        if (fb.isAdminAuthed()) {
+          // short admin-only build label, e.g. "v2026.12.17-3" -> "V1217-3"
+          const m = String(window.HH_VERSION || "").match(/(\d{4})\.(\d{2})\.(\d{2})-(\d+)/);
+          this.setState({ adminVer: m ? "V" + m[2] + m[3] + "-" + m[4] : "V" });
+        }
+      } catch (e) {}
       // Same rule as index.html: while the site is in maintenance mode, only someone who entered the
       // admin password (site bypass / admin login) may see this page; everyone else goes to the password screen.
       if (!fb.hasSiteBypass() && !fb.isAdminAuthed()) {
@@ -351,6 +386,11 @@ class Component extends DCLogic {
     } catch (e) { console.warn("home-new init failed:", e); }
   }
   componentWillUnmount() { window.removeEventListener("langchange", this._onLang); }
+
+  async pickLang(l) {
+    this.setState({ lang: l, langOpen: false });
+    try { const mod = await import("./data.js"); mod.setLang(l); } catch (e) { try { localStorage.setItem("hh_lang", l); } catch (x) {} }
+  }
 
   doSearch() {
     const v = ((this._input && this._input.value) || "").trim();
@@ -377,6 +417,9 @@ class Component extends DCLogic {
     const chips = [["chip1", "Search%20Results.dc.html?q=M36"], ["chip2", "Search%20Results.dc.html?q=Pyne"], ["chip3", "#owner"], ["chip4", "#land"]].map(([k, href]) => ({ label: T[k], href }));
     const heroImg = this.state.heroUrl || "home-new/proj-pyne.jpg";
     return {
+      curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: this.state.adminVer,
+      toggleLang: () => this.setState((st) => ({ langOpen: !st.langOpen })),
+      langList: LG.map((l) => ({ name: FLAGS[l][0], flag: FLAGS[l][1], bg: l === LG[i] ? "#f4ece4" : "#fff", pick: () => this.pickLang(l) })),
       t: T, navItems, resales, lands, agentBoxes, chips,
       heroBg: "url('" + heroImg + "') center/cover",
       rootClass: this.state.menuOpen ? "hn-menu-open" : "",
