@@ -17,6 +17,7 @@
   <meta name="robots" content="noindex, nofollow"><!-- DELETE at launch together with Home New -->
   <link rel="icon" type="image/png" href="./logo.png">
   <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 76px; }
     body { margin: 0; background: #fbf6ef; font-family: 'Prompt', 'Work Sans', system-ui, sans-serif; color: #2a1c1c; }
     a { text-decoration: none; color: inherit; }
     .pd-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -40,33 +41,79 @@
   <sc-if value="{{ missing }}"><div style="padding:60px 20px; text-align:center;"><div style="font-size:16px; margin-bottom:14px;">{{ t.notFound }}</div><a href="Home%20New.dc.html#projects" style="color:#8a1f2d; font-weight:600;">← {{ t.back }}</a></div></sc-if>
 
   <sc-if value="{{ ok }}">
-    <div style="background:linear-gradient(180deg,#8a1f2d,#6a1622); padding:20px 14px 16px; text-align:center; border-bottom:3px solid #d9a441;">
-      <h1 style="margin:0; color:#fff; font-size:26px; font-weight:700; line-height:1.2; text-shadow:0 1px 2px rgba(0,0,0,.35);">{{ d.name }}</h1>
-      <sc-if value="{{ d.badge }}"><div style="display:inline-block; margin-top:10px; background:#fbefd3; color:#6b4a14; border:1px solid #e0b866; border-radius:999px; padding:4px 14px; font-size:12.5px; font-weight:600;">{{ d.badge }}</div></sc-if>
-    </div>
-
-    <div class="pd-sec" style="padding-top:18px;">
-      <div style="border-radius:12px; overflow:hidden; border:1.5px solid #e1b562; background:#eee; max-height:460px;"><img src="{{ d.img }}" alt="{{ d.alt }}" style="width:100%; height:100%; max-height:460px; object-fit:cover; display:block;" /></div>
-    </div>
-
-    <div class="pd-sec" style="padding-top:18px;">
-      <div class="pd-card">
-        <div style="font-size:14.5px; line-height:1.7; color:#3a2c2c;">{{ d.specs }}</div>
-        <sc-if value="{{ d.price }}"><div style="font-size:20px; font-weight:700; color:#b07d1a; margin-top:10px;">{{ d.price }}</div></sc-if>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-          <a href="#visit" class="pd-btn" style="background:#7a1c29; color:#fff; border-radius:10px; padding:12px 18px; font-size:14px; font-weight:600;">{{ t.visitBtn }}</a>
-          <div class="pd-btn" onClick="{{ openChat }}" style="background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:600;">💬 {{ t.askAi }}</div>
-          <sc-if value="{{ d.href }}"><a href="{{ d.href }}" class="pd-btn" style="background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:600;">{{ t.viewHomes }}</a></sc-if>
+    <!-- HERO -->
+    <div style="position:relative; min-height:430px; overflow:hidden; background:#3a1218; display:flex; align-items:flex-end; border-bottom:3px solid #d9a441;">
+      <img src="{{ d.hero }}" alt="{{ d.alt }}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg,rgba(40,8,14,.25) 0%,rgba(40,8,14,.35) 38%,rgba(40,8,14,.88) 100%);"></div>
+      <div style="position:relative; width:100%; max-width:940px; margin:0 auto; padding:0 16px 26px; box-sizing:border-box; text-align:center; color:#fff;">
+        <sc-if value="{{ d.badge }}"><div style="display:inline-block; margin-bottom:12px; background:#fbefd3; color:#6b4a14; border:1px solid #e0b866; border-radius:999px; padding:4px 14px; font-size:12.5px; font-weight:600;">{{ d.badge }}</div></sc-if>
+        <h1 style="margin:0; font-size:34px; font-weight:700; line-height:1.15; letter-spacing:.01em; text-shadow:0 2px 8px rgba(0,0,0,.55);">{{ d.name }}</h1>
+        <sc-if value="{{ d.tagline }}"><div style="margin-top:10px; font-size:16px; line-height:1.5; color:#f6e9d6; text-shadow:0 1px 4px rgba(0,0,0,.6);">{{ d.tagline }}</div></sc-if>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:18px;">
+          <a href="#visit" class="pd-btn" style="background:#7a1c29; color:#fff; border-radius:10px; padding:12px 20px; font-size:14px; font-weight:600; box-shadow:0 0 0 2px #d9a441;">{{ t.visitBtn }}</a>
+          <div class="pd-btn" onClick="{{ openChat }}" style="background:rgba(255,255,255,.95); color:#7a1c29; border-radius:10px; padding:12px 20px; font-size:14px; font-weight:600;">💬 {{ t.askAi }}</div>
         </div>
       </div>
     </div>
 
+    <!-- STANDARD MENU (same on every project) -->
+    <div style="position:sticky; top:0; z-index:60; background:#fff; border-bottom:1px solid #eadfd5; box-shadow:0 2px 8px rgba(90,20,30,.08);">
+      <div style="max-width:940px; margin:0 auto; display:flex; gap:6px; overflow-x:auto; padding:8px 12px; -webkit-overflow-scrolling:touch;">
+        <sc-for list="{{ menu }}" as="m" hint-placeholder-count="6"><a href="{{ m.href }}" class="pd-btn" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:72px; padding:7px 10px; border-radius:10px; font-size:11.5px; font-weight:500; color:#7a1c29; white-space:nowrap;"><span style="font-size:19px;">{{ m.icon }}</span>{{ m.label }}</a></sc-for>
+        <div class="pd-btn" onClick="{{ openChat }}" style="flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:72px; padding:7px 10px; border-radius:10px; font-size:11.5px; font-weight:600; color:#fff; background:#7a1c29; white-space:nowrap;"><span style="font-size:19px;">💬</span>{{ t.menuAi }}</div>
+      </div>
+    </div>
+
+    <a id="overview"></a>
+    <div class="pd-sec" style="padding-top:20px;">
+      <div class="pd-card">
+        <div style="font-size:14.5px; line-height:1.7; color:#3a2c2c;">{{ d.specs }}</div>
+        <sc-if value="{{ d.price }}"><div style="font-size:20px; font-weight:700; color:#b07d1a; margin-top:10px;">{{ d.price }}</div></sc-if>
+        <sc-if value="{{ hasUnits }}"><div style="margin-top:12px; display:inline-block; background:#eaf6ee; color:#1f6b3f; border:1px solid #9ad0ac; border-radius:10px; padding:8px 14px; font-size:14px; font-weight:700;">🏠 {{ remainText }}</div></sc-if>
+        <sc-if value="{{ d.href }}"><div style="margin-top:14px;"><a href="{{ d.href }}" class="pd-btn" style="display:inline-block; background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:11px 18px; font-size:14px; font-weight:600;">{{ t.viewHomes }}</a></div></sc-if>
+      </div>
+    </div>
+
     <sc-if value="{{ d.concept }}">
-      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.concept }}</h2><div class="pd-card" style="font-size:14.5px; line-height:1.8; white-space:pre-line;">{{ d.concept }}</div></div>
+      <div class="pd-sec" style="padding-top:22px;"><a id="concept"></a><h2 class="pd-h2">{{ t.concept }}</h2><div class="pd-card" style="font-size:14.5px; line-height:1.8; white-space:pre-line;">{{ d.concept }}</div></div>
+    </sc-if>
+
+    <sc-if value="{{ hasUnits }}">
+      <a id="units"></a>
+      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.units }}</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <sc-for list="{{ filters }}" as="fl" hint-placeholder-count="4"><div class="pd-btn" onClick="{{ fl.pick }}" style="padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600; border:1.5px solid {{ fl.bd }}; background:{{ fl.bg }}; color:{{ fl.fg }};">{{ fl.label }}</div></sc-for>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px;">
+          <sc-for list="{{ unitCards }}" as="u" hint-placeholder-count="3">
+            <div class="pd-card" style="padding:14px; opacity:{{ u.op }};">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;"><div style="font-size:18px; font-weight:700; color:#2a1c1c;">{{ u.code }}</div><div style="background:{{ u.stBg }}; color:#fff; font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:999px;">{{ u.stLabel }}</div></div>
+              <sc-if value="{{ u.type }}"><div style="font-size:13px; color:#7a1c29; font-weight:600; margin-bottom:6px;">{{ u.type }}</div></sc-if>
+              <div style="font-size:12.5px; color:#5a4a48; line-height:1.7; white-space:pre-line;">{{ u.facts }}</div>
+              <sc-if value="{{ u.price }}"><div style="font-size:17px; font-weight:700; color:#b07d1a; margin-top:8px;">{{ u.price }}</div></sc-if>
+              <a href="#visit" class="pd-btn" style="display:block; text-align:center; margin-top:10px; border:1.5px solid #d9a441; color:#7a1c29; border-radius:8px; padding:8px; font-size:13px; font-weight:600;">{{ t.interested }}</a>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ d.masterPlan }}">
+      <div class="pd-sec" style="padding-top:22px;"><a id="plan"></a><h2 class="pd-h2">{{ t.mPlan }}</h2>
+        <div class="pd-btn pd-card" onClick="{{ openPlan }}" style="padding:8px;"><img src="{{ d.masterPlan }}" alt="{{ d.name }} master plan" loading="lazy" style="width:100%; display:block; border-radius:8px;" /><div style="text-align:center; font-size:12.5px; color:#8a7a78; margin-top:6px;">🔍 {{ t.tapZoom }}</div></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasBooking }}">
+      <div class="pd-sec" style="padding-top:22px;"><a id="booking"></a><h2 class="pd-h2">{{ t.mBooking }}</h2>
+        <div class="pd-card" style="display:grid; gap:8px;">
+          <sc-for list="{{ bookingLines }}" as="b" hint-placeholder-count="3"><div style="font-size:14px; line-height:1.55; display:flex; gap:8px;"><span style="color:#b07d1a;">▪</span><span>{{ b }}</span></div></sc-for>
+        </div>
+      </div>
     </sc-if>
 
     <sc-if value="{{ hasHighlights }}">
-      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.highlights }}</h2>
+      <div class="pd-sec" style="padding-top:22px;"><a id="highlights"></a><h2 class="pd-h2">{{ t.highlights }}</h2>
         <div class="pd-card" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px 18px;">
           <sc-for list="{{ d.highlights }}" as="h" hint-placeholder-count="4"><div style="font-size:14px; line-height:1.5; display:flex; gap:8px;"><span style="color:#b07d1a;">✔</span><span>{{ h }}</span></div></sc-for>
         </div>
@@ -74,7 +121,7 @@
     </sc-if>
 
     <sc-if value="{{ hasLocation }}">
-      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.location }}</h2>
+      <div class="pd-sec" style="padding-top:22px;"><a id="location"></a><h2 class="pd-h2">{{ t.location }}</h2>
         <div class="pd-card"><div style="font-size:14.5px; line-height:1.7; white-space:pre-line;">📍 {{ d.location }}</div>
           <sc-if value="{{ d.mapUrl }}"><a href="{{ d.mapUrl }}" target="_blank" class="pd-btn" style="display:inline-block; margin-top:12px; background:#fff; color:#7a1c29; border:1.5px solid #d9a441; border-radius:10px; padding:10px 16px; font-size:13.5px; font-weight:600;">🗺 {{ t.viewMap }}</a></sc-if>
         </div>
@@ -82,7 +129,7 @@
     </sc-if>
 
     <sc-if value="{{ hasGallery }}">
-      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.gallery }}</h2>
+      <div class="pd-sec" style="padding-top:22px;"><a id="gallery"></a><h2 class="pd-h2">{{ t.gallery }}</h2>
         <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;">
           <sc-for list="{{ gallery }}" as="g" hint-placeholder-count="4"><div class="pd-btn" onClick="{{ g.open }}" style="aspect-ratio:4/3; border-radius:10px; overflow:hidden; background:#eee;"><img src="{{ g.src }}" alt="{{ g.alt }}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;" /></div></sc-for>
         </div>
@@ -94,7 +141,21 @@
     </sc-if>
 
     <sc-if value="{{ hasDocs }}">
-      <div class="pd-sec" style="padding-top:22px;"><h2 class="pd-h2">{{ t.docs }}</h2>
+      <div class="pd-sec" style="padding-top:22px;"><a id="ask"></a>
+      <div class="pd-card" style="border:2px solid #d9a441; background:#fffaf0;">
+        <h2 class="pd-h2" style="margin-top:0;">💬 {{ t.aiHead }} {{ d.name }}</h2>
+        <div style="font-size:13.5px; color:#5a4a48; line-height:1.6; margin-bottom:10px;">{{ t.aiSub }}</div>
+        <div style="display:flex; gap:8px;">
+          <input class="pd-in" style="flex:1; min-width:0;" placeholder="{{ t.aiPh }}" value="{{ chatInput }}" onChange="{{ onChatInput }}" onKeyDown="{{ onAskKey }}" />
+          <div class="pd-btn" onClick="{{ askNow }}" style="background:#7a1c29; color:#fff; border-radius:10px; padding:0 18px; display:flex; align-items:center; font-weight:600;">{{ t.send }}</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <sc-for list="{{ quick }}" as="q" hint-placeholder-count="3"><div class="pd-btn" onClick="{{ q.go }}" style="border:1px solid #d9a441; border-radius:999px; padding:6px 12px; font-size:12.5px; color:#7a1c29; background:#fff;">{{ q.label }}</div></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div class="pd-sec" style="padding-top:22px;"><a id="docs"></a><h2 class="pd-h2">{{ t.docs }}</h2>
         <div class="pd-card" style="display:flex; flex-direction:column; gap:10px;">
           <sc-for list="{{ d.docs }}" as="dc" hint-placeholder-count="2"><a href="{{ dc.url }}" target="_blank" class="pd-btn" style="display:flex; align-items:center; gap:10px; border:1.5px solid #d9a441; border-radius:10px; padding:12px 14px; font-size:14px; font-weight:500; color:#7a1c29;">📄 <span style="flex:1; min-width:0;">{{ dc.title }}</span><span style="font-size:12px; color:#8a7a78;">{{ t.open }}</span></a></sc-for>
         </div>
@@ -176,6 +237,36 @@ const S = {
   aiHello: ["สวัสดีครับ/ค่ะ ยินดีให้ข้อมูลโครงการ {n} ถามได้เลย หรือกดนัดหมายชมโครงการได้ที่ปุ่มด้านล่างของหน้า", "Hello! I can answer questions about {n}. You can also book a viewing with the form at the bottom of this page.", "Здравствуйте! Отвечу на вопросы о проекте {n}. Записаться на просмотр можно в форме внизу страницы.", "您好！我可以解答关于 {n} 的问题，也可在页面下方预约参观。", "Hallo! Ich beantworte gern Fragen zu {n}. Eine Besichtigung können Sie unten auf der Seite buchen.", "Hei! Jeg svarer gjerne på spørsmål om {n}. Du kan bestille visning nederst på siden.", "Bonjour ! Je réponds à vos questions sur {n}. Vous pouvez réserver une visite en bas de page.", "Ciao! Rispondo alle domande su {n}. Puoi prenotare una visita in fondo alla pagina."],
   aiLimit: ["คุยกันมาพอสมควรแล้ว กรุณาใช้แบบฟอร์มนัดหมายด้านล่างเพื่อให้ทีมขายติดต่อกลับครับ/ค่ะ", "We've chatted a lot — please use the viewing form below so our sales team can contact you.", "Мы уже много общались — пожалуйста, оставьте заявку в форме ниже.", "聊了不少啦，请使用下方预约表单，让销售团队联系您。", "Wir haben viel geschrieben – bitte nutzen Sie das Formular unten.", "Vi har chattet en del – bruk skjemaet nedenfor.", "Nous avons beaucoup échangé — utilisez le formulaire ci-dessous.", "Abbiamo chiacchierato molto — usa il modulo qui sotto."],
   aiErr: ["ขออภัย ตอบไม่ได้ในตอนนี้ กรุณาใช้แบบฟอร์มนัดหมายด้านล่าง", "Sorry, I can't answer right now. Please use the viewing form below.", "Извините, сейчас не могу ответить. Используйте форму ниже.", "抱歉，暂时无法回答，请使用下方表单。", "Entschuldigung, gerade nicht möglich. Bitte das Formular unten nutzen.", "Beklager, kan ikke svare nå. Bruk skjemaet nedenfor.", "Désolé, impossible de répondre pour le moment. Utilisez le formulaire ci-dessous.", "Spiacente, ora non posso rispondere. Usa il modulo qui sotto."],
+  menuAi: ["ถาม AI", "Ask AI", "ИИ-чат", "AI 咨询", "KI fragen", "Spør KI", "Demander IA", "Chiedi IA"],
+  mOverview: ["ภาพรวม", "Overview", "Обзор", "概览", "Überblick", "Oversikt", "Aperçu", "Panoramica"],
+  mUnits: ["บ้านแต่ละหลัง", "Homes", "Дома", "房源", "Häuser", "Boliger", "Maisons", "Case"],
+  mHighlights: ["จุดเด่น", "Highlights", "Преимущества", "亮点", "Highlights", "Høydepunkter", "Atouts", "Punti di forza"],
+  mLocation: ["ทำเล", "Location", "Локация", "位置", "Lage", "Beliggenhet", "Situation", "Posizione"],
+  mGallery: ["แกลเลอรี", "Gallery", "Галерея", "图库", "Galerie", "Galleri", "Galerie", "Galleria"],
+  mDocs: ["เอกสาร", "Documents", "Документы", "资料", "Dokumente", "Dokumenter", "Documents", "Documenti"],
+  mVisit: ["นัดชม", "Viewing", "Просмотр", "预约", "Termin", "Visning", "Visite", "Visita"],
+  units: ["บ้านแต่ละหลัง", "Homes in this project", "Дома проекта", "项目房源", "Häuser im Projekt", "Boliger i prosjektet", "Maisons du projet", "Case del progetto"],
+  interested: ["สนใจหลังนี้ นัดชม", "Interested — book a viewing", "Интересует — записаться", "感兴趣，预约参观", "Interesse – Termin buchen", "Interessert – bestill visning", "Intéressé — réserver", "Interessato — prenota"],
+  fAll: ["ทั้งหมด", "All", "Все", "全部", "Alle", "Alle", "Tous", "Tutti"],
+  stAvailable: ["ว่าง", "Available", "Свободно", "可售", "Verfügbar", "Ledig", "Disponible", "Disponibile"],
+  stReserved: ["จอง", "Reserved", "Забронировано", "已预订", "Reserviert", "Reservert", "Réservé", "Riservato"],
+  stSold: ["ขายแล้ว", "Sold", "Продано", "已售", "Verkauft", "Solgt", "Vendu", "Venduto"],
+  uLand: ["ที่ดิน {n} ตร.ว.", "Land {n} sq.wah", "Участок {n} кв.ва", "土地 {n} 平方哇", "Grundstück {n} Quadrat-Wah", "Tomt {n} kvadrat-wah", "Terrain {n} sq. wah", "Terreno {n} mq-wah"],
+  uArea: ["พื้นที่ใช้สอย {n} ตร.ม.", "Living area {n} m²", "Жилая площадь {n} м²", "使用面积 {n} 平方米", "Wohnfläche {n} m²", "Bruksareal {n} m²", "Surface habitable {n} m²", "Superficie abitabile {n} m²"],
+  uBeds: ["{n} ห้องนอน", "{n} bedrooms", "Спален: {n}", "{n} 卧室", "{n} Schlafzimmer", "{n} soverom", "{n} chambres", "{n} camere"],
+  uBaths: ["{n} ห้องน้ำ", "{n} bathrooms", "Ванных: {n}", "{n} 卫浴", "{n} Bäder", "{n} bad", "{n} salles de bains", "{n} bagni"],
+  mb: ["ล้านบาท", "M THB", "млн ฿", "百万泰铢", "Mio. THB", "mill. THB", "M THB", "mln THB"],
+  mPlan: ["ผังโครงการ", "Master plan", "Генплан", "总平面图", "Masterplan", "Områdeplan", "Plan masse", "Masterplan"],
+  mBooking: ["เงื่อนไขการจอง", "Booking terms", "Условия брони", "预订条件", "Buchungsbedingungen", "Bookingvilkår", "Conditions de réservation", "Condizioni di prenotazione"],
+  mMap: ["แผนที่", "Map", "Карта", "地图", "Karte", "Kart", "Carte", "Mappa"],
+  mAsk: ["ถามข้อมูล", "Ask", "Вопрос", "咨询", "Fragen", "Spør", "Question", "Chiedi"],
+  tapZoom: ["แตะเพื่อขยายดู", "Tap to enlarge", "Нажмите, чтобы увеличить", "点击放大", "Zum Vergrößern tippen", "Trykk for å forstørre", "Touchez pour agrandir", "Tocca per ingrandire"],
+  aiHead: ["คุยกับผู้ช่วยฝ่ายขายโครงการ", "Chat with the sales assistant of", "Чат с ассистентом по продажам проекта", "与项目销售助理聊天：", "Chatten Sie mit dem Verkaufsassistenten von", "Chat med salgsassistenten for", "Discutez avec l'assistant commercial de", "Chatta con l'assistente vendite di"],
+  aiSub: ["ถามได้อิสระ เช่น ราคา แบบบ้าน ทำเล เงื่อนไขการจอง — ผู้ช่วยตอบจากข้อมูลของโครงการนี้เท่านั้น", "Ask anything — prices, house types, location, booking terms. Answers come only from this project's data.", "Спрашивайте о ценах, типах домов, локации, условиях брони — ответы только по данным этого проекта.", "可随意提问：价格、户型、位置、预订条件。回答仅基于本项目资料。", "Fragen Sie frei – Preise, Haustypen, Lage, Buchung. Antworten nur aus den Daten dieses Projekts.", "Spør fritt – priser, boligtyper, beliggenhet, booking. Svar kun fra dette prosjektets data.", "Posez vos questions : prix, types de maisons, situation, réservation. Réponses uniquement d'après ce projet.", "Chiedi liberamente: prezzi, tipologie, posizione, prenotazione. Risposte solo dai dati di questo progetto."],
+  remain: ["เหลือ {a} หลัง จากทั้งหมด {n} หลัง", "{a} of {n} homes still available", "Свободно {a} из {n} домов", "共 {n} 套，剩余 {a} 套", "Noch {a} von {n} Häusern verfügbar", "{a} av {n} boliger ledige", "{a} maisons disponibles sur {n}", "{a} case disponibili su {n}"],
+  q1: ["ราคาเท่าไหร่", "What are the prices?", "Какие цены?", "价格是多少？", "Was kostet es?", "Hva koster det?", "Quels sont les prix ?", "Quali sono i prezzi?"],
+  q2: ["เงื่อนไขการจอง", "Booking terms", "Условия брони", "预订条件", "Buchungsbedingungen", "Bookingvilkår", "Conditions de réservation", "Condizioni di prenotazione"],
+  q3: ["ใกล้ทะเลไหม", "How far is the beach?", "Как далеко море?", "离海多远？", "Wie weit ist der Strand?", "Hvor langt til stranden?", "Distance de la plage ?", "Quanto dista la spiaggia?"],
   back: ["กลับหน้าแรก", "Back to home", "На главную", "返回首页", "Zur Startseite", "Til forsiden", "Retour à l'accueil", "Torna alla home"],
   concept: ["แนวคิดโครงการ", "Project concept", "Концепция проекта", "项目理念", "Projektkonzept", "Prosjektkonsept", "Concept du projet", "Concept del progetto"],
   highlights: ["จุดเด่นและสิ่งอำนวยความสะดวก", "Highlights & facilities", "Преимущества и удобства", "项目亮点与配套设施", "Highlights & Ausstattung", "Høydepunkter og fasiliteter", "Points forts et équipements", "Punti di forza e servizi"],
@@ -189,7 +280,7 @@ const S = {
 };
 
 class Component extends DCLogic {
-  state = { lang: "th", loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
+  state = { lang: "th", loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
 
   async componentDidMount() {
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
@@ -227,9 +318,11 @@ class Component extends DCLogic {
 
   systemPrompt(d) {
     const hp = this.state.hp, th = hp.buildDetail(this.state.doc, d.id, 0), en = hp.buildDetail(this.state.doc, d.id, 1);
-    const block = (x) => ["Name: " + x.name, x.badge && "Highlight tag: " + x.badge, x.specs && "Summary: " + x.specs, x.price && "Price note: " + x.price, x.concept && "Concept: " + x.concept, x.highlights.length && "Highlights/facilities:\n- " + x.highlights.join("\n- "), x.location && "Location: " + x.location, x.docs.length && "Downloadable documents on the page: " + x.docs.map((q) => q.title).join(", ")].filter(Boolean).join("\n");
-    return "You are the AI sales assistant for ONE real-estate project, \"" + d.name + "\", on huahin.properties (Hua Hin, Thailand). Answer ONLY from the PROJECT DATA below. If the customer asks something not covered (exact prices, availability of a specific unit, legal terms, payment plans, commission, other projects, anything else), say you don't have that detail and invite them to use the viewing-request form at the bottom of this page so the sales team can answer. Never invent facts, numbers, discounts or availability. Never mention other projects. Reply in the customer's own language (default: " + this.state.lang + "). Be warm, professional and concise (under 110 words). Do not output URLs. When the customer seems interested, suggest booking a viewing with the form on this page.\n\nPROJECT DATA (Thai):\n" + block(th) + "\n\nPROJECT DATA (English):\n" + block(en);
+    const block = (x) => ["Name: " + x.name, x.badge && "Highlight tag: " + x.badge, x.specs && "Summary: " + x.specs, x.price && "Price note: " + x.price, x.concept && "Concept: " + x.concept, x.highlights.length && "Highlights/facilities:\n- " + x.highlights.join("\n- "), x.location && "Location: " + x.location, x.booking && "Booking conditions:\n" + x.booking, x.units.length && "Homes in project (status/price):\n" + x.units.map((u) => [u.code, u.type, u.land && u.land + " sq.wah land", u.area && u.area + " sqm", u.beds && u.beds + " bed", u.baths && u.baths + " bath", u.price && u.price + " million THB", u.status || "available"].filter(Boolean).join(", ")).join("\n"), x.docs.length && "Downloadable documents on the page: " + x.docs.map((q) => q.title).join(", ")].filter(Boolean).join("\n");
+    return "You are the AI sales assistant for ONE real-estate project, \"" + d.name + "\", on huahin.properties (Hua Hin, Thailand). Answer ONLY from the PROJECT DATA below. If the customer asks something not covered (exact prices, legal terms, payment plans, commission, other projects, anything else), say you don't have that detail and invite them to use the viewing-request form at the bottom of this page so the sales team can answer. Never invent facts, numbers, discounts or availability. Never mention other projects. Reply in the customer's own language (default: " + this.state.lang + "). Be warm, professional and concise (under 110 words). Do not output URLs. When the customer seems interested, suggest booking a viewing with the form on this page.\n\nPROJECT DATA (Thai):\n" + block(th) + "\n\nPROJECT DATA (English):\n" + block(en);
   }
+
+  sendAsk() { if (!(this.state.chatInput || "").trim()) return; this.setState({ chatOpen: true }, () => this.sendChat()); }
 
   async sendChat() {
     const i = LG.indexOf(this.state.lang), d = this.detail(), text = (this.state.chatInput || "").trim().slice(0, 500);
@@ -258,6 +351,20 @@ class Component extends DCLogic {
       gallery: d ? d.gallery.map((src, k) => ({ src, alt: d.name + " " + (k + 1), open: () => this.setState({ box: src }) })) : [],
       lightbox: this.state.box, closeBox: () => this.setState({ box: "" }),
       hasDocs: !!(d && d.docs.length),
+      hasUnits: !!(d && d.units.length),
+      hasBooking: !!(d && d.booking), bookingLines: d && d.booking ? d.booking.split(/\r?\n/).map((x) => x.trim()).filter(Boolean) : [],
+      remainText: d && d.units.length ? t.remain.replace("{a}", d.units.filter((u) => (u.status || "available") === "available").length).replace("{n}", d.units.length) : "",
+      openPlan: () => this.setState({ box: d.masterPlan }),
+      askNow: () => this.sendAsk(), onAskKey: (e) => { if (e.key === "Enter") { e.preventDefault(); this.setState({ chatInput: e.target.value }, () => this.sendAsk()); } },
+      quick: [t.q1, t.q2, t.q3].map((label) => ({ label, go: () => this.setState({ chatInput: label }, () => this.sendAsk()) })),
+      menu: d ? [["📋", "#overview", t.mOverview, true], ["🏠", "#units", t.mUnits, d.units.length], ["🗺", "#plan", t.mPlan, d.masterPlan], ["📍", "#location", t.mMap, hasLocation], ["📝", "#booking", t.mBooking, d.booking], ["✨", "#highlights", t.mHighlights, hasHighlights], ["🖼", "#gallery", t.mGallery, hasGallery], ["📄", "#docs", t.mDocs, d.docs.length], ["📅", "#visit", t.mVisit, true]].filter((m) => m[3]).map(([icon, href, label]) => ({ icon, href, label })) : [],
+      filters: ["all", "available", "reserved", "sold"].map((k) => ({ label: k === "all" ? t.fAll : t["st" + k[0].toUpperCase() + k.slice(1)], pick: () => this.setState({ unitFilter: k }),
+        bg: this.state.unitFilter === k ? "#7a1c29" : "#fff", fg: this.state.unitFilter === k ? "#fff" : "#7a1c29", bd: this.state.unitFilter === k ? "#7a1c29" : "#d9a441" })),
+      unitCards: d ? d.units.filter((u) => this.state.unitFilter === "all" || (u.status || "available") === this.state.unitFilter).map((u) => {
+        const st = u.status === "sold" ? "sold" : u.status === "reserved" ? "reserved" : "available";
+        const facts = [u.land && t.uLand.replace("{n}", u.land), u.area && t.uArea.replace("{n}", u.area), (u.beds || u.baths) && [u.beds && t.uBeds.replace("{n}", u.beds), u.baths && t.uBaths.replace("{n}", u.baths)].filter(Boolean).join(" · ")].filter(Boolean).join("\n");
+        return { code: u.code || "—", type: u.type || "", facts, price: u.price ? u.price + " " + t.mb : "", stLabel: t["st" + st[0].toUpperCase() + st.slice(1)], stBg: st === "available" ? "#2e8b57" : st === "reserved" ? "#d19a1d" : "#b3261e", op: st === "sold" ? "0.6" : "1" };
+      }) : [],
       f: this.state.f, sent: this.state.sent, notSent: !this.state.sent, formErr: this.state.formErr,
       sendLabel: this.state.sending ? t.sending : t.sendReq, sendBg: this.state.sending ? "#999" : "#7a1c29",
       onName: (e) => this.setState((st) => ({ f: { ...st.f, name: e.target.value } })), onPhone: (e) => this.setState((st) => ({ f: { ...st.f, phone: e.target.value } })),

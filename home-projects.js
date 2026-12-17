@@ -36,7 +36,7 @@ function pick(p, field, i) {
   return en || d(i) || th || "";   // other languages: built-in translation if the project has one, else the English text typed by admin
 }
 
-export const FIELDS = ["badge", "specs", "price", "concept", "highlights", "location"];
+export const FIELDS = ["badge", "specs", "price", "concept", "highlights", "location", "tagline", "booking"];
 
 // Everything the detail page needs for one project in language index i (or null if the id is unknown)
 export function buildDetail(doc, id, i) {
@@ -45,7 +45,9 @@ export function buildDetail(doc, id, i) {
   const list = (t) => (t || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
   return {
     id: p.id, name: p.name || "", img: p.photoUrl || p.photoDefault || "logo.png", alt: p.alt || ((p.name || "") + " — Hua Hin"),
-    badge: pick(p, "badge", i), specs: pick(p, "specs", i), price: pick(p, "price", i), concept: pick(p, "concept", i),
+    badge: pick(p, "badge", i), specs: pick(p, "specs", i), price: pick(p, "price", i), concept: pick(p, "concept", i), tagline: pick(p, "tagline", i), booking: pick(p, "booking", i), masterPlan: p.masterPlanUrl || "",
+    hero: p.heroUrl || p.photoUrl || p.photoDefault || "logo.png",
+    units: Array.isArray(p.units) ? p.units.filter((u) => u && (u.code || u.type)) : [],
     highlights: list(pick(p, "highlights", i)), location: pick(p, "location", i), mapUrl: p.mapUrl || "", href: p.href || "",
     gallery: Array.isArray(p.gallery) ? p.gallery.filter(Boolean) : [],
     docs: Array.isArray(p.docs) ? p.docs.filter((x) => x && x.url) : [],
