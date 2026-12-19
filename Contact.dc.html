@@ -120,6 +120,12 @@
           <input value="{{ c_email }}" onChange="{{ onCEmail }}" placeholder="{{ t.email_label }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 12px; font-size:14px; font-family:inherit;" />
           <input value="{{ c_phone }}" onChange="{{ onCPhone }}" placeholder="{{ t.phone_label }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 12px; font-size:14px; font-family:inherit;" />
           <textarea value="{{ c_message }}" onChange="{{ onCMessage }}" placeholder="{{ t.message_label }}" rows="4" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 12px; font-size:14px; font-family:inherit; resize:vertical;"></textarea>
+          <div onClick="{{ onToggleConsent }}" role="checkbox" aria-checked="{{ consentOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:oklch(38% 0.02 60);">
+            <span style="font-size:17px; line-height:1;">{{ consentMark }}</span><span>{{ consentText }} <a href="{{ privacyUrl }}" target="_blank" onClick="{{ stopProp }}">{{ privacyLabel }}</a></span>
+          </div>
+          <div onClick="{{ onToggleMarketing }}" role="checkbox" aria-checked="{{ marketingOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:oklch(45% 0.02 60);">
+            <span style="font-size:17px; line-height:1;">{{ marketingMark }}</span><span>{{ marketingText }}</span>
+          </div>
           <sc-if value="{{ formError }}" hint-placeholder-val="{{ false }}">
             <div style="font-size:13px; color:oklch(50% 0.18 30); background:oklch(97% 0.03 30); border:1px solid oklch(87% 0.07 30); border-radius:4px; padding:10px 12px;">{{ formError }}</div>
           </sc-if>
@@ -146,7 +152,7 @@ class Component extends DCLogic {
     // only ran setState({submitted:true}), so it printed a thank-you message
     // and discarded the enquiry. Every submission through this page since
     // launch was lost. Nothing was written to Firestore, no lead, no email.
-    c_name: "", c_email: "", c_phone: "", c_message: "", sending: false, formError: "" };
+    c_name: "", c_email: "", c_phone: "", c_message: "", sending: false, formError: "", consentOn: false, marketingOn: false, cc: null };
 
   async componentDidMount() {
     const fb0 = await import("./firebase-client.js");
@@ -157,6 +163,7 @@ class Component extends DCLogic {
         if (on) this.setState({ showGate: true });
       } catch (e) { console.warn("Failed to check maintenance mode:", e); }
     }
+    try { this.setState({ cc: await import("./consent-copy.js") }); } catch (e) { console.warn("consent-copy load failed", e); }
     const mod = await import("./data.js");
     this._mod = mod;
     this.setState({ lang: mod.getLang(), data: mod });
@@ -166,6 +173,10 @@ class Component extends DCLogic {
   }
   componentWillUnmount() { window.removeEventListener("resize", this._onResize); }
   selectLang(l) { this._mod.setLang(l); this.setState({ lang: l, mobileMenuOpen: false }); }
+  _cc() {
+    const f = { agree: "ข้าพเจ้ายินยอมให้ huahin.properties เก็บและใช้ข้อมูลนี้เพื่อติดต่อกลับและดำเนินการตามคำขอ", policy: "นโยบายความเป็นส่วนตัว", marketing: "(ไม่บังคับ) ยินดีรับข่าวสารและโปรโมชัน", need: "กรุณาติ๊กยินยอมก่อนส่ง", url: "privacy.html" };
+    return this.state.cc ? this.state.cc.consentText(this.state.lang) : f;
+  }
   async submitGate() {
     try {
       await this._fb.adminSignIn("doothailand@gmail.com", this.state.gatePassword);
@@ -245,6 +256,7 @@ class Component extends DCLogic {
     if (!name) { this.setState({ formError: this._copy("need_name") }); return; }
     if (!email && !phone) { this.setState({ formError: this._copy("need_contact") }); return; }
     if (!message) { this.setState({ formError: this._copy("need_message") }); return; }
+    if (!this.state.consentOn) { this.setState({ formError: this._cc().need }); return; }
     this.setState({ sending: true, formError: "" });
     try {
       // Reuses the EXISTING lead architecture (leads collection, created by
@@ -263,6 +275,7 @@ class Component extends DCLogic {
         channel: "contact_page",
         sourcePage: "Contact.dc.html",
         lang: this.state.lang,
+        ...(this.state.cc ? this.state.cc.consentFields(this.state.marketingOn) : { consent: true, consentAt: Date.now(), marketingOptIn: !!this.state.marketingOn }),
         pageUrl: (typeof location !== "undefined" ? location.href : ""),
       });
       this.setState({ submitted: true, sending: false, formError: "" });
@@ -286,6 +299,12 @@ class Component extends DCLogic {
     const formVals = {
       c_name: this.state.c_name, c_email: this.state.c_email,
       c_phone: this.state.c_phone, c_message: this.state.c_message,
+      consentText: this._cc().agree, privacyLabel: this._cc().policy, privacyUrl: this._cc().url, marketingText: this._cc().marketing,
+      consentMark: this.state.consentOn ? "☑" : "☐", marketingMark: this.state.marketingOn ? "☑" : "☐",
+      consentOn: this.state.consentOn, marketingOn: this.state.marketingOn,
+      onToggleConsent: () => this.setState({ consentOn: !this.state.consentOn, formError: "" }),
+      onToggleMarketing: () => this.setState({ marketingOn: !this.state.marketingOn }),
+      stopProp: (e) => e.stopPropagation(),
       onCName: (e) => this.setState({ c_name: e.target.value, formError: "" }),
       onCEmail: (e) => this.setState({ c_email: e.target.value, formError: "" }),
       onCPhone: (e) => this.setState({ c_phone: e.target.value, formError: "" }),
