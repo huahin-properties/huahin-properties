@@ -218,8 +218,6 @@
             <div><div style="font-size:12px; color:#6a5a58; margin:0 0 4px 4px;">{{ t.dateLbl }}</div><input class="pd-in" type="date" value="{{ f.date }}" onChange="{{ onDate }}" /></div>
           </div>
           <textarea class="pd-in" rows="3" placeholder="{{ t.fMsg }}" value="{{ f.msg }}" onChange="{{ onMsg }}" style="margin-top:10px;"></textarea>
-          <div onClick="{{ onToggleConsent }}" role="checkbox" aria-checked="{{ consentOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:#4a3f3d; margin-top:10px;"><span style="font-size:17px; line-height:1;">{{ consentMark }}</span><span>{{ consentText }} <a href="{{ privacyUrl }}" target="_blank" onClick="{{ stopPropC }}">{{ privacyLabel }}</a></span></div>
-          <div onClick="{{ onToggleMarketing }}" role="checkbox" aria-checked="{{ marketingOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:#6a5a58; margin-top:4px;"><span style="font-size:17px; line-height:1;">{{ marketingMark }}</span><span>{{ marketingText }}</span></div>
           <sc-if value="{{ formErr }}"><div style="color:#b3261e; font-size:13px; margin-top:8px;">{{ formErr }}</div></sc-if>
           <div class="pd-btn" onClick="{{ submitForm }}" style="margin-top:12px; text-align:center; background:{{ sendBg }}; color:#fff; border-radius:10px; padding:14px; font-size:15px; font-weight:600;">{{ sendLabel }}</div>
         </sc-if>
@@ -294,9 +292,7 @@
               <div><div style="font-size:12px; color:#6a5a58; margin:0 0 4px 4px;">{{ t.dateLbl }}</div><input class="pd-in" type="date" value="{{ f.date }}" onChange="{{ onDate }}" /></div>
               <textarea class="pd-in" rows="2" placeholder="{{ t.fMsg }}" value="{{ f.msg }}" onChange="{{ onMsg }}"></textarea>
             </div>
-            <div onClick="{{ onToggleConsent }}" role="checkbox" aria-checked="{{ consentOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:#4a3f3d; margin-top:10px;"><span style="font-size:17px; line-height:1;">{{ consentMark }}</span><span>{{ consentText }} <a href="{{ privacyUrl }}" target="_blank" onClick="{{ stopPropC }}">{{ privacyLabel }}</a></span></div>
-          <div onClick="{{ onToggleMarketing }}" role="checkbox" aria-checked="{{ marketingOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:#6a5a58; margin-top:4px;"><span style="font-size:17px; line-height:1;">{{ marketingMark }}</span><span>{{ marketingText }}</span></div>
-          <sc-if value="{{ formErr }}"><div style="color:#b3261e; font-size:13px; margin-top:8px;">{{ formErr }}</div></sc-if>
+            <sc-if value="{{ formErr }}"><div style="color:#b3261e; font-size:13px; margin-top:8px;">{{ formErr }}</div></sc-if>
             <div class="pd-btn" onClick="{{ submitForm }}" style="margin-top:12px; text-align:center; background:{{ sendBg }}; color:#fff; border-radius:10px; padding:14px; font-size:15px; font-weight:600;">{{ sendLabel }}</div>
           </sc-if>
         </div>
@@ -408,15 +404,9 @@ const FLAGS = {
 };
 
 class Component extends DCLogic {
-  state = { lang: "th", langOpen: false, agent: null, mode: "customer", adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, consentOn: false, marketingOn: false, cc: null, chatOpen: false, unitFilter: "all", unitSel: -1, uPh: 0, bookIdx: -1, chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
-
-  _cc() {
-    const f = { agree: "ข้าพเจ้ายินยอมให้ huahin.properties เก็บและใช้ข้อมูลนี้เพื่อติดต่อกลับและดำเนินการตามคำขอ", policy: "นโยบายความเป็นส่วนตัว", marketing: "(ไม่บังคับ) ยินดีรับข่าวสารและโปรโมชัน", need: "กรุณาติ๊กยินยอมก่อนส่ง", url: "privacy.html" };
-    return this.state.cc ? this.state.cc.consentText(this.state.lang) : f;
-  }
+  state = { lang: "th", langOpen: false, agent: null, mode: "customer", adminVer: "", acctIn: false, loading: true, doc: null, box: "", hp: null, f: { name: "", phone: "", email: "", date: "", msg: "" }, formErr: "", sending: false, sent: false, chatOpen: false, unitFilter: "all", unitSel: -1, uPh: 0, bookIdx: -1, chatMsgs: [], chatInput: "", chatBusy: false, userCount: 0 };
 
   async componentDidMount() {
-    import("./consent-copy.js").then((m) => this.setState({ cc: m })).catch((e) => console.warn("consent-copy load failed", e));
     try { const l = localStorage.getItem("hh_lang"); if (l && LG.indexOf(l) >= 0) this.setState({ lang: l }); } catch (e) {}
     const key = await freshKey();
     const fb = await import("./firebase-client.js?v=" + key);
@@ -451,7 +441,6 @@ class Component extends DCLogic {
     if (this.state.sending) return;
     const i = LG.indexOf(this.state.lang), f = this.state.f, d = this.detail();
     if (!f.name.trim() || !f.phone.trim()) { this.setState({ formErr: S.needFields[i] }); return; }
-    if (!this.state.consentOn) { this.setState({ formErr: this._cc().need }); return; }
     this.setState({ sending: true, formErr: "" });
     try {
       const fb = await import("./firebase-client.js?v=" + (await freshKey()));
@@ -460,8 +449,7 @@ class Component extends DCLogic {
       await fb.saveLead({ name: f.name.trim(), phone, phoneKey: phone.replace(/\D/g, "").replace(/^66/, "0"), email: f.email.trim(), message: (f.msg || "").trim(),
         type: ag ? "project-register" : "project-viewing", source: ag ? "agent" : "customer",
         ...(ag ? { agentId: ag.uid, agentName: ag.name, agentPhone: ag.phone, agentEmail: ag.email } : {}),
-        projectId: d ? d.id : "", projectName: d ? d.name : "", ...(bu ? { unitCode: bu.code || "", unitType: bu.type || "", message: ("[" + (bu.code || "") + "] " + (f.msg || "").trim()).trim() } : {}), preferredDate: f.date || "", lang: this.state.lang, propertyId: null,
-        ...(this.state.cc ? this.state.cc.consentFields(this.state.marketingOn) : { consent: true, consentAt: Date.now(), marketingOptIn: !!this.state.marketingOn }) });
+        projectId: d ? d.id : "", projectName: d ? d.name : "", ...(bu ? { unitCode: bu.code || "", unitType: bu.type || "", message: ("[" + (bu.code || "") + "] " + (f.msg || "").trim()).trim() } : {}), preferredDate: f.date || "", lang: this.state.lang, propertyId: null });
       this.setState({ sending: false, sent: true });
     } catch (e) { console.warn("lead failed", e); this.setState({ sending: false, formErr: S.failSend[i] }); }
   }
@@ -577,13 +565,7 @@ class Component extends DCLogic {
       sendLabel: this.state.sending ? t.sending : t.sendReq, sendBg: this.state.sending ? "#999" : "#7a1c29",
       onName: (e) => this.setState((st) => ({ f: { ...st.f, name: e.target.value } })), onPhone: (e) => this.setState((st) => ({ f: { ...st.f, phone: e.target.value } })),
       onEmail: (e) => this.setState((st) => ({ f: { ...st.f, email: e.target.value } })), onDate: (e) => this.setState((st) => ({ f: { ...st.f, date: e.target.value } })),
-      onMsg: (e) => this.setState((st) => ({ f: { ...st.f, msg: e.target.value } })),
-      consentText: this._cc().agree, privacyLabel: this._cc().policy, privacyUrl: this._cc().url, marketingText: this._cc().marketing,
-      consentMark: this.state.consentOn ? "☑" : "☐", marketingMark: this.state.marketingOn ? "☑" : "☐",
-      consentOn: this.state.consentOn, marketingOn: this.state.marketingOn,
-      onToggleConsent: () => this.setState({ consentOn: !this.state.consentOn, formErr: "" }),
-      onToggleMarketing: () => this.setState({ marketingOn: !this.state.marketingOn }),
-      stopPropC: (e) => e.stopPropagation(), submitForm: () => this.submitForm(),
+      onMsg: (e) => this.setState((st) => ({ f: { ...st.f, msg: e.target.value } })), submitForm: () => this.submitForm(),
       chatOpen: this.state.chatOpen, chatBusy: this.state.chatBusy, chatInput: this.state.chatInput,
       msgs: [{ text: d ? t.aiHello.replace("{n}", d.name) : "", bg: "#fff", fg: "#2a1c1c", self: "flex-start" }, ...this.state.chatMsgs.map((m) => ({ text: m.content, bg: m.role === "user" ? "#7a1c29" : "#fff", fg: m.role === "user" ? "#fff" : "#2a1c1c", self: m.role === "user" ? "flex-end" : "flex-start" }))],
       adminVer: this.state.adminVer, acctIn: this.state.acctIn, accBg: this.state.acctIn ? "#fff" : "transparent", accFg: this.state.acctIn ? "#7a1c29" : "#fff",
