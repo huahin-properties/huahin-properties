@@ -61,6 +61,7 @@ export async function submitViewingRequest(payload) {
       message: "ขอนัดชมบ้าน วันที่ " + (payload.date || "-"),
       leadType: "viewing", source: "schedule_viewing", viewingDate: payload.date || "",
       leadStatus: "new",
+      ...(payload.consent || {}),
     });
     // 2) Best effort: also drop it in the lister's appointment calendar when a
     //    lister exists. A failure here must not fail the request (lead is saved).
