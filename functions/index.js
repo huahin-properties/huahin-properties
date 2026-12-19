@@ -51,43 +51,33 @@ exports.notifyNewLead = onDocumentCreated(
   { document: "leads/{leadId}", region: "asia-southeast1", secrets: [RESEND_API_KEY] },
   async (event) => {
     const lead = event.data && event.data.data();
-    if (!lead) return;
-    const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    if (!lead || !lead.propertyId) { console.log("notifyNewLead: no propertyId on lead, skipping"); return; }
     try {
+      const propSnap = await admin.firestore().collection("properties").doc(lead.propertyId).get();
+      const prop = propSnap.exists ? propSnap.data() : null;
+      const listerId = prop && prop.listerId;
+      if (!listerId) { console.log("notifyNewLead: property has no listerId, skipping"); return; }
+      const listerSnap = await admin.firestore().collection("listers").doc(listerId).get();
+      const lister = listerSnap.exists ? listerSnap.data() : null;
+      const toEmail = lister && lister.email;
+      if (!toEmail) { console.log("notifyNewLead: lister has no email, skipping"); return; }
       const apiKey = RESEND_API_KEY.value();
       if (!apiKey) { console.log("notifyNewLead: RESEND_API_KEY not set, skipping"); return; }
-      // Who gets told: the lister who owns the property (if any) AND always the
-      // owner/team, so agency-owned listings and general enquiries (no property)
-      // are never silent. Set OWNER_NOTIFY_EMAIL to change the owner address.
-      const recipients = new Set([(process.env.OWNER_NOTIFY_EMAIL || "doothailand@gmail.com").toLowerCase()]);
-      let title = "ติดต่อทั่วไป (ไม่ระบุบ้าน)";
-      if (lead.propertyId) {
-        title = lead.propertyId;
-        const propSnap = await admin.firestore().collection("properties").doc(lead.propertyId).get();
-        const prop = propSnap.exists ? propSnap.data() : null;
-        if (prop) {
-          title = (prop.title && (prop.title.th || prop.title.en)) || lead.propertyId;
-          if (prop.listerId) {
-            const listerSnap = await admin.firestore().collection("listers").doc(prop.listerId).get();
-            const le = listerSnap.exists && listerSnap.data().email;
-            if (le) recipients.add(String(le).toLowerCase());
-          }
-        }
-      }
-      const isViewing = lead.leadType === "viewing";
-      const subject = (isViewing ? "📅 นัดชมบ้านใหม่ — " : "มีลูกค้าติดต่อเข้ามาใหม่ — ") + title;
-      const html = `<p>${isViewing ? "ลูกค้าขอนัดชมบ้าน" : "มีลูกค้าทักเข้ามา"}: <b>${esc(title)}</b></p>
-                 <p>ชื่อ: ${esc(lead.name) || "-"}<br/>โทร: ${esc(lead.phone) || "-"}<br/>อีเมล: ${esc(lead.email) || "-"}${isViewing ? "<br/>วันที่ต้องการชม: " + (esc(lead.viewingDate) || "-") : ""}</p>
-                 <p>ข้อความ: ${esc(lead.message) || "-"}</p>
-                 <p><a href="https://huahin.properties/Leads.dc.html">เปิด Leads (ทีมงาน) →</a> · <a href="https://huahin.properties/Lister%20Dashboard.dc.html">Dashboard (เจ้าของประกาศ) →</a></p>`;
-      for (const to of recipients) {
-        const res = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify({ from: "huahin.properties <notify@huahin.properties>", to: [to], subject, html }),
-        });
-        if (!res.ok) console.warn("notifyNewLead: Resend API error", to, res.status, await res.text());
-      }
+      const title = (prop.title && (prop.title.th || prop.title.en)) || lead.propertyId;
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          from: "huahin.properties <notify@huahin.properties>",
+          to: [toEmail],
+          subject: `มีลูกค้าติดต่อเข้ามาใหม่ — ${title}`,
+          html: `<p>มีลูกค้าทักเข้ามาเกี่ยวกับบ้าน: <b>${title}</b></p>
+                 <p>ชื่อ: ${lead.name || "-"}<br/>โทร: ${lead.phone || "-"}<br/>อีเมล: ${lead.email || "-"}</p>
+                 <p>ข้อความ: ${lead.message || "-"}</p>
+                 <p><a href="https://huahin.properties/Lister%20Dashboard.dc.html">เปิด Dashboard เพื่อตอบกลับ →</a></p>`,
+        }),
+      });
+      if (!res.ok) console.warn("notifyNewLead: Resend API error", res.status, await res.text());
     } catch (e) { console.warn("notifyNewLead failed:", e); }
   }
 );

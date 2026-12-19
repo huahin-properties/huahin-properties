@@ -387,13 +387,6 @@
             <input value="{{ phone }}" onChange="{{ onPhone }}" placeholder="{{ t.phone_label }}" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:12px 14px; font-size:14px; font-family:inherit; box-sizing:border-box;" />
             <input value="{{ email }}" onChange="{{ onEmail }}" placeholder="{{ t.email_label }}" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:12px 14px; font-size:14px; font-family:inherit; box-sizing:border-box;" />
             <textarea value="{{ message }}" onChange="{{ onMessage }}" placeholder="{{ t.message_label }}" rows="4" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:12px 14px; font-size:14px; font-family:inherit; box-sizing:border-box; resize:vertical;"></textarea>
-            <div onClick="{{ onToggleConsent }}" role="checkbox" aria-checked="{{ consentOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:oklch(38% 0.02 60);">
-              <span style="font-size:17px; line-height:1;">{{ consentMark }}</span><span>{{ consentText }} <a href="{{ privacyUrl }}" target="_blank" onClick="{{ stopProp }}">{{ privacyLabel }}</a></span>
-            </div>
-            <div onClick="{{ onToggleMarketing }}" role="checkbox" aria-checked="{{ marketingOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12.5px; line-height:1.5; color:oklch(45% 0.02 60);">
-              <span style="font-size:17px; line-height:1;">{{ marketingMark }}</span><span>{{ marketingText }}</span>
-            </div>
-            <sc-if value="{{ formErr }}"><div style="font-size:13px; color:oklch(50% 0.18 30);">{{ formErr }}</div></sc-if>
             <div onClick="{{ onSubmit }}" style="background:oklch(22% 0.02 60); color:oklch(97% 0.01 80); text-align:center; padding:13px; border-radius:4px; font-size:14px; font-weight:600; cursor:pointer; margin-top:4px;">{{ t.send }}</div>
             <div style="display:flex; gap:10px; margin-top:10px;">
               <a href="{{ telUrl }}" style="flex:1; text-align:center; border:1px solid oklch(80% 0.01 70); color:oklch(30% 0.02 60); padding:11px; border-radius:4px; font-size:13px; text-decoration:none;">{{ t.call }}</a>
@@ -462,7 +455,6 @@ class Component extends DCLogic {
     favFilterStatus: "", favFilterBedrooms: "", favFilterZone: "", favFilterArea: "", favFilterPriceMax: "", saveMsg: "",
     favCollections: [], favActiveCollection: "", favPendingIds: [], showAddToCollectionFor: "", favMinimized: false,
     name: "", phone: "", email: "", message: "",
-    consentOn: false, marketingOn: false, formErr: "", cc: null,
     lang: "th",
     chatOpen: false, chatMinimized: false, chatMessages: [], chatInput: "", chatLoading: false,
     chatTab: "ai", chatMobileView: "conversation", convListCollapsed: true, customerMode: false, senderName: "", ownerConversations: [], ownerOpenMessages: [], ownerReplyInput: "", humanMessages: [],
@@ -481,13 +473,7 @@ class Component extends DCLogic {
   chatScrollRef = React.createRef();
   ownerScrollRef = React.createRef();
 
-  _cc() {
-    const f = { agree: "ข้าพเจ้ายินยอมให้ huahin.properties เก็บและใช้ข้อมูลนี้เพื่อติดต่อกลับและดำเนินการตามคำขอ", policy: "นโยบายความเป็นส่วนตัว", marketing: "(ไม่บังคับ) ยินดีรับข่าวสารและโปรโมชัน", need: "กรุณาติ๊กยินยอมก่อนส่ง", url: "privacy.html" };
-    return this.state.cc ? this.state.cc.consentText(this.state.lang) : f;
-  }
-
   async componentDidMount() {
-    import("./consent-copy.js").then((m) => this.setState({ cc: m })).catch((e) => console.warn("consent-copy load failed", e));
     // PENDING #18 — one shared gate: resolves only after the conversation
     // backend has been CHOSEN (firestore, or local after a real failure).
     this._convInitPromise = new Promise((resolve) => { this._convInitResolve = resolve; });
@@ -2197,8 +2183,7 @@ ${context}${this._buildNotesContext() ? `\n\nADDITIONAL CURRENT NOTES FROM THE A
 
   async submit() {
     if (!this.state.name.trim() || !this.state.phone.trim()) return;
-    if (!this.state.consentOn) { this.setState({ formErr: this._cc().need }); return; }
-    this.setState({ formErr: "" });
+    this.setState({ submitted: true });
     try {
       const [fb, favs] = await Promise.all([import("./firebase-client.js"), import("./favorites.js")]);
       const favIds = favs.getFavoritedIds();
@@ -2213,11 +2198,9 @@ ${context}${this._buildNotesContext() ? `\n\nADDITIONAL CURRENT NOTES FROM THE A
       await fb.saveLead({
         name: this.state.name, phone: this.state.phone, email: this.state.email, message: this.state.message,
         propertyId, favoritedPropertyIds: favIds, intentScore: score, hot: score >= 10,
-        ...(this.state.cc ? this.state.cc.consentFields(this.state.marketingOn) : { consent: true, consentAt: Date.now(), marketingOptIn: !!this.state.marketingOn }),
       });
-    } catch (e) { console.warn("Lead save failed:", e); this.setState({ formErr: "ส่งไม่สำเร็จ กรุณาลองอีกครั้ง / Could not send, please try again." }); return; }
-    this.setState({ submitted: true });
-    setTimeout(() => this.setState({ formOpen: false, submitted: false, name: "", phone: "", email: "", message: "", consentOn: false, marketingOn: false }), 2200);
+    } catch (e) { console.warn("Lead save failed:", e); }
+    setTimeout(() => this.setState({ formOpen: false, submitted: false, name: "", phone: "", email: "", message: "" }), 2200);
   }
 
   renderVals() {
@@ -2269,11 +2252,6 @@ ${context}${this._buildNotesContext() ? `\n\nADDITIONAL CURRENT NOTES FROM THE A
       email: this.state.email, onEmail: (e) => this.setState({ email: e.target.value }),
       message: this.state.message, onMessage: (e) => this.setState({ message: e.target.value }),
       onSubmit: () => this.submit(),
-      consentText: this._cc().agree, privacyLabel: this._cc().policy, privacyUrl: this._cc().url, marketingText: this._cc().marketing,
-      consentMark: this.state.consentOn ? "☑" : "☐", marketingMark: this.state.marketingOn ? "☑" : "☐",
-      consentOn: this.state.consentOn, marketingOn: this.state.marketingOn, formErr: this.state.formErr,
-      onToggleConsent: () => this.setState({ consentOn: !this.state.consentOn, formErr: "" }),
-      onToggleMarketing: () => this.setState({ marketingOn: !this.state.marketingOn }),
 
       chatOpen: this.state.chatOpen,
       chatPanelOpen: this.state.chatOpen && !this.state.chatMinimized,

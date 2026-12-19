@@ -50,32 +50,15 @@ export async function submitViewingRequest(payload) {
     // tagged source:"customer" so the Dashboard can visually distinguish it
     // from appointments the lister created themselves.
     const fb = await import("./firebase-client.js");
-    // 1) The Lead is the source of truth: it ALWAYS reaches the team's Leads
-    //    dashboard + owner notification, even when the property has no lister
-    //    (agency-owned listings). If this write fails the customer is told so,
-    //    instead of the old behaviour of silently dropping the request.
-    const phone = String(payload.phone || "").trim();
-    await fb.saveLead({
-      name: payload.name || "", phone, phoneKey: phone.replace(/\D/g, "").replace(/^66/, "0"),
-      email: payload.email || "", propertyId: payload.propertyId || null,
-      message: "ขอนัดชมบ้าน วันที่ " + (payload.date || "-"),
-      leadType: "viewing", source: "schedule_viewing", viewingDate: payload.date || "",
-      leadStatus: "new",
-      ...(payload.consent || {}),
-    });
-    // 2) Best effort: also drop it in the lister's appointment calendar when a
-    //    lister exists. A failure here must not fail the request (lead is saved).
-    try {
-      const prop = await fb.fetchDocById("properties", payload.propertyId);
-      const listerId = prop && prop.listerId;
-      if (listerId) {
-        const when = payload.date ? new Date(payload.date + "T10:00").getTime() : null;
-        await fb.saveAppointment(listerId, {
-          when, propertyId: payload.propertyId, customerName: payload.name || "",
-          customerPhone: phone, note: "ลูกค้าจองนัดชมผ่านเว็บไซต์", source: "customer",
-        });
-      }
-    } catch (e) { console.warn("viewing appointment calendar write failed (lead saved):", e); }
+    const prop = await fb.fetchDocById("properties", payload.propertyId);
+    const listerId = prop && prop.listerId;
+    if (listerId) {
+      const when = payload.date ? new Date(payload.date + "T10:00").getTime() : null;
+      await fb.saveAppointment(listerId, {
+        when, propertyId: payload.propertyId, customerName: payload.name || "",
+        customerPhone: payload.phone || "", note: "ลูกค้าจองนัดชมผ่านเว็บไซต์", source: "customer",
+      });
+    }
     return { state: DATA_STATE.LOADED, ok: true, mock: false, payload };
   } catch (e) {
     return { state: DATA_STATE.ERROR, ok: false, error: e, payload };

@@ -333,7 +333,7 @@
       <div style="font-family:'Playfair Display',serif; font-size:18px; color:oklch(20% 0.02 60); margin-bottom:4px;">{{ t.schedule_viewing_title }}</div>
       <div style="font-size:12.5px; color:oklch(55% 0.02 60); margin-bottom:16px;">{{ p.propertyId }} — {{ p.title }}</div>
       <sc-if value="{{ scheduleSent }}">
-        <div style="font-size:14px; color:oklch(45% 0.1 150); padding:16px 0; text-align:center;">ขอบคุณ! ทีมงานจะติดต่อกลับเพื่อยืนยันนัดหมาย</div>
+        <div style="font-size:14px; color:oklch(45% 0.1 150); padding:16px 0; text-align:center;">ขอบคุณ! ทีมงานจะติดต่อกลับเพื่อยืนยันนัดหมาย (ตัวอย่างฟอร์ม — ยังไม่ส่งข้อมูลจริง)</div>
       </sc-if>
       <sc-if value="{{ scheduleNotSent }}" hint-placeholder-val="{{ true }}">
         <div style="display:flex; flex-direction:column; gap:4px;">
@@ -343,12 +343,6 @@
           <sc-if value="{{ scheduleErrorDate }}"><div style="font-size:11.5px; color:oklch(50% 0.18 25); margin-bottom:4px;">{{ scheduleErrorDate }}</div></sc-if>
           <input placeholder="เบอร์โทร / WhatsApp" value="{{ schedulePhone }}" onChange="{{ onSchedulePhone }}" style="border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 12px; font-size:14px; font-family:inherit; margin-top:6px;" />
           <sc-if value="{{ scheduleErrorPhone }}"><div style="font-size:11.5px; color:oklch(50% 0.18 25); margin-bottom:4px;">{{ scheduleErrorPhone }}</div></sc-if>
-          <div onClick="{{ onToggleConsent }}" role="checkbox" aria-checked="{{ consentOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12px; line-height:1.5; color:oklch(38% 0.02 60); margin-top:8px;">
-            <span style="font-size:17px; line-height:1;">{{ consentMark }}</span><span>{{ consentText }} <a href="{{ privacyUrl }}" target="_blank" onClick="{{ stopProp }}">{{ privacyLabel }}</a></span>
-          </div>
-          <div onClick="{{ onToggleMarketing }}" role="checkbox" aria-checked="{{ marketingOn }}" style="display:flex; gap:8px; align-items:flex-start; cursor:pointer; font-size:12px; line-height:1.5; color:oklch(45% 0.02 60); margin-top:4px;">
-            <span style="font-size:17px; line-height:1;">{{ marketingMark }}</span><span>{{ marketingText }}</span>
-          </div>
           <sc-if value="{{ scheduleSubmitError }}"><div style="font-size:12px; color:oklch(50% 0.18 25); text-align:center;">{{ scheduleSubmitError }}</div></sc-if>
           <div onClick="{{ onSubmitSchedule }}" style="background:oklch(40% 0.13 25); color:white; text-align:center; padding:12px; border-radius:4px; font-size:14px; font-weight:500; cursor:pointer; margin-top:6px;">ยืนยันนัดหมาย</div>
         </div>
@@ -488,18 +482,12 @@ class Component extends DCLogic {
     compareActive: false, galleryTab: "photos", mortgageDownPct: 20,
     mortgageYears: 20, mortgageRate: 6.5,
     compareList: [], showSchedule: false, scheduleSent: false,
-    scheduleName: "", scheduleDate: "", schedulePhone: "", consentOn: false, marketingOn: false, cc: null,
+    scheduleName: "", scheduleDate: "", schedulePhone: "",
     scheduleErrors: { name: "", date: "", phone: "" }, scheduleSubmitAttempted: false,
     bizLoaded: false,
   };
 
-  _cc() {
-    const f = { agree: "ข้าพเจ้ายินยอมให้ huahin.properties เก็บและใช้ข้อมูลนี้เพื่อติดต่อกลับและดำเนินการตามคำขอ", policy: "นโยบายความเป็นส่วนตัว", marketing: "(ไม่บังคับ) ยินดีรับข่าวสารและโปรโมชัน", need: "กรุณาติ๊กยินยอมก่อนส่ง", url: "privacy.html" };
-    return this.state.cc ? this.state.cc.consentText(this.state.lang) : f;
-  }
-
   async componentDidMount() {
-    import("./consent-copy.js").then((m) => this.setState({ cc: m })).catch((e) => console.warn("consent-copy load failed", e));
     import("./property-business-logic.js").then((biz) => { this._biz = biz; this.setState({ bizLoaded: true }); });
     import("./property-adapter.js").then((adapter) => { this._adapter = adapter; this._maybeFetchMedia(); });
     import("./tambon-boundaries.js").then((tb) => { this._tambonMod = tb; this.forceUpdate(); });
@@ -1075,20 +1063,13 @@ class Component extends DCLogic {
       scheduleErrorDate: this.state.scheduleSubmitAttempted ? this.state.scheduleErrors.date : "",
       scheduleErrorPhone: this.state.scheduleSubmitAttempted ? this.state.scheduleErrors.phone : "",
       scheduleSubmitError: this.state.scheduleSubmitError,
-      consentText: this._cc().agree, privacyLabel: this._cc().policy, privacyUrl: this._cc().url, marketingText: this._cc().marketing,
-      consentMark: this.state.consentOn ? "☑" : "☐", marketingMark: this.state.marketingOn ? "☑" : "☐",
-      consentOn: this.state.consentOn, marketingOn: this.state.marketingOn,
-      onToggleConsent: () => this.setState({ consentOn: !this.state.consentOn, scheduleSubmitError: "" }),
-      onToggleMarketing: () => this.setState({ marketingOn: !this.state.marketingOn }),
       onSubmitSchedule: async () => {
         const fields = { name: this.state.scheduleName, date: this.state.scheduleDate, phone: this.state.schedulePhone };
         const result = this._biz ? this._biz.validateScheduleForm(fields) : { valid: true, errors: {} };
         this.setState({ scheduleSubmitAttempted: true, scheduleErrors: result.errors, scheduleSubmitError: "" });
         if (!result.valid) return;
-        if (!this.state.consentOn) { this.setState({ scheduleSubmitError: this._cc().need }); return; }
         if (!this._repo) { this.setState({ scheduleSent: true }); return; }
-        const consent = this.state.cc ? this.state.cc.consentFields(this.state.marketingOn) : { consent: true, consentAt: Date.now(), marketingOptIn: !!this.state.marketingOn };
-        const res = await this._repo.submitViewingRequest({ propertyId: raw.id, ...fields, consent });
+        const res = await this._repo.submitViewingRequest({ propertyId: raw.id, ...fields });
         if (res.ok) this.setState({ scheduleSent: true });
         else this.setState({ scheduleSubmitError: "ส่งคำขอไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" });
       },

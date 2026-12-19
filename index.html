@@ -82,8 +82,7 @@
     <div style="font-family:'Playfair Display',serif; font-size:26px; color:oklch(20% 0.02 60); margin-bottom:10px;">กำลังปรับปรุงเว็บไซต์</div>
     <div style="font-size:14px; color:oklch(50% 0.02 60); max-width:360px; margin-bottom:26px; line-height:1.6;">เรากำลังปรับปรุงเว็บไซต์อยู่ ขออภัยในความไม่สะดวก จะกลับมาเปิดให้บริการเร็วๆ นี้</div>
     <div style="width:100%; max-width:300px; display:flex; flex-direction:column; gap:10px;">
-      <input type="email" ref="{{ gateEmailRef }}" placeholder="อีเมล (เว้นว่าง = แอดมิน)" autocomplete="off" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:12px 14px; font-size:14px; font-family:inherit; text-align:center;" />
-      <input type="text" ref="{{ gateInputRef }}" defaultValue="{{ gatePassword }}" onChange="{{ onGatePassword }}" placeholder="รหัสผ่าน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:12px 14px; font-size:14px; font-family:inherit; text-align:center;" />
+      <input type="text" ref="{{ gateInputRef }}" defaultValue="{{ gatePassword }}" onChange="{{ onGatePassword }}" placeholder="รหัสผ่านแอดมิน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:12px 14px; font-size:14px; font-family:inherit; text-align:center;" />
       <div onClick="{{ onGateSubmit }}" style="background:oklch(22% 0.02 60); color:oklch(97% 0.01 80); padding:12px; border-radius:4px; font-size:14px; font-weight:500; cursor:pointer;">เข้าดูตัวอย่าง</div>
       <sc-if value="{{ gateError }}"><div style="font-size:13px; color:oklch(50% 0.18 30);">{{ gateError }}</div></sc-if>
     </div>
@@ -1001,12 +1000,7 @@ class Component extends DCLogic {
       // Always the fixed admin account — a prior attempt to look up the
       // email dynamically from Site Content picked up a corrupted/stale
       // value and broke sign-in, so this stays hardcoded and simple.
-      // Pre-launch pilot: the 5 registered test accounts may also pass the gate
-      // with their OWN email + password (checked by Firebase Auth, no password in code).
-      const TEST_EMAILS = ["doothailand@gmail.com","seller1@gmail.com","lessor1@gmail.com","agent1@gmail.com","staff1@gmail.com"];
-      const typedEmail = ((this._gateEmailEl && this._gateEmailEl.value) || "").trim().toLowerCase();
-      const email = typedEmail || "doothailand@gmail.com";
-      if (TEST_EMAILS.indexOf(email) < 0) { this.setState({ gateError: "อีเมลนี้ยังไม่ได้รับสิทธิ์ทดสอบ" }); return; }
+      const email = "doothailand@gmail.com";
       const typedPassword = (this._gateInputEl && this._gateInputEl.value) || this.state.gatePassword;
       await this._fb.adminSignIn(email, typedPassword);
       this._fb.setSiteBypass();
@@ -1028,7 +1022,6 @@ class Component extends DCLogic {
       showChrome: !this.state.showGate && !(this.state.showWelcome && !this.state.isLoggedIn),
       gatePassword: this.state.gatePassword,
       gateInputRef: (el) => { this._gateInputEl = el; },
-      gateEmailRef: (el) => { this._gateEmailEl = el; },
       onGatePassword: (e) => { this.setState({ gatePassword: e.target.value, gateError: "" }); },
       onGateSubmit: () => this.submitGate(),
       gateError: this.state.gateError,
