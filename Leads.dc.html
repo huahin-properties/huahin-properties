@@ -172,6 +172,12 @@
                 <sc-if value="{{ r.hasWa }}">
                   <a href="{{ r.waHref }}" target="_blank" rel="noopener" style="background:oklch(52% 0.15 150); color:white; padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; text-align:center;">💬 เปิดแชท WhatsApp</a>
                 </sc-if>
+                <sc-if value="{{ r.hasLine }}">
+                  <a href="{{ r.lineHref }}" target="_blank" rel="noopener" style="background:oklch(60% 0.17 148); color:white; padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; text-align:center;">🟢 เปิดแชท LINE</a>
+                </sc-if>
+                <sc-if value="{{ r.hasFb }}">
+                  <a href="{{ r.fbHref }}" target="_blank" rel="noopener" style="background:oklch(50% 0.16 255); color:white; padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; text-align:center;">🔵 เปิด Messenger / Facebook</a>
+                </sc-if>
                 <div onClick="{{ r.onToggleNote }}" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center; white-space:nowrap;">📝 บันทึกการคุย</div>
                 <select value="{{ r.status }}" onChange="{{ r.onStatusChange }}" style="border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:12px; font-family:inherit; background:white;">
                   <option value="new">🔴 ใหม่ ยังไม่โทร</option>
@@ -211,6 +217,8 @@
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">วัตถุประสงค์</div><input value="{{ r.purpose }}" onChange="{{ r.onPurpose }}" placeholder="ลงทุน / อยู่เอง / ปล่อยเช่า" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">สิทธิ์ถือครอง</div><input value="{{ r.ownership }}" onChange="{{ r.onOwnership }}" placeholder="เช่น นามคนไทย" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ลูกค้าอยู่ที่ไหน</div><input value="{{ r.residence }}" onChange="{{ r.onResidence }}" placeholder="เช่น ต่างประเทศ / หัวหิน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">LINE ID (หรือลิงก์ LINE)</div><input value="{{ r.line }}" onChange="{{ r.onLine }}" placeholder="เช่น somchai99" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">Facebook (ชื่อผู้ใช้ หรือลิงก์โปรไฟล์)</div><input value="{{ r.facebook }}" onChange="{{ r.onFacebook }}" placeholder="เช่น somchai.j หรือวางลิงก์" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">📅 วันนัดติดตามครั้งถัดไป</div><input type="date" value="{{ r.nextFollowUp }}" onChange="{{ r.onNextFollowUp }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:7px 10px; font-size:13px; font-family:inherit;" /></div>
                 </div>
                 <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">บ้านที่ส่งให้ลูกค้าดูแล้ว (กันส่งซ้ำ)</div>
@@ -434,6 +442,7 @@ class Component extends DCLogic {
       finance: this.draft(lead.id, "finance"),
       zone: this.draft(lead.id, "zone"), purpose: this.draft(lead.id, "purpose"), ownership: this.draft(lead.id, "ownership"),
       residence: this.draft(lead.id, "residence"), nextFollowUp: this.draft(lead.id, "nextFollowUp"),
+      line: this.draft(lead.id, "line"), facebook: this.draft(lead.id, "facebook"),
     };
     const bm = parseFloat(String(this.draft(lead.id, "budgetM") === "" && lead.budgetMax ? lead.budgetMax / 1000000 : this.draft(lead.id, "budgetM")).replace(/,/g, ""));
     if (isFinite(bm) && bm > 0) fields.budgetMax = Math.round(bm * 1000000);
@@ -565,7 +574,7 @@ class Component extends DCLogic {
     const want = [n.beds && n.beds + " ห้องนอน", n.features, n.zone].filter(Boolean).join(" · ");
     const doc = {
       leadCode: code, name: n.name.trim(), phone: (n.phone || "").trim(), whatsapp: (n.whatsapp || "").trim(), line: (n.line || "").trim(), email: (n.email || "").trim(),
-      residence: (n.residence || "").trim(), channel: n.channel || "", zone: (n.zone || "").trim(), beds: (n.beds || "").trim(), features: (n.features || "").trim(),
+      facebook: (n.facebook || "").trim(), residence: (n.residence || "").trim(), channel: n.channel || "", zone: (n.zone || "").trim(), beds: (n.beds || "").trim(), features: (n.features || "").trim(),
       budgetMax: isFinite(m) && m > 0 ? Math.round(m * 1000000) : 0, budget: isFinite(m) && m > 0 ? "ไม่เกิน " + m + " ล้าน" : "",
       want, purpose: (n.purpose || "").trim(), ownership: (n.ownership || "").trim(), finance: (n.finance || "").trim(), timeline: (n.timeline || "").trim(),
       nextFollowUp: n.nextFollowUp || "", leadStatus: n.status || "talking", source: "manual", type: "manual", message: "", contacted: true, createdAt: Date.now(),
@@ -623,6 +632,10 @@ class Component extends DCLogic {
       if (d.charAt(0) === "0") return "66" + d.slice(1);
       return d;
     };
+    // LINE: a LINE ID opens that person's LINE profile/chat in the LINE app (a pasted line.me link is used as is).
+    const lineHref = (l) => { const v = String(l.line || "").trim(); if (!v) return ""; if (/^https?:\/\//i.test(v)) return v; return "https://line.me/R/ti/p/~" + encodeURIComponent(v.replace(/^[@~]/, "")); };
+    // Facebook: a username opens Messenger (m.me); a pasted facebook.com link is used as is.
+    const fbHref = (l) => { const v = String(l.facebook || "").trim(); if (!v) return ""; if (/^https?:\/\//i.test(v)) return v; return "https://m.me/" + encodeURIComponent(v.replace(/^@/, "")); };
     const fmtDay = (v) => { const m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m2 ? Number(m2[3]) + "/" + Number(m2[2]) + "/" + m2[1] : (v || ""); };
 
     // who registered a phone number FIRST for a project owns the client (client protection); later entries with the same phone+project are flagged
@@ -640,7 +653,7 @@ class Component extends DCLogic {
     const q = (this.state.q || "").trim().toLowerCase();
     const mp = parseFloat(String(this.state.mPrice || "").replace(/,/g, "")), mz = (this.state.mZone || "").trim().toLowerCase();
     const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
-    const haystack = (l) => [l.name, l.phone, l.whatsapp, l.line, l.email, l.leadCode, l.zone, l.want, l.projectName, l.unitCode, l.residence, l.purpose, ...(l.callHistory || []).map((h) => h.text)].filter(Boolean).join(" ").toLowerCase();
+    const haystack = (l) => [l.name, l.phone, l.whatsapp, l.line, l.facebook, l.email, l.leadCode, l.zone, l.want, l.projectName, l.unitCode, l.residence, l.purpose, ...(l.callHistory || []).map((h) => h.text)].filter(Boolean).join(" ").toLowerCase();
     const visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!q || haystack(l).indexOf(q) >= 0)
       && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
       && (!mz || String(l.zone || l.want || "").toLowerCase().indexOf(mz) >= 0));
@@ -704,7 +717,10 @@ class Component extends DCLogic {
         name: l.name || "ไม่ระบุชื่อ",
         statusLabel: st.label,
         statusStyle: `background:${st.bg}; color:${st.color}; font-size:11px; font-weight:700; padding:3px 10px; border-radius:100px; white-space:nowrap;`,
-        contactLabel: [l.phone, l.line && ("LINE " + l.line), l.whatsapp && ("WhatsApp " + l.whatsapp), l.email].filter(Boolean).join(" · ") || "ไม่มีข้อมูลติดต่อ",
+        contactLabel: [l.phone, l.line && ("LINE " + l.line), l.whatsapp && ("WhatsApp " + l.whatsapp), l.facebook && ("Facebook " + l.facebook), l.email].filter(Boolean).join(" · ") || "ไม่มีข้อมูลติดต่อ",
+        hasLine: !!lineHref(l), lineHref: lineHref(l), hasFb: !!fbHref(l), fbHref: fbHref(l),
+        line: this.draft(l.id, "line"), facebook: this.draft(l.id, "facebook"),
+        onLine: (e) => this.setDraft(l.id, "line", e.target.value), onFacebook: (e) => this.setDraft(l.id, "facebook", e.target.value),
         hasWa: !!waDigits(l), waHref: "https://wa.me/" + waDigits(l),
         hasPhone: !!l.phone,
         telHref: `tel:${l.phone || ""}`,
@@ -745,7 +761,7 @@ class Component extends DCLogic {
     const ch = (label, key, opts) => ({ label, key, isChoice: true, opts: opts.map((o) => ({ label: o, style: "padding:7px 12px; border-radius:100px; font-size:12.5px; cursor:pointer; " + (nl[key] === o ? "background:oklch(22% 0.02 60); color:white;" : "background:white; color:oklch(35% 0.02 60); border:1px solid oklch(85% 0.01 70);"), pick: () => this.setNl(key, nl[key] === o ? "" : o) })) });
     const stOpts = Object.keys(STATUS_MAP).map((k) => ({ label: STATUS_MAP[k].label, style: "padding:7px 12px; border-radius:100px; font-size:12.5px; cursor:pointer; " + ((nl.status || "talking") === k ? "background:oklch(22% 0.02 60); color:white;" : "background:white; color:oklch(35% 0.02 60); border:1px solid oklch(85% 0.01 70);"), pick: () => this.setNl("status", k) }));
     const nlFields = [
-      tx("ชื่อลูกค้า *", "name", "เช่น คุณสมชาย"), tx("เบอร์โทร", "phone", "เช่น 0812345678"), tx("WhatsApp (ใส่รหัสประเทศ)", "whatsapp", "เช่น +66 81 234 5678"), tx("LINE ID", "line", ""), tx("อีเมล", "email", ""),
+      tx("ชื่อลูกค้า *", "name", "เช่น คุณสมชาย"), tx("เบอร์โทร", "phone", "เช่น 0812345678"), tx("WhatsApp (ใส่รหัสประเทศ)", "whatsapp", "เช่น +66 81 234 5678"), tx("LINE ID", "line", "เช่น somchai99"), tx("Facebook (ชื่อผู้ใช้/ลิงก์)", "facebook", "เช่น somchai.j"), tx("อีเมล", "email", ""),
       tx("ลูกค้าอยู่ที่ไหน", "residence", "เช่น ต่างประเทศ / หัวหิน"),
       ch("ติดต่อเข้ามาทาง", "channel", ["WhatsApp", "LINE", "โทร", "เดินเข้ามา", "แนะนำต่อ", "อื่น ๆ"]),
       tx("โซนที่สนใจ", "zone", "เช่น Black Mountain"), nm("งบสูงสุด (ล้านบาท)", "budgetM", "เช่น 6"), tx("ห้องนอน", "beds", "เช่น 3"), tx("สเปกอื่น ๆ", "features", "เช่น สระว่ายน้ำ"),
