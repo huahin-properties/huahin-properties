@@ -651,13 +651,14 @@ class Component extends DCLogic {
     const isDue = (l) => !!l.nextFollowUp && l.nextFollowUp <= today && ["won", "lost"].indexOf(l.leadStatus || "new") === -1;
     const followDueCount = this.state.leads.filter(isDue).length;
     // Search is forgiving: lower-case, Thai tone marks removed (typing หมื่น vs หมืน still matches), several words = all must match.
-    const norm = (v) => String(v || "").toLowerCase().replace(/[\u0E48-\u0E4C]/g, "").replace(/\s+/g, " ").trim();
+    const norm = (v) => String(v || "").normalize("NFC").toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u0E4D\u0E32/g, "\u0E33").replace(/[\u0E47-\u0E4C]/g, "").replace(/\s+/g, " ").trim();
+    // Collect every text/number value of a lead (any field name, nested), so nothing a customer wrote is missed.
+    const allText = (o, d) => { if (o === null || o === undefined || d > 4) return []; if (typeof o === "string" || typeof o === "number") return [String(o)]; if (Array.isArray(o)) return o.flatMap((x) => allText(x, d + 1)); if (typeof o === "object") return Object.keys(o).flatMap((k) => allText(o[k], d + 1)); return []; };
     const qTerms = norm(this.state.q).split(" ").filter(Boolean);
     const mp = parseFloat(String(this.state.mPrice || "").replace(/,/g, "")), mz = norm(this.state.mZone);
     const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
-    const haystack = (l) => norm([l.name, l.phone, l.whatsapp, l.line, l.facebook, l.email, l.leadCode, l.zone, l.want, l.budget, l.timeline, l.finance, l.ownership, l.channel, l.projectName, l.unitCode, l.propertyId, l.message, l.residence, l.purpose, l.features,
-      ...(Array.isArray(l.transcript) ? l.transcript.map((m2) => m2.text) : []), ...(l.callHistory || []).map((h) => h.text), ...(l.sentProps || []).map((x) => x.code)].filter(Boolean).join(" "));
-    const visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!qTerms.length || qTerms.every((t2) => haystack(l).indexOf(t2) >= 0))
+    const haystack = (l) => { const h = norm(allText(l, 0).join(" ")); return { h, ns: h.replace(/ /g, "") }; };
+    const visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!qTerms.length || (() => { const hs = haystack(l); return qTerms.every((t2) => hs.h.indexOf(t2) >= 0 || hs.ns.indexOf(t2.replace(/ /g, "")) >= 0); })())
       && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
       && (!mz || norm(String(l.zone || "") + " " + String(l.want || "")).indexOf(mz) >= 0));
 
