@@ -85,8 +85,10 @@ class Component extends DCLogic {
           if (!p) continue;
           if (p.source === "owner_submission" && p.listingStatus !== "live") continue;
           if (["sold", "rented", "rejected", "expired"].indexOf(p.status) >= 0 || ["rejected", "expired"].indexOf(p.listingStatus) >= 0) continue;
-          let ph = Array.isArray(p.photos) && p.photos[0] ? (typeof p.photos[0] === "string" ? p.photos[0] : (p.photos[0].url || "")) : "";
-          if (!ph) { try { const f = await fb.fetchDocById("propertyPhotos", (p.id || code) + "-0"); if (f && f.dataUrl) ph = f.dataUrl; } catch (e) {} }
+          // Same cover the normal site shows: uploaded photo #0 first, else the photo url on the listing.
+          let ph = "";
+          try { const f = await fb.fetchDocById("propertyPhotos", (p.id || code) + "-0"); if (f && f.dataUrl) ph = f.dataUrl; } catch (e) {}
+          if (!ph && Array.isArray(p.photos) && p.photos[0]) ph = typeof p.photos[0] === "string" ? p.photos[0] : (p.photos[0].url || "");
           houses.push({ href: "Property Details.dc.html?id=" + encodeURIComponent(p.id || code), badge: p.status === "rent" ? "บ้านเช่า" : "บ้านขาย", title: this.txt(p.title) || this.txt(p.type) || code, line: [this.txt(p.zone) || this.txt(p.area), p.bedrooms && (p.bedrooms + " นอน"), p.bathrooms && (p.bathrooms + " น้ำ")].filter(Boolean).join(" · "), price: this.money(p.price, p.status === "rent"), photo: ph });
         } catch (e) { /* not readable -> skip */ }
       }

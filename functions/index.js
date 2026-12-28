@@ -2179,6 +2179,87 @@ exports.agentProfileMeta = onRequest(
   }
 );
 
+// Link-preview card for the customer "houses picked for you" page
+// (Shared Houses.dc.html). Same idea as agentProfileMeta above: chat apps
+// (LINE/WhatsApp/Facebook) read the <meta og:*> tags and never run JS, so this
+// serves the tags with the COVER PHOTO of the first house in the customer's
+// list, then real visitors are sent on to the real page by the script.
+// Read-only: it only reads siteContent/share-<token>, properties,
+// propertyPhotos and siteContent/homeProjects (all already public-read).
+exports.sharedHousesMeta = onRequest(
+  { region: "asia-southeast1" },
+  async (req, res) => {
+    const token = String(req.query.s || "").replace(/[^A-Za-z0-9]/g, "");
+    const target = `https://huahin.properties/Shared%20Houses.dc.html?s=${encodeURIComponent(token)}`;
+    try {
+      const db = admin.firestore();
+      let photo = "https://huahin.properties/logo.png";
+      let title = "บ้านที่คัดให้คุณ — huahin.properties";
+      let description = "รวมบ้านที่เราคัดให้ตามความต้องการของคุณ เปิดดูรูปและรายละเอียดได้เลย";
+      const txt = (x) => { if (!x) return ""; if (typeof x === "string") return x; if (typeof x === "object") return x.th || x.en || Object.values(x).find((v) => typeof v === "string") || ""; return String(x); };
+      const money = (n, rent) => { n = Number(n) || 0; if (!n) return ""; if (rent) return "฿" + n.toLocaleString("en-US") + "/เดือน"; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " ล้านบาท" : n.toLocaleString("en-US") + " บาท"; };
+      const share = token ? await db.collection("siteContent").doc("share-" + token).get() : null;
+      const codes = share && share.exists && Array.isArray(share.data().codes) ? share.data().codes : [];
+      if (codes.length) {
+        let units = null;
+        const loadUnits = async () => {
+          if (units) return units; units = {};
+          try { const hp = await db.collection("siteContent").doc("homeProjects").get(); const list = hp.exists && Array.isArray(hp.data().list) ? hp.data().list : []; list.forEach((pr) => (pr.units || []).forEach((u) => { if (u && u.code) units[String(u.code).trim()] = { pr, u }; })); } catch (e) {}
+          return units;
+        };
+        let first = true, shown = 0;
+        for (const code of codes) {
+          let cover = "", name = "", price = "";
+          const un = (await loadUnits())[code];
+          if (un) {
+            if (un.u.status === "sold") continue;
+            cover = un.pr.photoUrl || un.pr.heroUrl || ""; name = `${un.pr.name || ""} ${un.u.code}`.trim(); price = un.u.price || "";
+          } else {
+            const pd = await db.collection("properties").doc(String(code)).get();
+            if (!pd.exists) continue;
+            const p = pd.data();
+            if (p.source === "owner_submission" && p.listingStatus !== "live") continue;
+            if (["sold", "rented"].indexOf(p.status) >= 0 || ["rejected", "expired"].indexOf(p.listingStatus) >= 0) continue;
+            // Same cover the normal site shows: uploaded photo #0, else the photo url on the listing itself.
+            try { const ph = await db.collection("propertyPhotos").doc(`${code}-0`).get(); if (ph.exists && ph.data().dataUrl && /^https?:/i.test(ph.data().dataUrl)) cover = ph.data().dataUrl; } catch (e) {}
+            if (!cover && Array.isArray(p.photos) && p.photos[0]) cover = typeof p.photos[0] === "string" ? p.photos[0] : (p.photos[0].url || "");
+            name = txt(p.title) || String(code); price = money(p.price, p.status === "rent");
+          }
+          shown++;
+          if (first) {
+            first = false;
+            if (cover && /^https?:/i.test(cover)) photo = cover;
+            description = [name, price].filter(Boolean).join(" · ");
+          }
+        }
+        if (shown > 1) title = `บ้านที่คัดให้คุณ ${shown} หลัง — huahin.properties`;
+        else if (shown === 1) title = "บ้านที่คัดให้คุณ — huahin.properties";
+      }
+      const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      res.set("Content-Type", "text/html; charset=utf-8");
+      res.set("Cache-Control", "public, max-age=300");
+      res.send(`<!DOCTYPE html><html lang="th"><head><meta charset="utf-8">
+<title>${esc(title)}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${esc(target)}">
+<meta property="og:site_name" content="huahin.properties">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${esc(photo)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(photo)}">
+<script>location.replace(${JSON.stringify(target)});</script>
+</head><body></body></html>`);
+    } catch (e) {
+      console.error("sharedHousesMeta failed:", e);
+      res.redirect(302, target);
+    }
+  }
+);
+
 // ── Dynamic Social Share Card (Digital Property Brand Card) ──
 // Renders a 1200x630 PNG on demand: member's circular photo (or logo
 // fallback) over their Mini-Site theme color, with name + fixed brand
