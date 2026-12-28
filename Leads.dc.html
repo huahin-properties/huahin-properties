@@ -18,12 +18,15 @@
     body { margin:0; background:oklch(96% 0.012 85); font-family:'Sarabun',sans-serif; }
     a { color: oklch(40% 0.13 25); }
     a:hover { color: oklch(32% 0.13 25); }
+    .xl-c { padding:8px; border-bottom:1px solid oklch(92% 0.01 70); border-right:1px solid oklch(94% 0.01 70); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:inherit; }
+    .xl-n { position:sticky; left:0; z-index:2; font-weight:700; background:inherit; }
+    .xl-act { display:inline-flex; width:28px; height:28px; border-radius:50%; align-items:center; justify-content:center; text-decoration:none; font-size:14px; margin-right:4px; }
   </style>
 </helmet>
 
 <div style="min-height:100vh;">
 
-  <div style="background:oklch(22% 0.02 60); padding:18px clamp(18px,4vw,48px); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+  <div style="background:oklch(22% 0.02 60); padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
     <div style="display:flex; align-items:center; gap:12px;">
       <img src="logo.png" alt="huahin.properties" style="height:36px; width:36px; border-radius:50%; object-fit:contain;" />
       <div>
@@ -39,7 +42,7 @@
     </div>
   </div>
 
-  <div style="max-width:1000px; margin:0 auto; padding:clamp(18px,4vw,36px);">
+  <div style="max-width:none; margin:0 auto; padding:8px;">
 
     <sc-if value="{{ notAllowed }}" hint-placeholder-val="{{ false }}">
       <div style="background:white; border-radius:10px; padding:40px 24px; text-align:center; border:1px solid oklch(90% 0.01 70);">
@@ -49,21 +52,20 @@
     </sc-if>
 
     <sc-if value="{{ allowed }}" hint-placeholder-val="{{ true }}">
-      <div style="font-family:'Playfair Display',serif; font-size:clamp(21px,5vw,26px); color:oklch(20% 0.02 60); margin-bottom:4px;">จัดการลูกค้า</div>
-      <div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:18px;">โทรกลับทุกรายภายใน 2 ชั่วโมง · บันทึกทุกครั้งที่คุยเพื่อไม่ให้ข้อมูลหาย</div>
-
       <sc-if value="{{ hasWriteError }}" hint-placeholder-val="{{ false }}">
         <div style="background:oklch(94% 0.09 25); border:1px solid oklch(72% 0.17 25); border-radius:8px; padding:13px 16px; margin-bottom:16px; display:flex; gap:12px; align-items:flex-start;">
           <div style="font-size:13px; color:oklch(38% 0.18 25); line-height:1.6; flex:1;">{{ writeError }}</div>
           <div onClick="{{ onDismissWriteError }}" style="font-size:12px; color:oklch(38% 0.18 25); cursor:pointer; font-weight:700;">✕</div>
         </div>
       </sc-if>
-      <sc-if value="{{ hasOverdue }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ neverShow }}" hint-placeholder-val="{{ false }}">
         <div style="background:oklch(95% 0.06 30); border:1px solid oklch(80% 0.12 30); border-radius:8px; padding:13px 16px; margin-bottom:16px; font-size:13px; color:oklch(40% 0.16 30);">🔴 มีลูกค้า {{ overdueCount }} รายที่ยังไม่ได้โทรกลับเกิน 2 ชั่วโมง — ควรโทรทันที</div>
       </sc-if>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <div onClick="{{ onToggleAdd }}" style="background:oklch(40% 0.13 25); color:white; padding:10px 18px; border-radius:100px; font-size:13px; font-weight:700; cursor:pointer;">{{ addBtnLabel }}</div>
+      <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center; overflow-x:auto;">
+        <div onClick="{{ onToggleAdd }}" style="flex:none; background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ addBtnLabel }}</div>
+        <div onClick="{{ onToggleView }}" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ viewLabel }}</div>
+        <div onClick="{{ onToggleMatch }}" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ matchLabel }}</div>
       </div>
 
       <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
@@ -103,37 +105,40 @@
         </div>
       </sc-if>
 
-      <sc-if value="{{ hasFollowDue }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ neverShow }}" hint-placeholder-val="{{ false }}">
         <div style="background:oklch(96% 0.06 80); border:1px solid oklch(82% 0.12 80); border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:oklch(38% 0.1 70);">📅 ถึงกำหนดติดตามแล้ว {{ followDueCount }} ราย — กดปุ่ม "ต้องติดตาม" ด้านล่างเพื่อดูรายชื่อ</div>
       </sc-if>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; align-items:center;">
         <input ref="{{ searchRef }}" placeholder="🔍 ค้นหา ชื่อ / เบอร์ / โซน / ข้อความ / ราคา (เช่น 6 ล้าน หรือ หกล้าน)" style="flex:1; min-width:220px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:10px 16px; font-size:13px; font-family:inherit; background:white;" />
       </div>
       <sc-if value="{{ hasPriceHint }}"><div style="font-size:12px; color:oklch(38% 0.09 150); background:oklch(95% 0.04 150); border-radius:8px; padding:7px 12px; margin:-4px 0 12px;">{{ priceHint }}</div></sc-if>
-      <div style="background:oklch(98% 0.008 80); border:1px dashed oklch(82% 0.03 70); border-radius:10px; padding:10px 14px; margin-bottom:14px;">
+      <sc-if value="{{ matchOpen }}"><div style="background:oklch(98% 0.008 80); border:1px dashed oklch(82% 0.03 70); border-radius:10px; padding:10px 14px; margin-bottom:8px;">
         <div style="font-size:12px; font-weight:700; color:oklch(35% 0.04 60); margin-bottom:6px;">🔎 จับคู่บ้านใหม่กับลูกค้า — ใส่ราคาและโซนของบ้านที่เพิ่งได้มา ระบบกรองเฉพาะลูกค้าที่งบถึงและสนใจโซนนั้น</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <input value="{{ mPrice }}" onChange="{{ onMPrice }}" placeholder="ราคาบ้าน (ล้านบาท) เช่น 5.5" inputmode="decimal" style="flex:1; min-width:150px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" />
           <input value="{{ mZone }}" onChange="{{ onMZone }}" placeholder="โซน เช่น Black Mountain" style="flex:1; min-width:150px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" />
           <sc-if value="{{ hasMatch }}"><div onClick="{{ onMClear }}" style="background:oklch(93% 0.01 70); padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer;">ล้าง</div></sc-if>
         </div>
-      </div>
+      </div></sc-if>
 
-      <div style="display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; margin-bottom:6px; overflow-x:auto;">
         <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
           <div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div>
         </sc-for>
       </div>
 
-      <div style="display:flex; gap:8px; margin:-8px 0 18px; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; margin:0 0 6px; overflow-x:auto;">
         <sc-for list="{{ srcFilters }}" as="f" hint-placeholder-count="3">
           <div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div>
         </sc-for>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+      <div style="font-size:11.5px; color:oklch(45% 0.02 60); margin:2px 2px 6px;">{{ sumLine }}</div>
+
+      <sc-if value="{{ hasOpen }}"><div id="lead-detail" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:oklch(22% 0.02 60); color:white; border-radius:8px 8px 0 0; padding:8px 12px; font-size:12.5px; font-weight:700;"><div>👤 รายละเอียด: {{ openName }}</div><div onClick="{{ onCloseOpen }}" style="background:rgba(255,255,255,.18); padding:4px 12px; border-radius:100px; cursor:pointer;">✖ ปิด</div></div></sc-if>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:10px;">
+        <sc-for list="{{ cardRows }}" as="r" hint-placeholder-count="1">
           <div style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:10px; padding:16px 18px;">
             <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
               <div style="flex:1; min-width:200px;">
@@ -250,6 +255,46 @@
           <div style="background:white; border-radius:10px; padding:40px 20px; text-align:center; font-size:13.5px; color:oklch(55% 0.02 60); border:1px solid oklch(90% 0.01 70);">{{ emptyLabel }}</div>
         </sc-if>
       </div>
+
+      <sc-if value="{{ tableView }}"><div style="border:1px solid oklch(84% 0.015 70); border-radius:8px; background:white; overflow:auto; max-height:calc(100vh - 150px);">
+        <div style="display:grid; grid-template-columns:{{ gridCols }}; min-width:{{ gridW }}px; position:sticky; top:0; z-index:5;">
+          <sc-for list="{{ cols }}" as="c" hint-placeholder-count="11"><div onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</div></sc-for>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <div onClick="{{ r.onOpen }}" style="{{ r.tRowStyle }}">
+            <div class="xl-c">{{ r.tCode }}</div>
+            <div class="xl-c xl-n">{{ r.name }}</div>
+            <div class="xl-c"><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span></div>
+            <div class="xl-c">{{ r.tBudget }}</div>
+            <div class="xl-c">{{ r.tBeds }}</div>
+            <div class="xl-c">{{ r.tZone }}</div>
+            <div class="xl-c">{{ r.tPurpose }}</div>
+            <div class="xl-c" style="{{ r.tFollowStyle }}">{{ r.tFollow }}</div>
+            <div class="xl-c">{{ r.tContact }}</div>
+            <div class="xl-c">{{ r.tDate }}</div>
+            <div class="xl-c" style="overflow:visible;">
+              <sc-if value="{{ r.hasPhone }}"><a class="xl-act" href="{{ r.telHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.05 150);">📞</a></sc-if>
+              <sc-if value="{{ r.hasWa }}"><a class="xl-act" href="{{ r.waHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(52% 0.15 150);">💬</a></sc-if>
+              <sc-if value="{{ r.hasLine }}"><a class="xl-act" href="{{ r.lineHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(60% 0.17 148);">🟢</a></sc-if>
+              <sc-if value="{{ r.hasFb }}"><a class="xl-act" href="{{ r.fbHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(50% 0.16 255);">🔵</a></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div></sc-if>
+
+      <sc-if value="{{ compactView }}"><div style="display:flex; flex-direction:column; gap:6px;">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+          <div onClick="{{ r.onOpen }}" style="{{ r.cCardStyle }}">
+            <div style="display:flex; align-items:center; gap:6px; min-width:0;"><div style="font-size:13.5px; font-weight:700; color:oklch(25% 0.02 60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">{{ r.name }}</div><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span><div style="flex:1;"></div><div style="{{ r.tFollowStyle }} font-size:11px; white-space:nowrap;">{{ r.tFollow }}</div></div>
+            <div style="font-size:11.5px; color:oklch(40% 0.03 60); line-height:1.45; margin-top:3px; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">{{ r.cSummary }}</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:4px;"><div style="font-size:11.5px; color:oklch(45% 0.02 60); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.tContact }} · {{ r.tDate }}</div>
+              <sc-if value="{{ r.hasPhone }}"><a class="xl-act" href="{{ r.telHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.05 150);">📞</a></sc-if>
+              <sc-if value="{{ r.hasWa }}"><a class="xl-act" href="{{ r.waHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(52% 0.15 150);">💬</a></sc-if>
+              <sc-if value="{{ r.hasLine }}"><a class="xl-act" href="{{ r.lineHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(60% 0.17 148);">🟢</a></sc-if>
+              <sc-if value="{{ r.hasFb }}"><a class="xl-act" href="{{ r.fbHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(50% 0.16 255);">🔵</a></sc-if></div>
+          </div>
+        </sc-for>
+      </div></sc-if>
     </sc-if>
 
   </div>
@@ -272,7 +317,7 @@ class Component extends DCLogic {
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
-    nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
+    view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
   };
 
   async componentDidMount() {
@@ -698,6 +743,11 @@ class Component extends DCLogic {
       && (!mz || norm(String(l.zone || "") + " " + String(l.want || "")).indexOf(mz) >= 0));
 
     if (qAmts.length) visible = visible.map((l) => [dist(l), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    {
+      const KEY = { code: (l) => l.leadCode || "", name: (l) => norm(l.name), status: (l) => ["new", "talking", "booked", "hot", "won", "lost"].indexOf(l.leadStatus || "new"), budget: (l) => l.budgetMax || 0, beds: (l) => parseInt(l.beds, 10) || 0, zone: (l) => norm(l.zone), purpose: (l) => norm(l.purpose), follow: (l) => l.nextFollowUp || "9999", date: (l) => l.createdAt || 0 };
+      const sk = this.state.sortKey, sd = this.state.sortDir;
+      if (sk && KEY[sk]) visible = [...visible].sort((a, b) => { const x = KEY[sk](a), y = KEY[sk](b); return (x < y ? -1 : x > y ? 1 : 0) * sd; });
+    }
     const fmtM = (v) => (v >= 1e6 ? (Math.round(v / 1e5) / 10) + " ล้าน" : v.toLocaleString("en-US") + " บาท");
     const priceHint = qAmts.length ? "💰 ค้นราคา " + qAmts.map(fmtM).join(" + ") + " — รวมราคาใกล้เคียง (" + qAmts.map((q) => q >= 3e6 ? "±1 ล้าน" : "±25%").join(", ") + ") เรียงจากใกล้สุดก่อน" : "";
 
@@ -709,6 +759,8 @@ class Component extends DCLogic {
       return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     };
 
+    const COLS = [["code", "รหัส", 84], ["name", "ชื่อ", 100], ["status", "สถานะ", 112], ["budget", "งบ", 54], ["beds", "นอน", 46], ["zone", "โซน", 104], ["purpose", "ประสงค์", 74], ["follow", "ติดตาม", 78], ["contact", "ติดต่อ", 104], ["date", "เข้ามา", 82], ["act", "ปุ่ม", 140]];
+    const GRID = COLS.map((c) => c[2] + "px").join(" "), GRIDW = COLS.reduce((a, c) => a + c[2], 0);
     const rows = visible.map((l) => {
       const status = l.leadStatus || "new";
       const st = STATUS_MAP[status] || STATUS_MAP.new;
@@ -744,6 +796,15 @@ class Component extends DCLogic {
         chatLines,
         onToggleChat: () => this.setState((s2) => ({ openChatId: s2.openChatId === l.id ? "" : l.id })),
         id: l.id,
+        tCode: l.leadCode || "-", tBudget: l.budgetMax ? (Math.round(l.budgetMax / 1e5) / 10) + " ล." : "-", tBeds: l.beds || "-", tZone: l.zone || "-", tPurpose: l.purpose || "-",
+        tFollow: l.nextFollowUp ? ((isDue(l) ? "⏰ " : "") + fmtDay(l.nextFollowUp).replace(/\/\d{4}$/, "")) : "-",
+        tFollowStyle: isDue(l) ? "color:oklch(40% 0.17 35); font-weight:700;" : "",
+        tContact: l.phone || l.whatsapp || l.line || l.facebook || "-", tDate: fmt(l.createdAt).split(" ")[0],
+        tRowStyle: "display:grid; grid-template-columns:" + GRID + "; min-width:" + GRIDW + "px; cursor:pointer; font-size:12px; color:oklch(25% 0.02 60); background:" + (this.state.openId === l.id ? "oklch(94% 0.05 80)" : (isOverdue ? "oklch(97% 0.03 30)" : "white")) + ";",
+        cCardStyle: "background:" + (this.state.openId === l.id ? "oklch(94% 0.05 80)" : "white") + "; border:1px solid oklch(88% 0.015 70); border-radius:8px; padding:8px 10px; cursor:pointer;",
+        cSummary: [l.leadCode, l.zone && ("📍" + l.zone), l.budgetMax && ("💰≤" + (Math.round(l.budgetMax / 1e5) / 10) + "ล."), l.beds && ("🛏" + l.beds), l.purpose && ("🎯" + l.purpose), l.ownership, l.residence && ("🌏" + l.residence), l.finance && ("🏦" + l.finance)].filter(Boolean).join(" · ") || (l.message ? String(l.message).slice(0, 80) : "ยังไม่มีรายละเอียด"),
+        onOpen: () => { this.setState((s9) => ({ openId: s9.openId === l.id ? "" : l.id })); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e9) {} }, 80); },
+        stop: (e9) => { try { e9.stopPropagation(); } catch (e10) {} },
         chips: [l.leadCode && ("🆔 " + l.leadCode), l.zone && ("📍 " + l.zone), l.budgetMax && ("💰 ไม่เกิน " + (l.budgetMax / 1000000) + " ล้าน"), l.beds && ("🛏 " + l.beds + " นอน"), l.purpose && ("🎯 " + l.purpose), l.ownership && ("🏷 " + l.ownership), l.residence && ("🌏 " + l.residence), l.finance && ("🏦 " + l.finance), l.channel && ("📲 " + l.channel)].filter(Boolean).map((t) => ({ t })),
         hasChips: !!(l.leadCode || l.zone || l.budgetMax || l.purpose || l.ownership || l.residence || l.finance || l.channel || l.beds),
         hasFollow: !!l.nextFollowUp,
@@ -820,6 +881,16 @@ class Component extends DCLogic {
       nlImgs: this.state.nlImgs.map((src, k) => ({ src, remove: () => this.setState((s3) => ({ nlImgs: s3.nlImgs.filter((_, z) => z !== k) })) })), hasImgs: this.state.nlImgs.length > 0, imgCount: this.state.nlImgs.length, hasTxtName: !!this.state.nlTxtName, txtName: this.state.nlTxtName,
       nlChat: this.state.nlChat, onNlChat: (e) => this.setState({ nlChat: e.target.value }), onNlAi: () => this.nlAi(), nlAiLabel: this.state.aiBusy === "new" ? "⏳ AI กำลังอ่านแชท…" : "✨ ให้ AI อ่านแล้วกรอกให้", nlFields, nlNote: this.state.nlNote, onNlNote: (e) => this.setState({ nlNote: e.target.value }),
       addErr: this.state.addErr, onAddSave: () => this.addLead(), addSaveLabel: this.state.adding ? "กำลังบันทึก…" : "💾 บันทึกลูกค้าใหม่", onAddCancel: () => this.setState({ addOpen: false, addErr: "" }),
+      neverShow: false, tableView: this.state.view === "table", compactView: this.state.view !== "table",
+      viewLabel: this.state.view === "table" ? "🗂 การ์ดย่อ" : "📊 ตาราง", onToggleView: () => this.setState((s8) => ({ view: s8.view === "table" ? "cards" : "table" })),
+      matchOpen: this.state.matchOpen || hasMatch, matchLabel: (this.state.matchOpen || hasMatch) ? "🔎 ซ่อนจับคู่" : "🔎 จับคู่บ้าน", onToggleMatch: () => this.setState((s8) => ({ matchOpen: !s8.matchOpen })),
+      sumLine: "แสดง " + visible.length + " จาก " + this.state.leads.length + " ราย" + (overdue.length ? " · 🔴 ยังไม่โทรเกิน 2 ชม. " + overdue.length : "") + (followDueCount ? " · ⏰ ถึงกำหนดติดตาม " + followDueCount : "") + (this.state.view === "table" ? " · แตะหัวคอลัมน์เพื่อเรียง · แตะแถวเพื่อเปิดรายละเอียด" : " · แตะการ์ดเพื่อเปิดรายละเอียด"),
+      gridCols: GRID, gridW: GRIDW,
+      cols: COLS.map((c) => ({ label: c[1] + (this.state.sortKey === c[0] ? (this.state.sortDir > 0 ? " ▲" : " ▼") : ""),
+        style: "padding:8px; font-weight:700; font-size:11.5px; background:oklch(92% 0.025 75); color:oklch(30% 0.03 60); border-bottom:2px solid oklch(78% 0.03 70); border-right:1px solid oklch(86% 0.02 75); white-space:nowrap; cursor:pointer;" + (c[0] === "name" ? " position:sticky; left:0; z-index:6;" : ""),
+        onClick: () => { if (c[0] === "act" || c[0] === "contact") return; this.setState((s7) => (s7.sortKey === c[0] ? { sortDir: -s7.sortDir } : { sortKey: c[0], sortDir: 1 })); } })),
+      hasOpen: !!this.state.openId && rows.some((r) => r.id === this.state.openId), openName: (rows.find((r) => r.id === this.state.openId) || {}).name || "", onCloseOpen: () => this.setState({ openId: "" }),
+      cardRows: rows.filter((r) => r.id === this.state.openId),
       hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef, priceHint, hasPriceHint: !!priceHint,
       mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, onMPrice: (e) => this.setState({ mPrice: e.target.value }), onMZone: (e) => this.setState({ mZone: e.target.value }), onMClear: () => this.setState({ mPrice: "", mZone: "" }),
       showDevBar: this.state.showDevBar,
