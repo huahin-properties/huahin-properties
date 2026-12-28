@@ -115,13 +115,19 @@
       </div>
       <sc-if value="{{ hasPriceHint }}"><div style="font-size:12px; color:oklch(38% 0.09 150); background:oklch(95% 0.04 150); border-radius:8px; padding:7px 12px; margin:-4px 0 12px;">{{ priceHint }}</div></sc-if>
       <sc-if value="{{ housesOpen }}"><div style="background:white; border:1.5px solid oklch(40% 0.13 25); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
-        <div style="font-size:12.5px; font-weight:700; color:oklch(30% 0.04 60); margin-bottom:6px;">🏠 บ้านในระบบ + บ้านที่เจ้าของเพิ่งส่งฝาก — กด "🔗 แมตช์ลูกค้า" เพื่อดูว่าใครต้องการบ้านราคานี้</div>
+        <div style="font-size:12.5px; font-weight:700; color:oklch(30% 0.04 60); margin-bottom:6px;">🏠 บ้านทั้งหมดที่มีในระบบ (บ้านเดี่ยว/ที่ดิน + ยูนิตโครงการ เช่น M36 + บ้านที่เจ้าของเพิ่งส่งฝาก) — กด "🔗 แมตช์ลูกค้า" ที่บ้านหลังไหน รายชื่อลูกค้าที่ต้องการบ้านแบบนี้จะขึ้นใต้บ้านหลังนั้นทันที</div>
         <input value="{{ houseQ }}" onChange="{{ onHouseQ }}" placeholder="ค้นหาบ้าน: รหัส / ชื่อ / โซน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit; margin-bottom:8px;" />
         <div style="display:flex; flex-direction:column; gap:6px; max-height:55vh; overflow:auto;">
           <sc-for list="{{ houses }}" as="h" hint-placeholder-count="4">
             <div style="border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:8px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <div style="flex:1; min-width:170px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">{{ h.code }} · {{ h.title }}</div><div style="font-size:12px; color:oklch(45% 0.02 60); margin-top:2px;">{{ h.line }}</div></div>
-              <div onClick="{{ h.onMatch }}" style="background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">🔗 แมตช์ลูกค้า ({{ h.leadCount }})</div>
+              <div onClick="{{ h.onMatch }}" style="background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ h.btn }}</div>
+              <sc-if value="{{ h.open }}"><div style="flex-basis:100%; border-top:1px dashed oklch(85% 0.02 70); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+                <sc-if value="{{ h.noCusts }}"><div style="font-size:12px; color:oklch(45% 0.02 60);">ยังไม่มีลูกค้าที่ต้องการบ้านแบบนี้ในระบบ (เช็ก: ซื้อ/เช่า · โซน · งบ · ห้องนอน)</div></sc-if>
+                <sc-for list="{{ h.custs }}" as="c" hint-placeholder-count="2"><div style="background:oklch(97% 0.02 150); border:1px solid oklch(86% 0.05 150); border-radius:8px; padding:7px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><div style="flex:1; min-width:160px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">👤 {{ c.name }} <span style="color:oklch(38% 0.12 150);">{{ c.pct }}%</span></div><div style="font-size:12px; color:oklch(42% 0.02 60);">ต้องการ: {{ c.want }}</div><div style="font-size:11.5px; color:oklch(38% 0.1 150);">{{ c.reasons }}</div></div><sc-if value="{{ c.hasWa }}"><a href="{{ c.waHref }}" target="_blank" rel="noopener" style="background:oklch(52% 0.15 150); color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none;">💬 WhatsApp</a></sc-if><div onClick="{{ c.onOpen }}" style="background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">เปิดลูกค้า</div></div></sc-for>
+                <sc-if value="{{ h.hasNear }}"><div style="font-size:11.5px; font-weight:700; color:oklch(45% 0.1 70); margin-top:4px;">⚠️ เกือบตรง (พลาดแค่ข้อเดียว)</div></sc-if>
+                <sc-for list="{{ h.nearCusts }}" as="n" hint-placeholder-count="1"><div style="background:oklch(97% 0.03 80); border:1px solid oklch(88% 0.05 80); border-radius:8px; padding:6px 10px;"><div style="font-size:12.5px; font-weight:700;">👤 {{ n.name }}</div><div style="font-size:11.5px; color:oklch(42% 0.02 60);">ต้องการ: {{ n.want }}</div><div style="font-size:11.5px; color:oklch(45% 0.14 30);">{{ n.miss }}</div></div></sc-for>
+              </div></sc-if>
             </div>
           </sc-for>
         </div>
@@ -174,7 +180,9 @@
                 <div style="font-size:11.5px; color:oklch(60% 0.02 60); margin-top:2px;">เข้ามาเมื่อ {{ r.dateLabel }}</div>
                 <sc-if value="{{ r.showMatch }}"><div style="font-size:11.5px; color:oklch(38% 0.1 250); font-weight:700; margin-bottom:4px;">🔗 บ้านที่เข้าข่ายกับลูกค้ารายนี้ ({{ r.matchCount }}) — จากบ้านที่บันทึกในระบบ + บ้านที่เจ้าของเพิ่งส่งฝาก</div></sc-if>
                 <sc-if value="{{ r.hasMatches }}"><div style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px; margin-top:8px;"><sc-for list="{{ r.matches }}" as="m" hint-placeholder-count="3"><div style="border:1px solid oklch(86% 0.03 250); background:oklch(98% 0.01 250); border-radius:8px; padding:8px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><div style="flex:1; min-width:180px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">{{ m.code }} · {{ m.title }}</div><div style="font-size:12px; color:oklch(45% 0.02 60); margin-top:2px;">{{ m.line }}</div><div style="font-size:11.5px; color:oklch(38% 0.1 150); margin-top:2px;">{{ m.reasons }}</div></div><div style="font-size:12.5px; font-weight:800; color:oklch(38% 0.12 150);">{{ m.pct }}%</div><a href="{{ m.href }}" target="_blank" rel="noopener" style="background:white; border:1px solid oklch(80% 0.02 70); color:oklch(30% 0.02 60); padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; text-decoration:none;">เปิดดู</a><div onClick="{{ m.onSent }}" style="background:oklch(40% 0.13 25); color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">{{ m.sentLabel }}</div></div></sc-for></div></sc-if>
-                <sc-if value="{{ r.noMatches }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px; margin-top:8px;">ยังไม่มีบ้านที่เข้าข่าย — ลองกรอกงบ โซน และจำนวนห้องนอนของลูกค้าให้ครบ</div></sc-if>
+                <sc-if value="{{ r.showMatch }}"><div style="font-size:12px; color:oklch(42% 0.02 60); margin-top:6px;">ลูกค้าต้องการ: <b>{{ r.wantLine }}</b></div></sc-if>
+                <sc-if value="{{ r.noMatches }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px; margin-top:6px;">ตอนนี้ยังไม่มีบ้านที่ตรงครบทุกข้อ (ซื้อ/เช่า · โซน · งบ · ห้องนอน) — ดูบ้านที่ "เกือบตรง" ด้านล่าง หรือกรอกงบ/โซน/ห้องนอนของลูกค้าให้ครบ</div></sc-if>
+                <sc-if value="{{ r.hasNear }}"><div style="font-size:11.5px; font-weight:700; color:oklch(45% 0.1 70); margin:6px 0 4px;">⚠️ บ้านที่เกือบตรง (พลาดแค่ข้อเดียว)</div><div style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px;"><sc-for list="{{ r.nearHouses }}" as="nh" hint-placeholder-count="1"><div style="background:oklch(97% 0.03 80); border:1px solid oklch(88% 0.05 80); border-radius:8px; padding:7px 10px;"><div style="font-size:12.5px; font-weight:700;">{{ nh.code }} · {{ nh.title }}</div><div style="font-size:11.5px; color:oklch(42% 0.02 60);">{{ nh.line }}</div><div style="font-size:11.5px; color:oklch(45% 0.14 30);">{{ nh.miss }}</div></div></sc-for></div></sc-if>
                 <sc-if value="{{ r.hasMessage }}">
                   <div style="background:oklch(97% 0.008 80); border-radius:6px; padding:9px 11px; margin-top:8px; font-size:12px; color:oklch(40% 0.02 60); line-height:1.6;">💬 {{ r.message }}</div>
                 </sc-if>
@@ -337,7 +345,7 @@ class Component extends DCLogic {
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
-    props: [], matchCode: "", housesOpen: false, houseQ: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
+    props: [], projects: [], openHouse: "", matchCode: "", housesOpen: false, houseQ: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
   };
 
   async componentDidMount() {
@@ -366,7 +374,7 @@ class Component extends DCLogic {
     if (role !== "owner" && role !== "staff" && !verifiedAdmin) { this.setState({ loaded: true, allowed: false, adminRole: role }); return; }
     this.setState({ adminRole: role || (verifiedAdmin ? "owner" : null), allowed: true });
     try { this._ts = await import("./thai-search.js"); } catch (e) { console.warn("thai-search load failed", e); }
-    try { const mc = new URLSearchParams(window.location.search).get("match"); if (mc) this.setState({ matchCode: String(mc).trim(), matchOpen: true }); } catch (e) {}
+    try { const mc = new URLSearchParams(window.location.search).get("match"); if (mc) this.setState({ openHouse: String(mc).trim(), housesOpen: true }); } catch (e) {}
     await this.reload();
   }
 
@@ -375,7 +383,9 @@ class Component extends DCLogic {
       const leads = await this._fb.fetchLeads();
       let props = this.state.props;
       try { props = await this._fb.fetchCollection("properties"); } catch (e) { console.warn("fetch properties for matching failed:", e); }
-      this.setState({ leads, props, loaded: true });
+      let projects = this.state.projects;
+      try { const sc = await this._fb.fetchSiteContent(); const hp = await import("./home-projects.js"); projects = hp.loadList(sc && sc.homeProjects); } catch (e) { console.warn("load projects for matching failed:", e); }
+      this.setState({ leads, props, projects, loaded: true });
     } catch (e) {
       console.warn("fetchLeads failed:", e);
       this.setState({ loaded: true, leads: [] });
@@ -669,6 +679,7 @@ class Component extends DCLogic {
 
   // ---- Lead <-> property matching (houses already recorded in the system + houses owners just submitted) ----
   propPool() {
+    const ts = this._ts;
     const out = [];
     (this.state.props || []).forEach((p) => {
       if (!p || ["sold", "rented", "reserved"].indexOf(p.status) >= 0) return;
@@ -676,51 +687,83 @@ class Component extends DCLogic {
       const incoming = p.source === "owner_submission" && p.listingStatus !== "live";
       if (p.isDraft && !incoming) return;
       const title = p.title && typeof p.title === "object" ? (p.title.th || p.title.en || "") : (p.title || "");
-      out.push({ code: String(p.id || ""), title, zone: p.zone || "", area: p.area || "", price: Number(p.price) || 0, beds: Number(p.bedrooms) || 0, rent: p.status === "rent", incoming });
+      out.push({ code: String(p.id || ""), title, zone: p.zone || "", area: p.area || "", price: Number(p.price) || 0, beds: Number(p.bedrooms) || 0, baths: Number(p.bathrooms) || 0, rent: p.status === "rent", incoming, kind: "บ้านในระบบ", href: "Property Details.dc.html?id=" + encodeURIComponent(p.id) });
+    });
+    // Units of the featured projects (e.g. M36) are houses for sale too
+    (this.state.projects || []).forEach((pr) => {
+      if (!pr || pr.visible === false) return;
+      (pr.units || []).forEach((u) => {
+        if (!u || !(u.code || "").trim() || u.status === "sold") return;
+        let price = 0; const str = String(u.price || "");
+        if (ts) { const a = ts.pullAmounts(str).list; if (a.length) price = a[0]; }
+        if (!price) { const d = Number(str.replace(/[^0-9.]/g, "")); price = d >= 10000 ? d : (d > 0 && d < 1000 ? d * 1e6 : 0); }
+        out.push({ code: String(u.code).trim(), title: [pr.name, u.type].filter(Boolean).join(" · "), zone: pr.locationTh || pr.locationEn || "", area: pr.name || "", price, beds: parseInt(u.beds, 10) || 0, baths: parseInt(u.baths, 10) || 0, rent: false, incoming: false, reserved: u.status === "reserved", kind: "โครงการ " + (pr.name || ""), href: "Project%20Detail.dc.html?id=" + encodeURIComponent(pr.id) });
+      });
     });
     return out;
   }
 
-  scoreMatch(l, P) {
+  money(P) { return P.rent ? ("฿" + P.price.toLocaleString("en-US") + "/เดือน") : (P.price >= 1e6 ? (Math.round(P.price / 1e5) / 10) + " ล้านบาท" : (P.price ? P.price.toLocaleString("en-US") + " บาท" : "ไม่ระบุราคา")); }
+  houseLine(P) { return [P.zone || P.area, this.money(P), P.beds ? (P.beds + " นอน") : "", P.baths ? (P.baths + " น้ำ") : "", P.rent ? "เช่า" : "ขาย", P.reserved ? "จองแล้ว" : "", P.incoming ? "🕓 เจ้าของเพิ่งส่งฝาก (ยังไม่เปิดขาย)" : "", P.kind].filter(Boolean).join(" · "); }
+  wantLine(l) {
+    const t = [l.want, l.message, l.purpose].filter(Boolean).join(" ");
+    const intent = /เช่า|rent/i.test(t.replace(/ปล่อยเช่า|ให้เช่า/g, "")) ? "เช่า" : (/ซื้อ|ลงทุน|buy|invest|อยู่เอง/i.test(t) ? "ซื้อ" : "");
+    return [intent, l.zone, l.budgetMax ? ("งบไม่เกิน " + (Math.round(l.budgetMax / 1e5) / 10) + " ล้าน") : (l.budget || ""), l.beds ? (l.beds + " นอน") : "", l.purpose].filter(Boolean).join(" · ") || "ยังไม่ได้ระบุความต้องการ";
+  }
+
+  // Check one lead against one house. fails[] = what does not fit; a house "matches" when nothing fails, "near" when exactly one thing fails.
+  evalMatch(l, P) {
     const ts = this._ts; if (!ts) return null;
     const text = [l.want, l.message, l.purpose, l.budget, l.zone, l.features, l.timeline, (l.callHistory || []).map((h) => h.text).join(" ")].filter(Boolean).join(" ");
     const intent = /เช่า|rent/i.test(text.replace(/ปล่อยเช่า|ให้เช่า/g, "")) ? "rent" : (/ซื้อ|ลงทุน|buy|invest|อยู่เอง/i.test(text) ? "buy" : "");
-    if (intent === "rent" && !P.rent) return null;
-    if (intent === "buy" && P.rent) return null;
-    const reasons = []; let score = 0;
+    if ((intent === "rent" && !P.rent) || (intent === "buy" && P.rent)) return { hard: true };
+    const fails = [], oks = []; let score = 0;
     let budget = l.budgetMax > 0 ? l.budgetMax : 0;
     if (!budget) { const a = ts.pullAmounts([l.budget, l.want, l.message].filter(Boolean).join(" ")).list; if (a.length) budget = Math.max(...a); }
-    if (!budget || !P.price) { score += 15; reasons.push("💰 ยังไม่รู้งบ"); }
-    else if (P.price <= budget) { score += 40; reasons.push("💰 ในงบ"); }
-    else if (P.price <= budget * 1.15) { score += 25; reasons.push("💰 เกินงบไม่เกิน 15%"); }
-    else if (P.price <= budget * 1.3) { score += 10; reasons.push("💰 เกินงบไม่เกิน 30%"); }
-    else return null;
+    if (!budget || !P.price) { score += 15; oks.push("💰 ยังไม่รู้งบ/ราคา"); }
+    else if (P.price <= budget) { score += 40; oks.push("💰 ในงบ"); }
+    else if (P.price <= budget * 1.15) { score += 25; oks.push("💰 เกินงบไม่เกิน 15%"); }
+    else if (P.price <= budget * 1.3) { score += 10; oks.push("💰 เกินงบไม่เกิน 30%"); }
+    else fails.push("💰 ราคา " + this.money(P) + " เกินงบลูกค้า (" + (budget >= 1e6 ? (Math.round(budget / 1e5) / 10) + " ล้าน" : budget.toLocaleString("en-US")) + ")");
     const zterms = ts.norm(String(l.zone || "").replace(/[,;/|()]+/g, " ")).split(" ").filter((w) => w.length >= 2);
     if (!zterms.length) score += 12;
     else {
       const hs = ts.hsOf([P.zone, P.area, P.title, P.code].join(" ")); let best = 99;
       zterms.forEach((t) => { const r = ts.termTier(t, hs); if (r < best) best = r; });
-      if (best === 99) return null;
-      score += [35, 30, 25, 18][best]; reasons.push("📍 โซนตรง");
+      if (best === 99) fails.push("📍 คนละโซน (ลูกค้าอยากได้ " + l.zone + " / บ้านอยู่ " + (P.zone || P.area || "ไม่ระบุ") + ")");
+      else { score += [35, 30, 25, 18][best]; oks.push("📍 โซนตรง"); }
     }
     const lb = parseInt(l.beds, 10) || (() => { const m = /([0-9]+)\s*ห้องนอน/.exec(ts.canonQty(text)); return m ? +m[1] : 0; })();
     if (!lb || !P.beds) score += 6;
-    else if (P.beds === lb) { score += 15; reasons.push("🛏 " + lb + " นอนตรง"); }
-    else if (P.beds > lb) { score += 12; reasons.push("🛏 " + P.beds + " นอน (มากกว่า)"); }
-    else if (P.beds === lb - 1) { score += 6; reasons.push("🛏 น้อยกว่า 1 ห้อง"); }
-    else return null;
-    return { pct: Math.round(score / 90 * 100), reasons: reasons.join(" · ") };
+    else if (P.beds === lb) { score += 15; oks.push("🛏 " + lb + " นอนตรง"); }
+    else if (P.beds > lb) { score += 12; oks.push("🛏 " + P.beds + " นอน (มากกว่าที่ขอ)"); }
+    else if (P.beds === lb - 1) { score += 6; oks.push("🛏 น้อยกว่า 1 ห้อง"); }
+    else fails.push("🛏 ห้องนอน " + P.beds + " น้อยกว่าที่ลูกค้าขอ (" + lb + ")");
+    return { hard: false, fails, pct: Math.round(score / 90 * 100), reasons: oks.join(" · ") };
   }
 
-  matchesFor(l, pool) {
+  scoreMatch(l, P) { const e = this.evalMatch(l, P); return (!e || e.hard || e.fails.length) ? null : { pct: e.pct, reasons: e.reasons }; }
+
+  // houses that fit a lead: { full:[...], near:[...] } (near = exactly one thing does not fit)
+  matchesBoth(l, pool) {
     this._mm = this._mm || {};
-    const key = [l.id, pool.length, l.budgetMax, l.zone, l.beds, l.want, l.message, l.purpose, l.budget, l.features].join("~");
+    const key = [l.id, pool.length, pool.map((x) => x.price).join(",").length, l.budgetMax, l.zone, l.beds, l.want, l.message, l.purpose, l.budget, l.features].join("~");
     if (this._mm[key]) return this._mm[key];
-    const list = [];
-    pool.forEach((P) => { const m = this.scoreMatch(l, P); if (m && m.pct >= 50) list.push({ P, ...m }); });
-    list.sort((a, b) => b.pct - a.pct);
-    this._mm[key] = list.slice(0, 8);
+    const full = [], near = [];
+    pool.forEach((P) => { const e = this.evalMatch(l, P); if (!e || e.hard) return; if (!e.fails.length) { if (e.pct >= 50) full.push({ P, pct: e.pct, reasons: e.reasons }); } else if (e.fails.length === 1) near.push({ P, miss: e.fails[0], pct: e.pct, reasons: e.reasons }); });
+    full.sort((a, b) => b.pct - a.pct); near.sort((a, b) => b.pct - a.pct);
+    this._mm[key] = { full: full.slice(0, 8), near: near.slice(0, 3) };
     return this._mm[key];
+  }
+  matchesFor(l, pool) { return this.matchesBoth(l, pool).full; }
+
+  // customers that fit one house
+  custsFor(P) {
+    const act = this.state.leads.filter((l) => ["won", "lost"].indexOf(l.leadStatus || "new") < 0);
+    const full = [], near = [];
+    act.forEach((l) => { const e = this.evalMatch(l, P); if (!e || e.hard) return; if (!e.fails.length) { if (e.pct >= 50) full.push({ l, pct: e.pct, reasons: e.reasons }); } else if (e.fails.length === 1) near.push({ l, miss: e.fails[0], pct: e.pct }); });
+    full.sort((a, b) => b.pct - a.pct); near.sort((a, b) => b.pct - a.pct);
+    return { full, near: near.slice(0, 4) };
   }
 
   async addSentCode(lead, code) {
@@ -830,22 +873,26 @@ class Component extends DCLogic {
     const leadMatch = {};
     const housesList = () => {
       const q = String(this.state.houseQ || "").toLowerCase().replace(/\s+/g, " ").trim();
-      const src = (this.state.props || []).filter((p) => pool.some((P) => P.code === String(p.id)));
-      const ts6 = (p) => Number(p.submittedAt || p.createdAt || p.updatedAt || 0);
+      const src = this.state.props || [];
+      const ts6 = (P) => { const p = src.find((x) => String(x.id) === P.code) || {}; return Number(p.submittedAt || p.createdAt || p.updatedAt || 0); };
       const act = this.state.leads.filter((l) => ["won", "lost"].indexOf(l.leadStatus || "new") < 0);
       this._hm = this._hm || {};
-      return pool.map((P) => ({ P, t: ts6(src.find((p) => String(p.id) === P.code) || {}) }))
-        .filter((x) => !q || (x.P.code + " " + x.P.title + " " + x.P.zone + " " + x.P.area).toLowerCase().indexOf(q) >= 0)
-        .sort((a, b) => (b.P.incoming - a.P.incoming) || (b.t - a.t)).slice(0, 40)
-        .map(({ P }) => {
-          const key = [P.code, P.price, P.beds, act.length, this.state.leads.length].join("~");
-          if (this._hm[key] === undefined) this._hm[key] = act.filter((l) => { const m = this.scoreMatch(l, P); return m && m.pct >= 50; }).length;
-          return { code: P.code, title: P.title || "-", leadCount: this._hm[key],
-            line: [P.zone || P.area, P.rent ? ("฿" + P.price.toLocaleString("en-US") + "/เดือน") : (P.price >= 1e6 ? (Math.round(P.price / 1e5) / 10) + " ล้านบาท" : P.price.toLocaleString("en-US") + " บาท"), P.beds ? (P.beds + " นอน") : "", P.rent ? "เช่า" : "ขาย", P.incoming ? "🕓 เจ้าของเพิ่งส่งฝาก" : ""].filter(Boolean).join(" · "),
-            onMatch: () => { this.setState({ matchCode: P.code, matchOpen: true, housesOpen: false, openId: "" }); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e12) {} } };
-        });
+      let arr = pool.map((P) => ({ P, t: ts6(P) })).filter((x) => !q || (x.P.code + " " + x.P.title + " " + x.P.zone + " " + x.P.area).toLowerCase().indexOf(q) >= 0);
+      const want = String(this.state.openHouse || "").toLowerCase();
+      arr.sort((a, b) => ((b.P.code.toLowerCase() === want) - (a.P.code.toLowerCase() === want)) || (b.P.incoming - a.P.incoming) || (b.t - a.t));
+      return arr.slice(0, 40).map(({ P }) => {
+        const key = [P.code, P.price, P.beds, act.length, this.state.leads.length].join("~");
+        if (this._hm[key] === undefined) this._hm[key] = act.filter((l) => { const m = this.scoreMatch(l, P); return m && m.pct >= 50; }).length;
+        const open = want && P.code.toLowerCase() === want;
+        const cu = open ? this.custsFor(P) : { full: [], near: [] };
+        return { code: P.code, title: P.title || "-", leadCount: this._hm[key], line: this.houseLine(P), open, btn: open ? "✖ ซ่อนรายชื่อ" : "🔗 แมตช์ลูกค้า (" + this._hm[key] + ")",
+          custs: cu.full.map((x) => ({ name: x.l.name || "ไม่ระบุชื่อ", want: this.wantLine(x.l), pct: x.pct, reasons: x.reasons, hasWa: !!waDigits(x.l), waHref: "https://wa.me/" + waDigits(x.l), contact: x.l.phone || x.l.whatsapp || x.l.line || "", onOpen: () => { this.setState({ openId: x.l.id, housesOpen: false }); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e13) {} }, 80); } })),
+          hasCusts: cu.full.length > 0, noCusts: open && cu.full.length === 0,
+          nearCusts: cu.near.map((x) => ({ name: x.l.name || "ไม่ระบุชื่อ", want: this.wantLine(x.l), miss: x.miss })), hasNear: cu.near.length > 0,
+          onMatch: () => this.setState((s5) => ({ openHouse: s5.openHouse && s5.openHouse.toLowerCase() === P.code.toLowerCase() ? "" : P.code })) };
+      });
     };
-    const hasMatch = (isFinite(mp) && mp > 0) || !!mz || !!mcode;
+    const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
     // ---- Thai-friendly fuzzy search: (0) exact  (1) same-meaning words Thai/English  (2) similar-sounding spelling  (3) 1-letter typo
     const ALIAS = [
       ["black mountain", "แบล็คเมาน์เทน", "แบล็กเมาน์เทน", "แบล็คเมาเท่น", "แบลคเมาเทน", "บลัคเมาเทน", "แบล็ค", "แบล็ก", "black"],
@@ -889,8 +936,7 @@ class Component extends DCLogic {
       && (!qAmts.length || (() => { const la = leadAmounts(l); return qAmts.every((q) => la.some((v) => near(q, v))); })())
       && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
       && zoneOk(l)
-      && (!matchP || (() => { if (["won", "lost"].indexOf(l.leadStatus || "new") >= 0) return false; const m = this.scoreMatch(l, matchP); if (!m || m.pct < 50) return false; leadMatch[l.id] = m; return true; })()));
-    if (matchP) visible = [...visible].sort((a, b) => (leadMatch[b.id].pct - leadMatch[a.id].pct));
+      );
 
     if (qTerms.length && !qAmts.length && !this.state.sortKey) visible = visible.map((l, ix) => [leadTier[l.id] || 0, ix, l]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
     const similarCount = qTerms.length ? visible.filter((l) => (leadTier[l.id] || 0) > 0).length : 0;
@@ -951,14 +997,16 @@ class Component extends DCLogic {
         showMatch: !!this._ts && pool.length > 0,
         matches: (this.state.openId === l.id && this._ts) ? this.matchesFor(l, pool).map((x) => ({
           code: x.P.code, title: x.P.title || "-", pct: x.pct, reasons: x.reasons,
-          line: [x.P.zone || x.P.area, x.P.rent ? ("฿" + x.P.price.toLocaleString("en-US") + "/เดือน") : (x.P.price >= 1e6 ? (Math.round(x.P.price / 1e5) / 10) + " ล้านบาท" : x.P.price.toLocaleString("en-US") + " บาท"), x.P.beds ? (x.P.beds + " นอน") : "", x.P.rent ? "เช่า" : "ขาย", x.P.incoming ? "🕓 เจ้าของเพิ่งส่งฝาก (ยังไม่เปิดขาย)" : ""].filter(Boolean).join(" · "),
-          href: "Property Details.dc.html?id=" + encodeURIComponent(x.P.code),
+          line: this.houseLine(x.P),
+          href: x.P.href,
           sentLabel: (l.sentProps || []).some((z) => z.code === x.P.code) ? "✓ ส่งแล้ว" : "➕ ส่งให้ลูกค้าแล้ว",
           onSent: () => this.addSentCode(l, x.P.code),
         })) : [],
+        wantLine: this.wantLine(l), nearHouses: (this.state.openId === l.id && this._ts) ? this.matchesBoth(l, pool).near.map((x) => ({ code: x.P.code, title: x.P.title || "-", line: this.houseLine(x.P), miss: x.miss, href: x.P.href })) : [],
+        hasNear: this.state.openId === l.id && !!this._ts && this.matchesBoth(l, pool).near.length > 0,
         hasMatches: this.state.openId === l.id && !!this._ts && this.matchesFor(l, pool).length > 0, noMatches: this.state.openId === l.id && !!this._ts && pool.length > 0 && this.matchesFor(l, pool).length === 0,
         matchCount: (this._ts && pool.length) ? this.matchesFor(l, pool).length : 0,
-        tMatch: matchP ? ("🔗 " + ((leadMatch[l.id] || {}).pct || 0) + "%") : ((this._ts && pool.length) ? (this.matchesFor(l, pool).length ? ("🔗 " + this.matchesFor(l, pool).length) : "-") : "-"),
+        tMatch: ((this._ts && pool.length) ? (this.matchesFor(l, pool).length ? ("🔗 " + this.matchesFor(l, pool).length) : "-") : "-"),
         tCode: l.leadCode || "-", tBudget: l.budgetMax ? (Math.round(l.budgetMax / 1e5) / 10) + " ล." : "-", tBeds: l.beds || "-", tZone: l.zone || "-", tPurpose: l.purpose || "-",
         tFollow: l.nextFollowUp ? ((isDue(l) ? "⏰ " : "") + fmtDay(l.nextFollowUp).replace(/\/\d{4}$/, "")) : "-",
         tFollowStyle: isDue(l) ? "color:oklch(40% 0.17 35); font-weight:700;" : "",
@@ -1056,11 +1104,11 @@ class Component extends DCLogic {
       hasOpen: !!this.state.openId && rows.some((r) => r.id === this.state.openId), openName: (rows.find((r) => r.id === this.state.openId) || {}).name || "", onCloseOpen: () => this.setState({ openId: "" }),
       cardRows: rows.filter((r) => r.id === this.state.openId),
       hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef, priceHint, hasPriceHint: !!priceHint,
-      mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, matchCode: this.state.matchCode, onMatchCode: (e) => this.setState({ matchCode: String(e.target.value || "").trim() }),
+      mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, matchCode: this.state.matchCode, onMatchCode: (e) => this.setState({ openHouse: String(e.target.value || "").trim(), matchCode: String(e.target.value || "").trim(), housesOpen: !!String(e.target.value || "").trim() }),
         housesLabel: "🏠 แมตช์จากบ้าน (" + pool.length + ")", onToggleHouses: () => this.setState((s6) => ({ housesOpen: !s6.housesOpen })), houseQ: this.state.houseQ, onHouseQ: (e) => this.setState({ houseQ: String(e.target.value || "") }),
         housesOpen: this.state.housesOpen, houses: this.state.housesOpen ? housesList() : [],
-        matchPropLabel: mcode ? (matchP ? ("พบ " + matchP.code + " · " + (matchP.title || "-") + " · " + (matchP.rent ? "เช่า ฿" + matchP.price.toLocaleString("en-US") + "/เดือน" : (matchP.price / 1e6) + " ล้าน") + (matchP.incoming ? " · 🕓 เจ้าของเพิ่งส่งฝาก" : "") + " — แสดงลูกค้าที่เข้าข่าย " + visible.length + " ราย เรียงจากตรงที่สุด") : "ไม่พบรหัสนี้ในระบบ") : "",
-        onMPrice: (e) => this.setState({ mPrice: e.target.value }), onMZone: (e) => this.setState({ mZone: e.target.value }), onMClear: () => this.setState({ mPrice: "", mZone: "", matchCode: "" }),
+        matchPropLabel: mcode ? (matchP ? ("พบ " + matchP.code + " — ดูรายชื่อลูกค้าที่เข้าข่ายในกล่อง 🏠 ด้านบน") : "ไม่พบรหัสนี้ในระบบ") : "",
+        onMPrice: (e) => this.setState({ mPrice: e.target.value }), onMZone: (e) => this.setState({ mZone: e.target.value }), onMClear: () => this.setState({ mPrice: "", mZone: "", matchCode: "", openHouse: "" }),
       showDevBar: this.state.showDevBar,
       allowed: this.state.allowed,
       notAllowed: this.state.loaded && !this.state.allowed,
