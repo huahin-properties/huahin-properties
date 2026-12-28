@@ -71,8 +71,14 @@
           <div style="font-size:15px; font-weight:700; color:oklch(28% 0.02 60); margin-bottom:4px;">บันทึกลูกค้าใหม่ (ลูกค้าที่คุยทาง WhatsApp / LINE / โทร / เดินเข้ามา)</div>
           <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:10px; line-height:1.6;">กรอกเฉพาะที่รู้ก็พอ มีแค่ชื่อก็บันทึกได้ — เติมทีหลังได้ในปุ่ม "บันทึกการคุย" ของลูกค้ารายนั้น</div>
           <div style="background:oklch(97% 0.015 250); border:1px solid oklch(86% 0.04 250); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
-            <div style="font-size:12.5px; font-weight:700; color:oklch(35% 0.1 250); margin-bottom:4px;">💬 มีแชทอยู่แล้ว? วางข้อความแชท (WhatsApp / LINE / อื่น ๆ) แล้วให้ AI อ่านและกรอกช่องด้านล่างให้</div>
+            <div style="font-size:12.5px; font-weight:700; color:oklch(35% 0.1 250); margin-bottom:4px;">💬 มีแชทอยู่แล้ว? วางข้อความแชท หรือแนบรูปแคปหน้าจอ / ไฟล์แชท แล้วให้ AI อ่านและกรอกช่องด้านล่างให้</div>
             <textarea rows="4" value="{{ nlChat }}" onChange="{{ onNlChat }}" placeholder="กดค้างในแชท → คัดลอก → วางที่นี่ (หรือใน WhatsApp: ⋮ → เพิ่มเติม → ส่งออกแชท)" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 10px; font-size:13px; font-family:inherit; line-height:1.5; background:white;"></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <div style="position:relative; background:white; border:1.5px solid oklch(38% 0.12 250); color:oklch(33% 0.12 250); padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700;">📷 เพิ่มรูปแคปแชท (เลือกได้หลายรูป)<input type="file" accept="image/*" ref="{{ imgRef }}" onChange="{{ onPickImgs }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
+              <div style="position:relative; background:white; border:1.5px solid oklch(38% 0.12 250); color:oklch(33% 0.12 250); padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:700;">📄 เพิ่มไฟล์แชท (.txt)<input type="file" accept=".txt,text/plain" onChange="{{ onPickTxt }}" style="position:absolute; inset:0; opacity:0; cursor:pointer;" /></div>
+            </div>
+            <sc-if value="{{ hasImgs }}"><div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"><sc-for list="{{ nlImgs }}" as="im" hint-placeholder-count="2"><div style="position:relative; width:70px; height:96px; border-radius:6px; overflow:hidden; background:#eee; border:1px solid oklch(85% 0.01 70);"><img src="{{ im.src }}" alt="" style="width:100%; height:100%; object-fit:cover;" /><div onClick="{{ im.remove }}" style="position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; background:rgba(0,0,0,.65); color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; cursor:pointer;">✖</div></div></sc-for></div><div style="font-size:11.5px; color:oklch(45% 0.02 60); margin-top:4px;">แนบรูปแล้ว {{ imgCount }} รูป — เรียงรูปตามลำดับการคุยจะอ่านแม่นกว่า</div></sc-if>
+            <sc-if value="{{ hasTxtName }}"><div style="font-size:11.5px; color:oklch(40% 0.1 150); margin-top:4px;">📄 โหลดไฟล์ {{ txtName }} ลงกล่องข้อความด้านบนแล้ว</div></sc-if>
             <div onClick="{{ onNlAi }}" style="display:inline-block; margin-top:8px; background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">{{ nlAiLabel }}</div>
             <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-top:6px; line-height:1.5;">AI จะกรอกเฉพาะที่ลูกค้าพูดจริง ส่วนที่ไม่รู้จะเว้นว่าง — ตรวจและแก้ไขได้ก่อนกดบันทึก</div>
           </div>
@@ -257,7 +263,7 @@ class Component extends DCLogic {
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
-    nlChat: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
+    nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
   };
 
   async componentDidMount() {
@@ -470,26 +476,52 @@ class Component extends DCLogic {
     await this.reload();
   }
 
-  // Ask the AI to read a conversation and return the structured CRM fields (only what the customer really said).
-  async aiExtract(text) {
-    const system = "You extract CRM data from a real-estate sales chat for a Hua Hin, Thailand agency. Reply with ONE JSON object only, no other text. Keys: name (customer first name), zone (area they want), budgetM (number: maximum budget in million THB, or \"\"), beds (number of bedrooms as string), features (e.g. pool), purpose (one of: ลงทุน, อยู่เอง, ปล่อยเช่า, เอเจนต์หาให้ลูกค้า, or \"\"), ownership (e.g. ซื้อในนามคนไทย, or \"\"), residence (where the customer lives now), finance (cash/loan/pre-loan status), timeline (when they will buy or visit), summary (Thai, 3-6 short lines: what customer asked, what we promised, next step). RULES: use ONLY facts the CUSTOMER actually stated or confirmed; never guess; use \"\" for anything unknown; do not treat the agent's own suggestions as the customer's wishes. Values in Thai except zone which keeps the original spelling.";
-    const raw = await this._fb.askProjectAssistant(system, [{ role: "user", content: String(text).slice(0, 12000) }]);
-    const m = /\{[\s\S]*\}/.exec(raw || ""); if (!m) throw new Error("no json");
-    return JSON.parse(m[0]);
+  // Ask the AI to read a conversation (pasted text and/or chat screenshots) and return the structured CRM fields.
+  // Uses the same Cloud Function already deployed (single-turn tool mode) — no backend change.
+  async aiExtract(text, images) {
+    const instr = "You extract CRM data from a real-estate sales chat (screenshots and/or text) for a Hua Hin, Thailand agency. The images, if any, are chat screenshots in order. Fill the tool fields using ONLY facts the CUSTOMER actually stated or confirmed; never guess; use an empty string for anything unknown; do not treat the agent's own suggestions as the customer's wishes. If a phone number is shown in a screenshot header, copy it into whatsapp exactly, digit by digit. Thai values in Thai, except zone which keeps its original spelling. budgetM is a number in million THB (e.g. 6). summary is 3-6 short Thai lines: what the customer asked, what we promised, next step.";
+    const tool = { name: "save_lead_fields", description: "Save the structured CRM fields extracted from the chat", input_schema: { type: "object", properties: {
+      name: { type: "string" }, whatsapp: { type: "string" }, zone: { type: "string" }, budgetM: { type: "string" }, beds: { type: "string" }, features: { type: "string" },
+      purpose: { type: "string", description: "ลงทุน / อยู่เอง / ปล่อยเช่า / เอเจนต์หาให้ลูกค้า or empty" }, ownership: { type: "string" }, residence: { type: "string" }, finance: { type: "string" }, timeline: { type: "string" }, summary: { type: "string" } },
+      required: ["name", "whatsapp", "zone", "budgetM", "beds", "features", "purpose", "ownership", "residence", "finance", "timeline", "summary"] } };
+    const content = [];
+    (images || []).slice(0, 8).forEach((du) => { const m2 = /^data:(image\/[a-z+.-]+);base64,(.+)$/i.exec(du); if (m2) content.push({ type: "image", source: { type: "base64", media_type: m2[1], data: m2[2] } }); });
+    content.push({ type: "text", text: instr + (text ? "\n\n--- CHAT TEXT ---\n" + String(text).slice(0, 30000) : "") });
+    const res = await fetch("https://claudecomplete-3j4ldf4pja-as.a.run.app", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ content, tool, max_tokens: 2000 }) });
+    const data = await res.json();
+    if (!res.ok || !data.result) throw new Error((data && data.error) || "no result");
+    return data.result;
+  }
+
+  async pickImgs(files) {
+    const list = Array.from(files || []); if (!list.length) return;
+    try {
+      const urls = []; for (const f of list) urls.push(await this._fb.fileToDataUrl(f, 2000));
+      this.setState((s) => ({ nlImgs: [...s.nlImgs, ...urls].slice(0, 8), addErr: "" }));
+    } catch (e) { this.setState({ addErr: "อ่านรูปบางรูปไม่ได้ ลองเลือกใหม่" }); }
+  }
+
+  async pickTxt(file) {
+    if (!file) return;
+    try {
+      const t = await file.text();
+      this.setState((s) => ({ nlChat: (s.nlChat ? s.nlChat + "\n" : "") + t, nlTxtName: file.name, addErr: "" }));
+    } catch (e) { this.setState({ addErr: "อ่านไฟล์ไม่ได้ — ใช้ไฟล์ .txt ที่ส่งออกจาก WhatsApp (เลือก \"ไม่แนบสื่อ\")" }); }
   }
 
   async nlAi() {
-    const text = (this.state.nlChat || "").trim();
-    if (!text) { this.setState({ addErr: "วางข้อความแชทก่อน แล้วค่อยกดให้ AI อ่าน" }); return; }
+    const text = (this.state.nlChat || "").trim(), imgs = this.state.nlImgs || [];
+    if (!text && !imgs.length) { this.setState({ addErr: "วางข้อความแชท หรือแนบรูปแคปแชท/ไฟล์แชทก่อน แล้วค่อยกดให้ AI อ่าน" }); return; }
     this.setState({ aiBusy: "new", addErr: "" });
     try {
-      const x = await this.aiExtract(text);
+      const x = await this.aiExtract(text, imgs);
       const clean = (v) => (v === null || v === undefined ? "" : String(v).trim());
       const nl = { ...this.state.nl };
+      if (clean(x.whatsapp) && !(nl.whatsapp || "").trim()) nl.whatsapp = clean(x.whatsapp);
       ["name", "zone", "beds", "features", "purpose", "ownership", "residence", "finance", "timeline"].forEach((k) => { if (clean(x[k])) nl[k] = clean(x[k]); });
       if (clean(x.budgetM)) nl.budgetM = clean(x.budgetM);
-      this.setState({ nl, nlNote: clean(x.summary) ? clean(x.summary) + "\n\n— ข้อความแชทเดิม —\n" + text : text, aiBusy: "" });
-    } catch (e) { console.warn("AI extract failed", e); this.setState({ aiBusy: "", addErr: "AI อ่านแชทไม่สำเร็จ ลองใหม่อีกครั้ง หรือกรอกเองได้เลย (ข้อความแชทที่วางไว้ยังอยู่)" }); }
+      this.setState({ nl, nlNote: clean(x.summary) ? clean(x.summary) + (text ? "\n\n— ข้อความแชทเดิม —\n" + text : "") : text, aiBusy: "" });
+    } catch (e) { console.warn("AI extract failed", e); this.setState({ aiBusy: "", addErr: "AI อ่านแชทไม่สำเร็จ ลองใหม่อีกครั้ง หรือกรอกเองได้เลย (ข้อความและรูปที่ใส่ไว้ยังอยู่)" }); }
   }
 
   async aiFillLead(lead) {
@@ -499,7 +531,7 @@ class Component extends DCLogic {
     if (!text.trim()) return;
     this.setState({ aiBusy: id, writeError: "" });
     try {
-      const x = await this.aiExtract(text);
+      const x = await this.aiExtract(text, []);
       const clean = (v) => (v === null || v === undefined ? "" : String(v).trim());
       const patch = {}; ["zone", "purpose", "ownership", "residence", "finance", "timeline"].forEach((k) => { if (clean(x[k]) && !(lead[k] || "").trim()) patch[k] = clean(x[k]); });
       if (clean(x.budgetM) && !lead.budgetMax) patch.budgetM = clean(x.budgetM);
@@ -542,7 +574,7 @@ class Component extends DCLogic {
     try {
       await this.writeLead(id, doc);
       try { await this._fb.logActivity({ type: "lead_added", leadId: id, leadName: doc.name, summary: "เพิ่มลูกค้าเอง " + code + " " + doc.name }); } catch (e) { console.warn("activityLog (lead_added) failed", e); }
-      this.setState((s) => ({ adding: false, addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", nlChat: "", leads: [{ id, ...doc }, ...s.leads] }));
+      this.setState((s) => ({ adding: false, addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", nlChat: "", nlImgs: [], nlTxtName: "", leads: [{ id, ...doc }, ...s.leads] }));
     } catch (e) { this.setState({ adding: false }); this.writeFailed("เพิ่มลูกค้าใหม่", e); }
   }
 
@@ -725,6 +757,8 @@ class Component extends DCLogic {
     ];
     return {
       onToggleAdd: () => this.setState((s) => ({ addOpen: !s.addOpen, addErr: "" })), addBtnLabel: this.state.addOpen ? "✖ ปิดฟอร์ม" : "➕ เพิ่มลูกค้าเอง", addOpen: this.state.addOpen,
+      imgRef: (el) => { if (el) el.multiple = true; }, onPickImgs: (e) => { this.pickImgs(e.target.files); try { e.target.value = ""; } catch (er) {} }, onPickTxt: (e) => { this.pickTxt(e.target.files && e.target.files[0]); try { e.target.value = ""; } catch (er) {} },
+      nlImgs: this.state.nlImgs.map((src, k) => ({ src, remove: () => this.setState((s3) => ({ nlImgs: s3.nlImgs.filter((_, z) => z !== k) })) })), hasImgs: this.state.nlImgs.length > 0, imgCount: this.state.nlImgs.length, hasTxtName: !!this.state.nlTxtName, txtName: this.state.nlTxtName,
       nlChat: this.state.nlChat, onNlChat: (e) => this.setState({ nlChat: e.target.value }), onNlAi: () => this.nlAi(), nlAiLabel: this.state.aiBusy === "new" ? "⏳ AI กำลังอ่านแชท…" : "✨ ให้ AI อ่านแล้วกรอกให้", nlFields, nlNote: this.state.nlNote, onNlNote: (e) => this.setState({ nlNote: e.target.value }),
       addErr: this.state.addErr, onAddSave: () => this.addLead(), addSaveLabel: this.state.adding ? "กำลังบันทึก…" : "💾 บันทึกลูกค้าใหม่", onAddCancel: () => this.setState({ addOpen: false, addErr: "" }),
       hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef,
