@@ -62,6 +62,57 @@
         <div style="background:oklch(95% 0.06 30); border:1px solid oklch(80% 0.12 30); border-radius:8px; padding:13px 16px; margin-bottom:16px; font-size:13px; color:oklch(40% 0.16 30);">🔴 มีลูกค้า {{ overdueCount }} รายที่ยังไม่ได้โทรกลับเกิน 2 ชั่วโมง — ควรโทรทันที</div>
       </sc-if>
 
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <div onClick="{{ onToggleAdd }}" style="background:oklch(40% 0.13 25); color:white; padding:10px 18px; border-radius:100px; font-size:13px; font-weight:700; cursor:pointer;">{{ addBtnLabel }}</div>
+      </div>
+
+      <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="background:white; border:2px solid oklch(40% 0.13 25); border-radius:12px; padding:16px 18px; margin-bottom:18px;">
+          <div style="font-size:15px; font-weight:700; color:oklch(28% 0.02 60); margin-bottom:4px;">บันทึกลูกค้าใหม่ (ลูกค้าที่คุยทาง WhatsApp / LINE / โทร / เดินเข้ามา)</div>
+          <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:10px; line-height:1.6;">กรอกเฉพาะที่รู้ก็พอ มีแค่ชื่อก็บันทึกได้ — เติมทีหลังได้ในปุ่ม "บันทึกการคุย" ของลูกค้ารายนั้น</div>
+          <div style="background:oklch(97% 0.015 250); border:1px solid oklch(86% 0.04 250); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+            <div style="font-size:12.5px; font-weight:700; color:oklch(35% 0.1 250); margin-bottom:4px;">💬 มีแชทอยู่แล้ว? วางข้อความแชท (WhatsApp / LINE / อื่น ๆ) แล้วให้ AI อ่านและกรอกช่องด้านล่างให้</div>
+            <textarea rows="4" value="{{ nlChat }}" onChange="{{ onNlChat }}" placeholder="กดค้างในแชท → คัดลอก → วางที่นี่ (หรือใน WhatsApp: ⋮ → เพิ่มเติม → ส่งออกแชท)" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 10px; font-size:13px; font-family:inherit; line-height:1.5; background:white;"></textarea>
+            <div onClick="{{ onNlAi }}" style="display:inline-block; margin-top:8px; background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">{{ nlAiLabel }}</div>
+            <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-top:6px; line-height:1.5;">AI จะกรอกเฉพาะที่ลูกค้าพูดจริง ส่วนที่ไม่รู้จะเว้นว่าง — ตรวจและแก้ไขได้ก่อนกดบันทึก</div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;">
+            <sc-for list="{{ nlFields }}" as="f" hint-placeholder-count="6">
+              <div>
+                <div style="font-size:11.5px; color:oklch(45% 0.02 60); margin-bottom:4px; font-weight:600;">{{ f.label }}</div>
+                <sc-if value="{{ f.isText }}"><input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 10px; font-size:13px; font-family:inherit;" /></sc-if>
+                <sc-if value="{{ f.isNum }}"><input value="{{ f.value }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" inputmode="decimal" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 10px; font-size:13px; font-family:inherit;" /></sc-if>
+                <sc-if value="{{ f.isDate }}"><input type="date" value="{{ f.value }}" onChange="{{ f.onChange }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></sc-if>
+                <sc-if value="{{ f.isChoice }}"><div style="display:flex; gap:6px; flex-wrap:wrap;"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><div onClick="{{ o.pick }}" style="{{ o.style }}">{{ o.label }}</div></sc-for></div></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size:11.5px; color:oklch(45% 0.02 60); margin:12px 0 4px; font-weight:600;">สรุปการคุย / โน้ต</div>
+          <textarea rows="5" value="{{ nlNote }}" onChange="{{ onNlNote }}" placeholder="คุยอะไรไว้ · ลูกค้าชอบ/กังวลอะไร · เราตอบรับอะไรไปแล้ว · ขั้นตอนถัดไป" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 10px; font-size:13px; font-family:inherit; line-height:1.6;"></textarea>
+          <sc-if value="{{ addErr }}"><div style="color:oklch(45% 0.18 25); font-size:12.5px; margin-top:8px;">{{ addErr }}</div></sc-if>
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <div onClick="{{ onAddSave }}" style="background:oklch(40% 0.13 25); color:white; padding:11px 22px; border-radius:8px; font-size:13.5px; font-weight:700; cursor:pointer;">{{ addSaveLabel }}</div>
+            <div onClick="{{ onAddCancel }}" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:11px 18px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">ยกเลิก</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ hasFollowDue }}" hint-placeholder-val="{{ false }}">
+        <div style="background:oklch(96% 0.06 80); border:1px solid oklch(82% 0.12 80); border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:oklch(38% 0.1 70);">📅 ถึงกำหนดติดตามแล้ว {{ followDueCount }} ราย — กดปุ่ม "ต้องติดตาม" ด้านล่างเพื่อดูรายชื่อ</div>
+      </sc-if>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+        <input ref="{{ searchRef }}" placeholder="🔍 ค้นหา ชื่อ / เบอร์ / รหัส LD / โซน / ข้อความในโน้ต" style="flex:1; min-width:220px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:10px 16px; font-size:13px; font-family:inherit; background:white;" />
+      </div>
+      <div style="background:oklch(98% 0.008 80); border:1px dashed oklch(82% 0.03 70); border-radius:10px; padding:10px 14px; margin-bottom:14px;">
+        <div style="font-size:12px; font-weight:700; color:oklch(35% 0.04 60); margin-bottom:6px;">🔎 จับคู่บ้านใหม่กับลูกค้า — ใส่ราคาและโซนของบ้านที่เพิ่งได้มา ระบบกรองเฉพาะลูกค้าที่งบถึงและสนใจโซนนั้น</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input value="{{ mPrice }}" onChange="{{ onMPrice }}" placeholder="ราคาบ้าน (ล้านบาท) เช่น 5.5" inputmode="decimal" style="flex:1; min-width:150px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" />
+          <input value="{{ mZone }}" onChange="{{ onMZone }}" placeholder="โซน เช่น Black Mountain" style="flex:1; min-width:150px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" />
+          <sc-if value="{{ hasMatch }}"><div onClick="{{ onMClear }}" style="background:oklch(93% 0.01 70); padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer;">ล้าง</div></sc-if>
+        </div>
+      </div>
+
       <div style="display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap;">
         <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
           <div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div>
@@ -86,6 +137,8 @@
                   <sc-if value="{{ r.isOverdue }}"><div style="background:oklch(94% 0.06 30); color:oklch(42% 0.16 30); font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:100px;">ยังไม่โทร {{ r.waitLabel }}</div></sc-if>
                 </div>
                 <div style="font-size:12.5px; color:oklch(45% 0.02 60);">{{ r.contactLabel }}</div>
+                <sc-if value="{{ r.hasChips }}"><div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;"><sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="3"><span style="font-size:11.5px; background:oklch(96% 0.012 80); border:1px solid oklch(90% 0.02 75); color:oklch(35% 0.03 60); padding:3px 9px; border-radius:100px;">{{ c.t }}</span></sc-for></div></sc-if>
+                <sc-if value="{{ r.hasFollow }}"><div style="{{ r.followStyle }}">{{ r.followLabel }}</div></sc-if>
                 <sc-if value="{{ r.isDup }}"><div style="background:oklch(95% 0.07 80); border:1px solid oklch(80% 0.12 80); color:oklch(38% 0.1 70); border-radius:6px; padding:7px 10px; margin-top:6px; font-size:12px; line-height:1.5;">{{ r.dupLabel }}</div></sc-if>
                 <sc-if value="{{ r.isAgentLead }}"><div style="font-size:12.5px; color:oklch(38% 0.12 250); margin-top:3px; font-weight:600;">{{ r.agentLabel }}</div></sc-if>
                 <sc-if value="{{ r.hasProject }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">โครงการ: {{ r.projectLabel }}</div></sc-if>
@@ -110,6 +163,9 @@
                 <sc-if value="{{ r.hasPhone }}">
                   <a href="{{ r.telHref }}" onClick="{{ r.onCall }}" style="background:oklch(40% 0.14 145); color:white; padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; text-align:center; white-space:nowrap;">📞 โทร + บันทึก</a>
                 </sc-if>
+                <sc-if value="{{ r.hasWa }}">
+                  <a href="{{ r.waHref }}" target="_blank" rel="noopener" style="background:oklch(52% 0.15 150); color:white; padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; text-align:center;">💬 เปิดแชท WhatsApp</a>
+                </sc-if>
                 <div onClick="{{ r.onToggleNote }}" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center; white-space:nowrap;">📝 บันทึกการคุย</div>
                 <select value="{{ r.status }}" onChange="{{ r.onStatusChange }}" style="border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:12px; font-family:inherit; background:white;">
                   <option value="new">🔴 ใหม่ ยังไม่โทร</option>
@@ -124,6 +180,7 @@
 
             <sc-if value="{{ r.noteOpen }}">
               <div style="border-top:1px solid oklch(94% 0.005 70); margin-top:14px; padding-top:14px;">
+                <sc-if value="{{ r.canAi }}"><div style="margin-bottom:12px;"><div onClick="{{ r.onAiFill }}" style="display:inline-block; background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">{{ r.aiLabel }}</div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-top:5px; line-height:1.5;">AI อ่านแชท/ข้อความของลูกค้ารายนี้แล้วเติมช่องด้านล่างให้ — ตรวจ แก้ไข แล้วกด "💾 บันทึก"</div></div></sc-if>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
                   <div>
                     <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">งบประมาณ</div>
@@ -142,6 +199,17 @@
                     <input value="{{ r.finance }}" onChange="{{ r.onFinanceChange }}" placeholder="เช่น กู้ธนาคาร 70%" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:12.5px; font-family:inherit;" />
                   </div>
                 </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">โซนที่สนใจ</div><input value="{{ r.zone }}" onChange="{{ r.onZone }}" placeholder="เช่น Black Mountain" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">งบสูงสุด (ล้านบาท) — ใช้จับคู่บ้าน</div><input value="{{ r.budgetM }}" onChange="{{ r.onBudgetM }}" placeholder="เช่น 6" inputmode="decimal" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">วัตถุประสงค์</div><input value="{{ r.purpose }}" onChange="{{ r.onPurpose }}" placeholder="ลงทุน / อยู่เอง / ปล่อยเช่า" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">สิทธิ์ถือครอง</div><input value="{{ r.ownership }}" onChange="{{ r.onOwnership }}" placeholder="เช่น นามคนไทย" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ลูกค้าอยู่ที่ไหน</div><input value="{{ r.residence }}" onChange="{{ r.onResidence }}" placeholder="เช่น ต่างประเทศ / หัวหิน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">📅 วันนัดติดตามครั้งถัดไป</div><input type="date" value="{{ r.nextFollowUp }}" onChange="{{ r.onNextFollowUp }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:7px 10px; font-size:13px; font-family:inherit;" /></div>
+                </div>
+                <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">บ้านที่ส่งให้ลูกค้าดูแล้ว (กันส่งซ้ำ)</div>
+                <sc-if value="{{ r.hasSent }}"><div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;"><sc-for list="{{ r.sentList }}" as="sp" hint-placeholder-count="1"><span style="font-size:12px; background:oklch(94% 0.05 150); color:oklch(33% 0.1 150); padding:4px 10px; border-radius:100px;">{{ sp.t }}</span></sc-for></div></sc-if>
+                <div style="display:flex; gap:8px; margin-bottom:12px;"><input value="{{ r.sentDraft }}" onChange="{{ r.onSentDraft }}" placeholder="รหัสบ้าน/ชื่อโครงการที่ส่งไป เช่น M36" style="flex:1; min-width:0; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /><div onClick="{{ r.onAddSent }}" style="background:oklch(93% 0.01 70); padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;">➕ บันทึกว่าส่งแล้ว</div></div>
                 <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">บันทึกการคุยครั้งนี้</div>
                 <textarea rows="3" value="{{ r.noteDraft }}" onChange="{{ r.onNoteChange }}" placeholder="คุยอะไรไว้ · ลูกค้ากังวลอะไร · ขั้นตอนถัดไปคืออะไร" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:10px 12px; font-size:12.5px; font-family:inherit; resize:vertical;"></textarea>
                 <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
@@ -189,6 +257,7 @@ class Component extends DCLogic {
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
+    nlChat: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
   };
 
   async componentDidMount() {
@@ -357,7 +426,11 @@ class Component extends DCLogic {
       want: this.draft(lead.id, "want"),
       timeline: this.draft(lead.id, "timeline"),
       finance: this.draft(lead.id, "finance"),
+      zone: this.draft(lead.id, "zone"), purpose: this.draft(lead.id, "purpose"), ownership: this.draft(lead.id, "ownership"),
+      residence: this.draft(lead.id, "residence"), nextFollowUp: this.draft(lead.id, "nextFollowUp"),
     };
+    const bm = parseFloat(String(this.draft(lead.id, "budgetM") === "" && lead.budgetMax ? lead.budgetMax / 1000000 : this.draft(lead.id, "budgetM")).replace(/,/g, ""));
+    if (isFinite(bm) && bm > 0) fields.budgetMax = Math.round(bm * 1000000);
     const history = [...(lead.callHistory || [])];
     if (noteText) {
       history.unshift({ text: noteText, at: Date.now(), by: (this._fb.currentAuthEmail && this._fb.currentAuthEmail()) || "" });
@@ -397,6 +470,98 @@ class Component extends DCLogic {
     await this.reload();
   }
 
+  // Ask the AI to read a conversation and return the structured CRM fields (only what the customer really said).
+  async aiExtract(text) {
+    const system = "You extract CRM data from a real-estate sales chat for a Hua Hin, Thailand agency. Reply with ONE JSON object only, no other text. Keys: name (customer first name), zone (area they want), budgetM (number: maximum budget in million THB, or \"\"), beds (number of bedrooms as string), features (e.g. pool), purpose (one of: ลงทุน, อยู่เอง, ปล่อยเช่า, เอเจนต์หาให้ลูกค้า, or \"\"), ownership (e.g. ซื้อในนามคนไทย, or \"\"), residence (where the customer lives now), finance (cash/loan/pre-loan status), timeline (when they will buy or visit), summary (Thai, 3-6 short lines: what customer asked, what we promised, next step). RULES: use ONLY facts the CUSTOMER actually stated or confirmed; never guess; use \"\" for anything unknown; do not treat the agent's own suggestions as the customer's wishes. Values in Thai except zone which keeps the original spelling.";
+    const raw = await this._fb.askProjectAssistant(system, [{ role: "user", content: String(text).slice(0, 12000) }]);
+    const m = /\{[\s\S]*\}/.exec(raw || ""); if (!m) throw new Error("no json");
+    return JSON.parse(m[0]);
+  }
+
+  async nlAi() {
+    const text = (this.state.nlChat || "").trim();
+    if (!text) { this.setState({ addErr: "วางข้อความแชทก่อน แล้วค่อยกดให้ AI อ่าน" }); return; }
+    this.setState({ aiBusy: "new", addErr: "" });
+    try {
+      const x = await this.aiExtract(text);
+      const clean = (v) => (v === null || v === undefined ? "" : String(v).trim());
+      const nl = { ...this.state.nl };
+      ["name", "zone", "beds", "features", "purpose", "ownership", "residence", "finance", "timeline"].forEach((k) => { if (clean(x[k])) nl[k] = clean(x[k]); });
+      if (clean(x.budgetM)) nl.budgetM = clean(x.budgetM);
+      this.setState({ nl, nlNote: clean(x.summary) ? clean(x.summary) + "\n\n— ข้อความแชทเดิม —\n" + text : text, aiBusy: "" });
+    } catch (e) { console.warn("AI extract failed", e); this.setState({ aiBusy: "", addErr: "AI อ่านแชทไม่สำเร็จ ลองใหม่อีกครั้ง หรือกรอกเองได้เลย (ข้อความแชทที่วางไว้ยังอยู่)" }); }
+  }
+
+  async aiFillLead(lead) {
+    const id = this.leadId(lead); if (!id) return;
+    const tr = Array.isArray(lead.transcript) ? lead.transcript.map((m2) => (m2.role === "customer" ? "ลูกค้า: " : "ผู้ช่วย: ") + (m2.text || "")).join("\n") : "";
+    const text = [tr, lead.message && ("ข้อความจากฟอร์ม: " + lead.message), ...(lead.callHistory || []).map((h) => "โน้ตทีมงาน: " + h.text)].filter(Boolean).join("\n");
+    if (!text.trim()) return;
+    this.setState({ aiBusy: id, writeError: "" });
+    try {
+      const x = await this.aiExtract(text);
+      const clean = (v) => (v === null || v === undefined ? "" : String(v).trim());
+      const patch = {}; ["zone", "purpose", "ownership", "residence", "finance", "timeline"].forEach((k) => { if (clean(x[k]) && !(lead[k] || "").trim()) patch[k] = clean(x[k]); });
+      if (clean(x.budgetM) && !lead.budgetMax) patch.budgetM = clean(x.budgetM);
+      if (clean(x.beds) || clean(x.features)) { const w = [clean(x.beds) && clean(x.beds) + " ห้องนอน", clean(x.features), clean(x.zone)].filter(Boolean).join(" · "); if (w && !(lead.want || "").trim()) patch.want = w; }
+      if (clean(x.summary)) patch.noteDraft = (this.draft(id, "noteDraft") ? this.draft(id, "noteDraft") + "\n" : "") + "🤖 สรุปจาก AI:\n" + clean(x.summary);
+      this.setState((s2) => ({ aiBusy: "", drafts: { ...s2.drafts, [id]: { ...(s2.drafts[id] || {}), ...patch } } }));
+    } catch (e) { console.warn("AI fill failed", e); this.setState({ aiBusy: "" }); this.writeFailed("AI สรุปแชท", e); }
+  }
+
+  setNl(key, val) { this.setState((s) => ({ nl: { ...s.nl, [key]: val }, addErr: "" })); }
+
+  addDays(n) { const d = new Date(Date.now() + n * 86400000); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  nextLeadCode() {
+    const d = new Date(), pre = "LD-" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + "-";
+    let max = 0;
+    this.state.leads.forEach((l) => { if (l.leadCode && l.leadCode.indexOf(pre) === 0) max = Math.max(max, parseInt(l.leadCode.slice(pre.length), 10) || 0); });
+    return pre + String(max + 1).padStart(3, "0");
+  }
+
+  async addLead() {
+    if (this.state.adding) return;
+    const n = this.state.nl, note = (this.state.nlNote || "").trim();
+    if (!(n.name || "").trim()) { this.setState({ addErr: "กรุณาใส่ชื่อลูกค้า" }); return; }
+    const digits = (v) => String(v || "").replace(/\D/g, "");
+    for (const k of ["phone", "whatsapp"]) { if ((n[k] || "").trim() && digits(n[k]).length < 9) { this.setState({ addErr: "เบอร์ในช่อง " + (k === "phone" ? "เบอร์โทร" : "WhatsApp") + " ยังไม่ครบ — เติมเลขให้ครบก่อน หรือเว้นว่างไว้" }); return; } }
+    this.setState({ adding: true, addErr: "", writeError: "" });
+    const m = parseFloat(String(n.budgetM || "").replace(/,/g, ""));
+    const id = "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+    const code = this.nextLeadCode();
+    const want = [n.beds && n.beds + " ห้องนอน", n.features, n.zone].filter(Boolean).join(" · ");
+    const doc = {
+      leadCode: code, name: n.name.trim(), phone: (n.phone || "").trim(), whatsapp: (n.whatsapp || "").trim(), line: (n.line || "").trim(), email: (n.email || "").trim(),
+      residence: (n.residence || "").trim(), channel: n.channel || "", zone: (n.zone || "").trim(), beds: (n.beds || "").trim(), features: (n.features || "").trim(),
+      budgetMax: isFinite(m) && m > 0 ? Math.round(m * 1000000) : 0, budget: isFinite(m) && m > 0 ? "ไม่เกิน " + m + " ล้าน" : "",
+      want, purpose: (n.purpose || "").trim(), ownership: (n.ownership || "").trim(), finance: (n.finance || "").trim(), timeline: (n.timeline || "").trim(),
+      nextFollowUp: n.nextFollowUp || "", leadStatus: n.status || "talking", source: "manual", type: "manual", message: "", contacted: true, createdAt: Date.now(),
+      callHistory: note ? [{ text: note, at: Date.now(), by: (this._fb.currentAuthEmail && this._fb.currentAuthEmail()) || "" }] : [], sentProps: [],
+    };
+    try {
+      await this.writeLead(id, doc);
+      try { await this._fb.logActivity({ type: "lead_added", leadId: id, leadName: doc.name, summary: "เพิ่มลูกค้าเอง " + code + " " + doc.name }); } catch (e) { console.warn("activityLog (lead_added) failed", e); }
+      this.setState((s) => ({ adding: false, addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", nlChat: "", leads: [{ id, ...doc }, ...s.leads] }));
+    } catch (e) { this.setState({ adding: false }); this.writeFailed("เพิ่มลูกค้าใหม่", e); }
+  }
+
+  async addSent(lead) {
+    const id = this.leadId(lead); if (!id) return;
+    const code = (this.draft(id, "sentDraft") || "").trim(); if (!code) return;
+    const sentProps = [...(lead.sentProps || []), { code, at: Date.now() }];
+    try {
+      await this.writeLead(id, { sentProps });
+      this.setState((s) => ({ leads: s.leads.map((l) => (l.id === id ? { ...l, sentProps } : l)), drafts: { ...s.drafts, [id]: { ...(s.drafts[id] || {}), sentDraft: "" } } }));
+    } catch (e) { this.writeFailed("บันทึกบ้านที่ส่งแล้ว", e); }
+  }
+
+  searchRef = (el) => {
+    if (!el || this._searchEl === el) return;
+    this._searchEl = el;
+    el.addEventListener("input", () => this.setState({ q: el.value }));
+  };
+
   renderVals() {
     const now = Date.now();
     const pill = "padding:7px 14px; border-radius:100px; font-size:12.5px; cursor:pointer; white-space:nowrap;";
@@ -417,6 +582,16 @@ class Component extends DCLogic {
       { key: "won", label: `🎉 ปิดได้ (${counts.won})` },
       { key: "lost", label: `⚪ ไม่สนใจ (${counts.lost})` },
     ];
+    // wa.me needs the full international number, digits only. Thai local numbers (0xx…) become 66xx…; numbers typed with + or 00 keep their own country code.
+    const waDigits = (l) => {
+      const raw = String(l.whatsapp || l.phone || "").trim(); let d = raw.replace(/\D/g, "");
+      if (d.length < 9) return "";
+      if (raw.charAt(0) === "+") return d;
+      if (d.indexOf("00") === 0) return d.slice(2);
+      if (d.charAt(0) === "0") return "66" + d.slice(1);
+      return d;
+    };
+    const fmtDay = (v) => { const m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m2 ? Number(m2[3]) + "/" + Number(m2[2]) + "/" + m2[1] : (v || ""); };
 
     // who registered a phone number FIRST for a project owns the client (client protection); later entries with the same phone+project are flagged
     const keyOf = (l) => { const k = String(l.phoneKey || l.phone || "").replace(/\D/g, "").replace(/^66/, "0"); return k.length >= 8 && (l.projectId || l.propertyId) ? (l.projectId || l.propertyId) + "|" + k : ""; };
@@ -426,7 +601,17 @@ class Component extends DCLogic {
     this.state.leads.forEach((l) => { if (l.source === "agent") srcCount.agent++; else srcCount.customer++; });
     const srcDefs = [{ key: "all", label: `ทุกที่มา (${srcCount.all})` }, { key: "customer", label: `🙋 ลูกค้าเอง (${srcCount.customer})` }, { key: "agent", label: `🤝 เอเจนต์ลงทะเบียน (${srcCount.agent})` }];
     const byStatus = this.state.filter === "all" ? this.state.leads : this.state.leads.filter((l) => (l.leadStatus || "new") === this.state.filter);
-    const visible = this.state.srcFilter === "all" ? byStatus : byStatus.filter((l) => (this.state.srcFilter === "agent") === (l.source === "agent"));
+    const bySrc = this.state.srcFilter === "all" ? byStatus : byStatus.filter((l) => (this.state.srcFilter === "agent") === (l.source === "agent"));
+    const today = this.addDays(0);
+    const isDue = (l) => !!l.nextFollowUp && l.nextFollowUp <= today && ["won", "lost"].indexOf(l.leadStatus || "new") === -1;
+    const followDueCount = this.state.leads.filter(isDue).length;
+    const q = (this.state.q || "").trim().toLowerCase();
+    const mp = parseFloat(String(this.state.mPrice || "").replace(/,/g, "")), mz = (this.state.mZone || "").trim().toLowerCase();
+    const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
+    const haystack = (l) => [l.name, l.phone, l.whatsapp, l.line, l.email, l.leadCode, l.zone, l.want, l.projectName, l.unitCode, l.residence, l.purpose, ...(l.callHistory || []).map((h) => h.text)].filter(Boolean).join(" ").toLowerCase();
+    const visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!q || haystack(l).indexOf(q) >= 0)
+      && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
+      && (!mz || String(l.zone || l.want || "").toLowerCase().indexOf(mz) >= 0));
 
     const overdue = this.state.leads.filter((l) => !l.contacted && (l.leadStatus || "new") === "new" && (now - (l.createdAt || now)) > 2 * 3600 * 1000);
 
@@ -459,9 +644,9 @@ class Component extends DCLogic {
       const ownerName = first ? (first.source === "agent" ? ("เอเจนต์ " + (first.agentName || "-")) : "ลูกค้านัดเอง") : "";
       return {
         isAgentLead: l.source === "agent", agentLabel: l.source === "agent" ? ("🤝 เอเจนต์: " + (l.agentName || "-") + (l.agentPhone ? " · " + l.agentPhone : "")) : "",
-        srcLabel: l.source === "agent" ? "เอเจนต์ลงทะเบียน" : (l.type === "project-viewing" ? "ลูกค้านัดชม" : ""),
+        srcLabel: l.source === "agent" ? "เอเจนต์ลงทะเบียน" : (l.source === "manual" ? "บันทึกเอง" : (l.type === "project-viewing" ? "ลูกค้านัดชม" : "")),
         srcStyle: "font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:100px; background:" + (l.source === "agent" ? "oklch(93% 0.05 250); color:oklch(38% 0.12 250);" : "oklch(94% 0.05 150); color:oklch(36% 0.1 150);"),
-        hasSrc: l.source === "agent" || l.type === "project-viewing",
+        hasSrc: l.source === "agent" || l.source === "manual" || l.type === "project-viewing",
         hasProject: !!l.projectName, projectLabel: (l.projectName || "") + (l.unitCode ? " · " + l.unitCode : ""), hasPref: !!l.preferredDate, prefLabel: l.preferredDate || "",
         isDup, dupLabel: isDup ? ("⚠️ ซ้ำ — เจ้าของสิทธิ์ลูกค้าคือ " + ownerName + " (ลงทะเบียนก่อน " + fmt(first.createdAt) + ")") : "",
         hasTranscript: chatLines.length > 0,
@@ -471,10 +656,24 @@ class Component extends DCLogic {
         chatLines,
         onToggleChat: () => this.setState((s2) => ({ openChatId: s2.openChatId === l.id ? "" : l.id })),
         id: l.id,
+        chips: [l.leadCode && ("🆔 " + l.leadCode), l.zone && ("📍 " + l.zone), l.budgetMax && ("💰 ไม่เกิน " + (l.budgetMax / 1000000) + " ล้าน"), l.beds && ("🛏 " + l.beds + " นอน"), l.purpose && ("🎯 " + l.purpose), l.ownership && ("🏷 " + l.ownership), l.residence && ("🌏 " + l.residence), l.finance && ("🏦 " + l.finance), l.channel && ("📲 " + l.channel)].filter(Boolean).map((t) => ({ t })),
+        hasChips: !!(l.leadCode || l.zone || l.budgetMax || l.purpose || l.ownership || l.residence || l.finance || l.channel || l.beds),
+        hasFollow: !!l.nextFollowUp,
+        followLabel: (isDue(l) ? "⏰ ถึงกำหนดติดตาม " : "📅 นัดติดตาม ") + fmtDay(l.nextFollowUp),
+        followStyle: "display:inline-block; margin-top:6px; font-size:12px; font-weight:700; padding:3px 10px; border-radius:100px; " + (isDue(l) ? "background:oklch(94% 0.08 45); color:oklch(40% 0.15 40);" : "background:oklch(95% 0.03 250); color:oklch(38% 0.08 250);"),
+        zone: this.draft(l.id, "zone"), purpose: this.draft(l.id, "purpose"), ownership: this.draft(l.id, "ownership"), residence: this.draft(l.id, "residence"), nextFollowUp: this.draft(l.id, "nextFollowUp"),
+        budgetM: (this.state.drafts[l.id] && "budgetM" in this.state.drafts[l.id]) ? this.state.drafts[l.id].budgetM : (l.budgetMax ? String(l.budgetMax / 1000000) : ""),
+        onZone: (e) => this.setDraft(l.id, "zone", e.target.value), onPurpose: (e) => this.setDraft(l.id, "purpose", e.target.value), onOwnership: (e) => this.setDraft(l.id, "ownership", e.target.value),
+        onResidence: (e) => this.setDraft(l.id, "residence", e.target.value), onNextFollowUp: (e) => this.setDraft(l.id, "nextFollowUp", e.target.value), onBudgetM: (e) => this.setDraft(l.id, "budgetM", e.target.value),
+        hasSent: (l.sentProps || []).length > 0, sentList: (l.sentProps || []).map((x) => ({ t: x.code + " · " + fmt(x.at).split(" ")[0] })),
+        canAi: !!((Array.isArray(l.transcript) && l.transcript.length) || (l.message && String(l.message).trim()) || (l.callHistory || []).length),
+        aiLabel: this.state.aiBusy === l.id ? "⏳ AI กำลังอ่าน…" : "✨ ให้ AI อ่านแชทแล้วกรอกให้", onAiFill: () => this.aiFillLead(l),
+        sentDraft: this.draft(l.id, "sentDraft"), onSentDraft: (e) => this.setDraft(l.id, "sentDraft", e.target.value), onAddSent: () => this.addSent(l),
         name: l.name || "ไม่ระบุชื่อ",
         statusLabel: st.label,
         statusStyle: `background:${st.bg}; color:${st.color}; font-size:11px; font-weight:700; padding:3px 10px; border-radius:100px; white-space:nowrap;`,
         contactLabel: [l.phone, l.line && ("LINE " + l.line), l.whatsapp && ("WhatsApp " + l.whatsapp), l.email].filter(Boolean).join(" · ") || "ไม่มีข้อมูลติดต่อ",
+        hasWa: !!waDigits(l), waHref: "https://wa.me/" + waDigits(l),
         hasPhone: !!l.phone,
         telHref: `tel:${l.phone || ""}`,
         hasProperty: !!l.propertyId,
@@ -507,15 +706,37 @@ class Component extends DCLogic {
       };
     });
 
+    const nl = this.state.nl;
+    const tx = (label, key, ph) => ({ label, key, ph, isText: true, value: nl[key] || "", onChange: (e) => this.setNl(key, e.target.value) });
+    const nm = (label, key, ph) => ({ label, key, ph, isNum: true, value: nl[key] || "", onChange: (e) => this.setNl(key, e.target.value) });
+    const dt = (label, key) => ({ label, key, isDate: true, value: nl[key] || "", onChange: (e) => this.setNl(key, e.target.value) });
+    const ch = (label, key, opts) => ({ label, key, isChoice: true, opts: opts.map((o) => ({ label: o, style: "padding:7px 12px; border-radius:100px; font-size:12.5px; cursor:pointer; " + (nl[key] === o ? "background:oklch(22% 0.02 60); color:white;" : "background:white; color:oklch(35% 0.02 60); border:1px solid oklch(85% 0.01 70);"), pick: () => this.setNl(key, nl[key] === o ? "" : o) })) });
+    const stOpts = Object.keys(STATUS_MAP).map((k) => ({ label: STATUS_MAP[k].label, style: "padding:7px 12px; border-radius:100px; font-size:12.5px; cursor:pointer; " + ((nl.status || "talking") === k ? "background:oklch(22% 0.02 60); color:white;" : "background:white; color:oklch(35% 0.02 60); border:1px solid oklch(85% 0.01 70);"), pick: () => this.setNl("status", k) }));
+    const nlFields = [
+      tx("ชื่อลูกค้า *", "name", "เช่น คุณสมชาย"), tx("เบอร์โทร", "phone", "เช่น 0812345678"), tx("WhatsApp (ใส่รหัสประเทศ)", "whatsapp", "เช่น +66 81 234 5678"), tx("LINE ID", "line", ""), tx("อีเมล", "email", ""),
+      tx("ลูกค้าอยู่ที่ไหน", "residence", "เช่น ต่างประเทศ / หัวหิน"),
+      ch("ติดต่อเข้ามาทาง", "channel", ["WhatsApp", "LINE", "โทร", "เดินเข้ามา", "แนะนำต่อ", "อื่น ๆ"]),
+      tx("โซนที่สนใจ", "zone", "เช่น Black Mountain"), nm("งบสูงสุด (ล้านบาท)", "budgetM", "เช่น 6"), tx("ห้องนอน", "beds", "เช่น 3"), tx("สเปกอื่น ๆ", "features", "เช่น สระว่ายน้ำ"),
+      ch("วัตถุประสงค์", "purpose", ["ลงทุน", "อยู่เอง", "ปล่อยเช่า", "เอเจนต์หาให้ลูกค้า"]),
+      ch("สิทธิ์ถือครอง", "ownership", ["ซื้อในนามคนไทย", "ต่างชาติ", "นิติบุคคล"]),
+      tx("วิธีชำระเงิน / การเงิน", "finance", "เช่น เงินสด / กู้ / กำลังทำ Pre-loan"), tx("ซื้อเมื่อไหร่ / แผนมาดูบ้าน", "timeline", "เช่น บินกลับเมื่อ Pre-loan ผ่าน"),
+      dt("📅 วันนัดติดตามครั้งถัดไป", "nextFollowUp"),
+      { label: "สถานะ", key: "status", isChoice: true, opts: stOpts },
+    ];
     return {
+      onToggleAdd: () => this.setState((s) => ({ addOpen: !s.addOpen, addErr: "" })), addBtnLabel: this.state.addOpen ? "✖ ปิดฟอร์ม" : "➕ เพิ่มลูกค้าเอง", addOpen: this.state.addOpen,
+      nlChat: this.state.nlChat, onNlChat: (e) => this.setState({ nlChat: e.target.value }), onNlAi: () => this.nlAi(), nlAiLabel: this.state.aiBusy === "new" ? "⏳ AI กำลังอ่านแชท…" : "✨ ให้ AI อ่านแล้วกรอกให้", nlFields, nlNote: this.state.nlNote, onNlNote: (e) => this.setState({ nlNote: e.target.value }),
+      addErr: this.state.addErr, onAddSave: () => this.addLead(), addSaveLabel: this.state.adding ? "กำลังบันทึก…" : "💾 บันทึกลูกค้าใหม่", onAddCancel: () => this.setState({ addOpen: false, addErr: "" }),
+      hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef,
+      mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, onMPrice: (e) => this.setState({ mPrice: e.target.value }), onMZone: (e) => this.setState({ mZone: e.target.value }), onMClear: () => this.setState({ mPrice: "", mZone: "" }),
       showDevBar: this.state.showDevBar,
       allowed: this.state.allowed,
       notAllowed: this.state.loaded && !this.state.allowed,
-      filters: filterDefs.map((f) => ({
+      filters: [...filterDefs.map((f) => ({
         label: f.label,
         style: this.state.filter === f.key ? pillOn : pillOff,
-        onClick: () => this.setState({ filter: f.key }),
-      })),
+        onClick: () => this.setState({ filter: f.key, followOnly: false }),
+      })), { label: `⏰ ต้องติดตาม (${followDueCount})`, style: this.state.followOnly ? pillOn : pillOff, onClick: () => this.setState((s3) => ({ followOnly: !s3.followOnly, filter: "all" })) }],
       srcFilters: srcDefs.map((f) => ({ label: f.label, style: this.state.srcFilter === f.key ? pillOn : pillOff, onClick: () => this.setState({ srcFilter: f.key }) })),
       rows,
       noRows: this.state.loaded && rows.length === 0,
