@@ -65,6 +65,7 @@
       <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center; overflow-x:auto;">
         <div onClick="{{ onToggleAdd }}" style="flex:none; background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ addBtnLabel }}</div>
         <div onClick="{{ onToggleView }}" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ viewLabel }}</div>
+        <div onClick="{{ onToggleHouses }}" style="flex:none; background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ housesLabel }}</div>
         <div onClick="{{ onToggleMatch }}" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ matchLabel }}</div>
       </div>
 
@@ -113,6 +114,18 @@
         <input ref="{{ searchRef }}" placeholder="🔍 ค้นหา ชื่อ / เบอร์ / โซน / ข้อความ / ราคา (เช่น 6 ล้าน หรือ หกล้าน)" style="flex:1; min-width:220px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:10px 16px; font-size:13px; font-family:inherit; background:white;" />
       </div>
       <sc-if value="{{ hasPriceHint }}"><div style="font-size:12px; color:oklch(38% 0.09 150); background:oklch(95% 0.04 150); border-radius:8px; padding:7px 12px; margin:-4px 0 12px;">{{ priceHint }}</div></sc-if>
+      <sc-if value="{{ housesOpen }}"><div style="background:white; border:1.5px solid oklch(40% 0.13 25); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
+        <div style="font-size:12.5px; font-weight:700; color:oklch(30% 0.04 60); margin-bottom:6px;">🏠 บ้านในระบบ + บ้านที่เจ้าของเพิ่งส่งฝาก — กด "🔗 แมตช์ลูกค้า" เพื่อดูว่าใครต้องการบ้านราคานี้</div>
+        <input value="{{ houseQ }}" onChange="{{ onHouseQ }}" placeholder="ค้นหาบ้าน: รหัส / ชื่อ / โซน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit; margin-bottom:8px;" />
+        <div style="display:flex; flex-direction:column; gap:6px; max-height:55vh; overflow:auto;">
+          <sc-for list="{{ houses }}" as="h" hint-placeholder-count="4">
+            <div style="border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:8px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <div style="flex:1; min-width:170px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">{{ h.code }} · {{ h.title }}</div><div style="font-size:12px; color:oklch(45% 0.02 60); margin-top:2px;">{{ h.line }}</div></div>
+              <div onClick="{{ h.onMatch }}" style="background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">🔗 แมตช์ลูกค้า ({{ h.leadCount }})</div>
+            </div>
+          </sc-for>
+        </div>
+      </div></sc-if>
       <sc-if value="{{ matchOpen }}"><div style="background:oklch(98% 0.008 80); border:1px dashed oklch(82% 0.03 70); border-radius:10px; padding:10px 14px; margin-bottom:8px;">
         <input value="{{ matchCode }}" onChange="{{ onMatchCode }}" placeholder="🔗 ใส่รหัสบ้านที่มีในระบบ เช่น HH-109 → หาลูกค้าที่เข้าข่ายให้" style="width:100%; box-sizing:border-box; border:1px solid oklch(80% 0.05 250); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit; margin-bottom:6px;" />
         <sc-if value="{{ matchPropLabel }}"><div style="font-size:12px; color:oklch(38% 0.1 150); margin-bottom:8px;">{{ matchPropLabel }}</div></sc-if>
@@ -279,6 +292,7 @@
             <div class="xl-c">{{ r.tContact }}</div>
             <div class="xl-c">{{ r.tDate }}</div>
             <div class="xl-c" style="overflow:visible;">
+              <div onClick="{{ r.onMatchBtn }}" style="display:inline-block; background:oklch(40% 0.13 25); color:white; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:100px; margin-right:4px; cursor:pointer;">🔗 แมตช์</div>
               <sc-if value="{{ r.hasPhone }}"><a class="xl-act" href="{{ r.telHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.05 150);">📞</a></sc-if>
               <sc-if value="{{ r.hasWa }}"><a class="xl-act" href="{{ r.waHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(52% 0.15 150);">💬</a></sc-if>
               <sc-if value="{{ r.hasLine }}"><a class="xl-act" href="{{ r.lineHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(60% 0.17 148);">🟢</a></sc-if>
@@ -293,7 +307,7 @@
           <div onClick="{{ r.onOpen }}" style="{{ r.cCardStyle }}">
             <div style="display:flex; align-items:center; gap:6px; min-width:0;"><div style="font-size:13.5px; font-weight:700; color:oklch(25% 0.02 60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">{{ r.name }}</div><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span><div style="flex:1;"></div><div style="{{ r.tFollowStyle }} font-size:11px; white-space:nowrap;">{{ r.tFollow }}</div></div>
             <div style="font-size:11.5px; color:oklch(40% 0.03 60); line-height:1.45; margin-top:3px; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden;">{{ r.cSummary }}</div>
-            <div style="display:flex; align-items:center; gap:4px; margin-top:4px;"><div style="font-size:11.5px; color:oklch(45% 0.02 60); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.tMatch }} · {{ r.tContact }} · {{ r.tDate }}</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:4px;"><div onClick="{{ r.onMatchBtn }}" style="flex:none; background:oklch(40% 0.13 25); color:white; font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:100px; cursor:pointer;">🔗 แมตช์</div><div style="font-size:11.5px; color:oklch(45% 0.02 60); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.tMatch }} · {{ r.tContact }} · {{ r.tDate }}</div>
               <sc-if value="{{ r.hasPhone }}"><a class="xl-act" href="{{ r.telHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.05 150);">📞</a></sc-if>
               <sc-if value="{{ r.hasWa }}"><a class="xl-act" href="{{ r.waHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(52% 0.15 150);">💬</a></sc-if>
               <sc-if value="{{ r.hasLine }}"><a class="xl-act" href="{{ r.lineHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(60% 0.17 148);">🟢</a></sc-if>
@@ -323,7 +337,7 @@ class Component extends DCLogic {
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
-    props: [], matchCode: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
+    props: [], matchCode: "", housesOpen: false, houseQ: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
   };
 
   async componentDidMount() {
@@ -352,6 +366,7 @@ class Component extends DCLogic {
     if (role !== "owner" && role !== "staff" && !verifiedAdmin) { this.setState({ loaded: true, allowed: false, adminRole: role }); return; }
     this.setState({ adminRole: role || (verifiedAdmin ? "owner" : null), allowed: true });
     try { this._ts = await import("./thai-search.js"); } catch (e) { console.warn("thai-search load failed", e); }
+    try { const mc = new URLSearchParams(window.location.search).get("match"); if (mc) this.setState({ matchCode: String(mc).trim(), matchOpen: true }); } catch (e) {}
     await this.reload();
   }
 
@@ -813,6 +828,23 @@ class Component extends DCLogic {
     const mcode = String(this.state.matchCode || "").trim().toLowerCase();
     const matchP = mcode ? (pool.find((P) => P.code.toLowerCase() === mcode) || null) : null;
     const leadMatch = {};
+    const housesList = () => {
+      const q = String(this.state.houseQ || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const src = (this.state.props || []).filter((p) => pool.some((P) => P.code === String(p.id)));
+      const ts6 = (p) => Number(p.submittedAt || p.createdAt || p.updatedAt || 0);
+      const act = this.state.leads.filter((l) => ["won", "lost"].indexOf(l.leadStatus || "new") < 0);
+      this._hm = this._hm || {};
+      return pool.map((P) => ({ P, t: ts6(src.find((p) => String(p.id) === P.code) || {}) }))
+        .filter((x) => !q || (x.P.code + " " + x.P.title + " " + x.P.zone + " " + x.P.area).toLowerCase().indexOf(q) >= 0)
+        .sort((a, b) => (b.P.incoming - a.P.incoming) || (b.t - a.t)).slice(0, 40)
+        .map(({ P }) => {
+          const key = [P.code, P.price, P.beds, act.length, this.state.leads.length].join("~");
+          if (this._hm[key] === undefined) this._hm[key] = act.filter((l) => { const m = this.scoreMatch(l, P); return m && m.pct >= 50; }).length;
+          return { code: P.code, title: P.title || "-", leadCount: this._hm[key],
+            line: [P.zone || P.area, P.rent ? ("฿" + P.price.toLocaleString("en-US") + "/เดือน") : (P.price >= 1e6 ? (Math.round(P.price / 1e5) / 10) + " ล้านบาท" : P.price.toLocaleString("en-US") + " บาท"), P.beds ? (P.beds + " นอน") : "", P.rent ? "เช่า" : "ขาย", P.incoming ? "🕓 เจ้าของเพิ่งส่งฝาก" : ""].filter(Boolean).join(" · "),
+            onMatch: () => { this.setState({ matchCode: P.code, matchOpen: true, housesOpen: false, openId: "" }); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e12) {} } };
+        });
+    };
     const hasMatch = (isFinite(mp) && mp > 0) || !!mz || !!mcode;
     // ---- Thai-friendly fuzzy search: (0) exact  (1) same-meaning words Thai/English  (2) similar-sounding spelling  (3) 1-letter typo
     const ALIAS = [
@@ -936,6 +968,7 @@ class Component extends DCLogic {
         cSummary: [l.leadCode, l.zone && ("📍" + l.zone), l.budgetMax && ("💰≤" + (Math.round(l.budgetMax / 1e5) / 10) + "ล."), l.beds && ("🛏" + l.beds), l.purpose && ("🎯" + l.purpose), l.ownership, l.residence && ("🌏" + l.residence), l.finance && ("🏦" + l.finance)].filter(Boolean).join(" · ") || (l.message ? String(l.message).slice(0, 80) : "ยังไม่มีรายละเอียด"),
         onOpen: () => { this.setState((s9) => ({ openId: s9.openId === l.id ? "" : l.id })); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e9) {} }, 80); },
         stop: (e9) => { try { e9.stopPropagation(); } catch (e10) {} },
+        onMatchBtn: (e9) => { try { e9.stopPropagation(); } catch (e10) {} this.setState({ openId: l.id }); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e11) {} }, 80); },
         chips: [l.leadCode && ("🆔 " + l.leadCode), l.zone && ("📍 " + l.zone), l.budgetMax && ("💰 ไม่เกิน " + (l.budgetMax / 1000000) + " ล้าน"), l.beds && ("🛏 " + l.beds + " นอน"), l.purpose && ("🎯 " + l.purpose), l.ownership && ("🏷 " + l.ownership), l.residence && ("🌏 " + l.residence), l.finance && ("🏦 " + l.finance), l.channel && ("📲 " + l.channel)].filter(Boolean).map((t) => ({ t })),
         hasChips: !!(l.leadCode || l.zone || l.budgetMax || l.purpose || l.ownership || l.residence || l.finance || l.channel || l.beds),
         hasFollow: !!l.nextFollowUp,
@@ -1024,6 +1057,8 @@ class Component extends DCLogic {
       cardRows: rows.filter((r) => r.id === this.state.openId),
       hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef, priceHint, hasPriceHint: !!priceHint,
       mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, matchCode: this.state.matchCode, onMatchCode: (e) => this.setState({ matchCode: String(e.target.value || "").trim() }),
+        housesLabel: "🏠 แมตช์จากบ้าน (" + pool.length + ")", onToggleHouses: () => this.setState((s6) => ({ housesOpen: !s6.housesOpen })), houseQ: this.state.houseQ, onHouseQ: (e) => this.setState({ houseQ: String(e.target.value || "") }),
+        housesOpen: this.state.housesOpen, houses: this.state.housesOpen ? housesList() : [],
         matchPropLabel: mcode ? (matchP ? ("พบ " + matchP.code + " · " + (matchP.title || "-") + " · " + (matchP.rent ? "เช่า ฿" + matchP.price.toLocaleString("en-US") + "/เดือน" : (matchP.price / 1e6) + " ล้าน") + (matchP.incoming ? " · 🕓 เจ้าของเพิ่งส่งฝาก" : "") + " — แสดงลูกค้าที่เข้าข่าย " + visible.length + " ราย เรียงจากตรงที่สุด") : "ไม่พบรหัสนี้ในระบบ") : "",
         onMPrice: (e) => this.setState({ mPrice: e.target.value }), onMZone: (e) => this.setState({ mZone: e.target.value }), onMClear: () => this.setState({ mPrice: "", mZone: "", matchCode: "" }),
       showDevBar: this.state.showDevBar,
