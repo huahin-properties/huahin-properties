@@ -114,19 +114,51 @@
         <input ref="{{ searchRef }}" placeholder="🔍 ค้นหา ชื่อ / เบอร์ / โซน / ข้อความ / ราคา (เช่น 6 ล้าน หรือ หกล้าน)" style="flex:1; min-width:220px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:10px 16px; font-size:13px; font-family:inherit; background:white;" />
       </div>
       <sc-if value="{{ hasPriceHint }}"><div style="font-size:12px; color:oklch(38% 0.09 150); background:oklch(95% 0.04 150); border-radius:8px; padding:7px 12px; margin:-4px 0 12px;">{{ priceHint }}</div></sc-if>
+      <sc-if value="{{ popOpen }}"><div style="position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:200; display:flex; align-items:center; justify-content:center; padding:14px;">
+        <div style="background:white; border-radius:14px; padding:16px; width:100%; max-width:440px; max-height:90vh; overflow:auto;">
+          <div style="font-size:16px; font-weight:700; color:oklch(28% 0.02 60); margin-bottom:2px;">{{ popTitle }}</div>
+          <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:10px;">{{ popNote }}</div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <sc-for list="{{ popRows }}" as="pr" hint-placeholder-count="4">
+              <div style="border:1px solid oklch(88% 0.02 70); border-radius:10px; padding:9px 11px;">
+                <div onClick="{{ pr.onToggle }}" style="display:flex; gap:10px; align-items:center; cursor:pointer;"><div style="font-size:22px; line-height:1;">{{ pr.box }}</div><div style="font-size:13.5px; font-weight:700; color:oklch(28% 0.02 60);">{{ pr.label }}</div></div>
+                <sc-if value="{{ pr.hasChoices }}"><div style="display:flex; gap:6px; margin-top:8px;"><sc-for list="{{ pr.choices }}" as="ch" hint-placeholder-count="3"><div onClick="{{ ch.onPick }}" style="{{ ch.sty }} padding:7px 14px; border-radius:100px; font-size:13px; font-weight:700; cursor:pointer;">{{ ch.t }}</div></sc-for></div></sc-if>
+                <sc-if value="{{ pr.hasInput }}"><input value="{{ pr.value }}" onChange="{{ pr.onInput }}" placeholder="{{ pr.ph }}" style="width:100%; box-sizing:border-box; margin-top:8px; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 10px; font-size:14px; font-family:inherit;" /></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px;">
+            <div onClick="{{ onPopRun }}" style="flex:1; text-align:center; background:oklch(40% 0.13 25); color:white; padding:12px; border-radius:100px; font-size:15px; font-weight:700; cursor:pointer;">🔍 แมตช์</div>
+            <div onClick="{{ onPopCancel }}" style="text-align:center; background:oklch(94% 0.01 70); color:oklch(35% 0.02 60); padding:12px 18px; border-radius:100px; font-size:14px; font-weight:600; cursor:pointer;">ยกเลิก</div>
+          </div>
+        </div>
+      </div></sc-if>
       <sc-if value="{{ housesOpen }}"><div style="background:white; border:1.5px solid oklch(40% 0.13 25); border-radius:10px; padding:10px 12px; margin-bottom:8px;">
         <div style="font-size:12.5px; font-weight:700; color:oklch(30% 0.04 60); margin-bottom:6px;">🏠 บ้านทั้งหมดที่มีในระบบ (บ้านเดี่ยว/ที่ดิน + ยูนิตโครงการ เช่น M36 + บ้านที่เจ้าของเพิ่งส่งฝาก) — กด "🔗 แมตช์ลูกค้า" ที่บ้านหลังไหน รายชื่อลูกค้าที่ต้องการบ้านแบบนี้จะขึ้นใต้บ้านหลังนั้นทันที</div>
         <input value="{{ houseQ }}" onChange="{{ onHouseQ }}" placeholder="ค้นหาบ้าน: รหัส / ชื่อ / โซน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit; margin-bottom:8px;" />
         <div style="display:flex; flex-direction:column; gap:6px; max-height:55vh; overflow:auto;">
           <sc-for list="{{ houses }}" as="h" hint-placeholder-count="4">
             <div style="border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:8px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <div style="flex:1; min-width:170px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">{{ h.code }} · {{ h.title }}</div><div style="font-size:12px; color:oklch(45% 0.02 60); margin-top:2px;">{{ h.line }}</div></div>
+              <div style="flex:1; min-width:170px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">{{ h.label }} · {{ h.title }}</div><div style="font-size:12px; color:oklch(45% 0.02 60); margin-top:2px;">{{ h.line }}</div></div>
               <div onClick="{{ h.onMatch }}" style="background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ h.btn }}</div>
               <sc-if value="{{ h.open }}"><div style="flex-basis:100%; border-top:1px dashed oklch(85% 0.02 70); padding-top:8px; display:flex; flex-direction:column; gap:6px;">
-                <sc-if value="{{ h.noCusts }}"><div style="font-size:12px; color:oklch(45% 0.02 60);">ยังไม่มีลูกค้าที่ต้องการบ้านแบบนี้ในระบบ (เช็ก: ซื้อ/เช่า · โซน · งบ · ห้องนอน)</div></sc-if>
-                <sc-for list="{{ h.custs }}" as="c" hint-placeholder-count="2"><div style="background:oklch(97% 0.02 150); border:1px solid oklch(86% 0.05 150); border-radius:8px; padding:7px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><div style="flex:1; min-width:160px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">👤 {{ c.name }} <span style="color:oklch(38% 0.12 150);">{{ c.pct }}%</span></div><div style="font-size:12px; color:oklch(42% 0.02 60);">ต้องการ: {{ c.want }}</div><div style="font-size:11.5px; color:oklch(38% 0.1 150);">{{ c.reasons }}</div></div><sc-if value="{{ c.hasWa }}"><a href="{{ c.waHref }}" target="_blank" rel="noopener" style="background:oklch(52% 0.15 150); color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none;">💬 WhatsApp</a></sc-if><div onClick="{{ c.onOpen }}" style="background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">เปิดลูกค้า</div></div></sc-for>
-                <sc-if value="{{ h.hasNear }}"><div style="font-size:11.5px; font-weight:700; color:oklch(45% 0.1 70); margin-top:4px;">⚠️ เกือบตรง (พลาดแค่ข้อเดียว)</div></sc-if>
-                <sc-for list="{{ h.nearCusts }}" as="n" hint-placeholder-count="1"><div style="background:oklch(97% 0.03 80); border:1px solid oklch(88% 0.05 80); border-radius:8px; padding:6px 10px;"><div style="font-size:12.5px; font-weight:700;">👤 {{ n.name }}</div><div style="font-size:11.5px; color:oklch(42% 0.02 60);">ต้องการ: {{ n.want }}</div><div style="font-size:11.5px; color:oklch(45% 0.14 30);">{{ n.miss }}</div></div></sc-for>
+                <div style="font-size:12.5px; font-weight:700; color:oklch(30% 0.04 60);">📋 ผลแมตช์ ({{ h.resCount }} ราย) — แตะลูกค้าเพื่อติ๊ก ✅ = เพิ่มบ้านนี้ลงลิงก์ของลูกค้าคนนั้น</div>
+                <sc-if value="{{ h.warn }}"><div style="font-size:11.5px; color:oklch(45% 0.14 30);">{{ h.warn }}</div></sc-if>
+                <sc-if value="{{ h.noCusts }}"><div style="font-size:12px; color:oklch(45% 0.02 60);">ยังไม่มีลูกค้าที่เข้าเกณฑ์นี้ — ลองกด 🔗 แมตช์ใหม่แล้วเอา ✅ บางข้อออก</div></sc-if>
+                <sc-for list="{{ h.custs }}" as="c" hint-placeholder-count="2">
+                  <div onClick="{{ c.onTick }}" style="background:{{ c.bg }}; border:1px solid oklch(86% 0.03 70); border-radius:8px; padding:8px 10px; display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
+                    <div style="font-size:22px; line-height:1;">{{ c.box }}</div>
+                    <div style="flex:1; min-width:0;">
+                      <div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">👤 {{ c.name }} <span style="color:oklch(38% 0.12 150);">{{ c.pctLabel }}</span></div>
+                      <div style="font-size:12px; color:oklch(42% 0.02 60);">ต้องการ: {{ c.want }}</div>
+                      <div style="font-size:11.5px; color:oklch(38% 0.1 150);">{{ c.reasons }}</div>
+                      <sc-if value="{{ c.isNear }}"><div style="font-size:11.5px; color:oklch(45% 0.14 30);">⚠️ เกือบตรง — {{ c.miss }}</div></sc-if>
+                      <sc-if value="{{ c.hasLink }}"><div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"><div onClick="{{ c.onCopy }}" style="background:oklch(40% 0.13 25); color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700;">📋 คัดลอกลิงก์ลูกค้า</div><sc-if value="{{ c.hasWa }}"><a href="{{ c.waHref }}" target="_blank" rel="noopener" onClick="{{ c.stop }}" style="background:oklch(52% 0.15 150); color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; text-decoration:none;">💬 ส่งทาง WhatsApp</a></sc-if></div></sc-if>
+                    </div>
+                    <div onClick="{{ c.onOpen }}" style="flex:none; font-size:12px; font-weight:600; padding:5px 10px; border:1px solid oklch(80% 0.02 70); border-radius:6px; background:white;">เปิดลูกค้า</div>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ h.hasShareMsg }}"><div style="font-size:12px; color:oklch(35% 0.1 150);">{{ h.shareMsg }}</div></sc-if>
               </div></sc-if>
             </div>
           </sc-for>
@@ -178,11 +210,39 @@
                 <sc-if value="{{ r.hasPref }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">📅 วันที่ขอเข้าชม: {{ r.prefLabel }}</div></sc-if>
                 <sc-if value="{{ r.hasProperty }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">สนใจบ้าน: {{ r.propertyLabel }}</div></sc-if>
                 <div style="font-size:11.5px; color:oklch(60% 0.02 60); margin-top:2px;">เข้ามาเมื่อ {{ r.dateLabel }}</div>
-                <sc-if value="{{ r.showMatch }}"><div style="font-size:11.5px; color:oklch(38% 0.1 250); font-weight:700; margin-bottom:4px;">🔗 บ้านที่เข้าข่ายกับลูกค้ารายนี้ ({{ r.matchCount }}) — จากบ้านที่บันทึกในระบบ + บ้านที่เจ้าของเพิ่งส่งฝาก</div></sc-if>
-                <sc-if value="{{ r.hasMatches }}"><div style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px; margin-top:8px;"><sc-for list="{{ r.matches }}" as="m" hint-placeholder-count="3"><div style="border:1px solid oklch(86% 0.03 250); background:oklch(98% 0.01 250); border-radius:8px; padding:8px 10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><div style="flex:1; min-width:180px;"><div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">{{ m.code }} · {{ m.title }}</div><div style="font-size:12px; color:oklch(45% 0.02 60); margin-top:2px;">{{ m.line }}</div><div style="font-size:11.5px; color:oklch(38% 0.1 150); margin-top:2px;">{{ m.reasons }}</div></div><div style="font-size:12.5px; font-weight:800; color:oklch(38% 0.12 150);">{{ m.pct }}%</div><a href="{{ m.href }}" target="_blank" rel="noopener" style="background:white; border:1px solid oklch(80% 0.02 70); color:oklch(30% 0.02 60); padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; text-decoration:none;">เปิดดู</a><div onClick="{{ m.onSent }}" style="background:oklch(40% 0.13 25); color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">{{ m.sentLabel }}</div></div></sc-for></div></sc-if>
-                <sc-if value="{{ r.showMatch }}"><div style="font-size:12px; color:oklch(42% 0.02 60); margin-top:6px;">ลูกค้าต้องการ: <b>{{ r.wantLine }}</b></div></sc-if>
-                <sc-if value="{{ r.noMatches }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px; margin-top:6px;">ตอนนี้ยังไม่มีบ้านที่ตรงครบทุกข้อ (ซื้อ/เช่า · โซน · งบ · ห้องนอน) — ดูบ้านที่ "เกือบตรง" ด้านล่าง หรือกรอกงบ/โซน/ห้องนอนของลูกค้าให้ครบ</div></sc-if>
-                <sc-if value="{{ r.hasNear }}"><div style="font-size:11.5px; font-weight:700; color:oklch(45% 0.1 70); margin:6px 0 4px;">⚠️ บ้านที่เกือบตรง (พลาดแค่ข้อเดียว)</div><div style="display:flex; flex-direction:column; gap:6px; margin-bottom:6px;"><sc-for list="{{ r.nearHouses }}" as="nh" hint-placeholder-count="1"><div style="background:oklch(97% 0.03 80); border:1px solid oklch(88% 0.05 80); border-radius:8px; padding:7px 10px;"><div style="font-size:12.5px; font-weight:700;">{{ nh.code }} · {{ nh.title }}</div><div style="font-size:11.5px; color:oklch(42% 0.02 60);">{{ nh.line }}</div><div style="font-size:11.5px; color:oklch(45% 0.14 30);">{{ nh.miss }}</div></div></sc-for></div></sc-if>
+                <sc-if value="{{ r.showMatch }}"><div style="margin-top:8px;">
+                  <div style="font-size:12px; color:oklch(42% 0.02 60);">ลูกค้าต้องการ: <b>{{ r.wantLine }}</b></div>
+                  <div onClick="{{ r.onOpenPop }}" style="display:inline-block; margin-top:6px; background:oklch(40% 0.13 25); color:white; padding:10px 18px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer;">🔗 แมตช์บ้านให้ลูกค้ารายนี้</div>
+                </div></sc-if>
+                <sc-if value="{{ r.hasResult }}"><div style="margin-top:10px; border:2px solid oklch(40% 0.13 25); border-radius:10px; padding:10px; background:oklch(99% 0.005 80);">
+                  <div style="font-size:12.5px; font-weight:700; color:oklch(30% 0.04 60); margin-bottom:6px;">📋 ผลแมตช์ ({{ r.resCount }} หลัง) · เลือกส่งแล้ว {{ r.selCount }} หลัง — แตะที่บ้านเพื่อติ๊กเลือก</div>
+                  <sc-if value="{{ r.noResult }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">ยังไม่มีบ้านที่เข้าเกณฑ์นี้ — ลองกด 🔗 แมตช์ใหม่แล้วเอา ✅ บางข้อออก (เช่น ไม่สนโซน) หรือเพิ่มงบ</div></sc-if>
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <sc-for list="{{ r.resItems }}" as="m" hint-placeholder-count="3">
+                      <div onClick="{{ m.onTick }}" style="background:{{ m.bg }}; border:1px solid oklch(86% 0.03 70); border-radius:8px; padding:8px 10px; display:flex; gap:10px; align-items:flex-start; cursor:pointer;">
+                        <div style="font-size:22px; line-height:1;">{{ m.box }}</div>
+                        <div style="flex:1; min-width:0;">
+                          <div style="font-size:13px; font-weight:700; color:oklch(28% 0.02 60);">{{ m.label }} · {{ m.title }} <span style="color:oklch(38% 0.12 150);">{{ m.pctLabel }}</span></div>
+                          <div style="font-size:12px; color:oklch(42% 0.02 60);">{{ m.line }}</div>
+                          <div style="font-size:11.5px; color:oklch(38% 0.1 150);">{{ m.reasons }}</div>
+                          <sc-if value="{{ m.isNear }}"><div style="font-size:11.5px; color:oklch(45% 0.14 30);">⚠️ เกือบตรง — {{ m.miss }}</div></sc-if>
+                          <sc-if value="{{ m.warn }}"><div style="font-size:11.5px; color:oklch(45% 0.14 30);">{{ m.warn }}</div></sc-if>
+                        </div>
+                        <a href="{{ m.href }}" target="_blank" rel="noopener" onClick="{{ m.stop }}" style="flex:none; font-size:12px; font-weight:600; padding:5px 10px; border:1px solid oklch(80% 0.02 70); border-radius:6px; background:white; text-decoration:none; color:oklch(30% 0.02 60);">เปิดดู</a>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{ r.hasShare }}"><div style="margin-top:10px; background:oklch(96% 0.03 150); border:1px solid oklch(84% 0.06 150); border-radius:8px; padding:9px 11px;">
+                    <div style="font-size:12px; font-weight:700; color:oklch(32% 0.1 150); margin-bottom:4px;">📤 ลิงก์ของลูกค้ารายนี้ (ลิงก์เดิมตลอด — เพิ่ม/เอาบ้านออกแล้วลูกค้าเห็นตามทันที)</div>
+                    <div style="font-size:12px; word-break:break-all; color:oklch(35% 0.02 60); margin-bottom:6px;">{{ r.shareLink }}</div>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <div onClick="{{ r.onCopyLink }}" style="background:oklch(40% 0.13 25); color:white; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;">📋 คัดลอกลิงก์</div>
+                      <sc-if value="{{ r.hasWaShare }}"><a href="{{ r.shareWa }}" target="_blank" rel="noopener" style="background:oklch(52% 0.15 150); color:white; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:700; text-decoration:none;">💬 ส่งทาง WhatsApp</a></sc-if>
+                      <a href="{{ r.shareLine }}" target="_blank" rel="noopener" style="background:oklch(60% 0.17 148); color:white; padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:700; text-decoration:none;">🟢 ส่งทาง LINE</a>
+                    </div>
+                  </div></sc-if>
+                  <sc-if value="{{ r.hasShareMsg }}"><div style="font-size:12px; margin-top:6px; color:oklch(35% 0.1 150);">{{ r.shareMsg }}</div></sc-if>
+                </div></sc-if>
                 <sc-if value="{{ r.hasMessage }}">
                   <div style="background:oklch(97% 0.008 80); border-radius:6px; padding:9px 11px; margin-top:8px; font-size:12px; color:oklch(40% 0.02 60); line-height:1.6;">💬 {{ r.message }}</div>
                 </sc-if>
@@ -345,7 +405,7 @@ class Component extends DCLogic {
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
-    props: [], projects: [], openHouse: "", matchCode: "", housesOpen: false, houseQ: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
+    props: [], projects: [], pop: null, mres: null, shareMsg: "", openHouse: "", matchCode: "", housesOpen: false, houseQ: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
   };
 
   async componentDidMount() {
@@ -374,7 +434,7 @@ class Component extends DCLogic {
     if (role !== "owner" && role !== "staff" && !verifiedAdmin) { this.setState({ loaded: true, allowed: false, adminRole: role }); return; }
     this.setState({ adminRole: role || (verifiedAdmin ? "owner" : null), allowed: true });
     try { this._ts = await import("./thai-search.js"); } catch (e) { console.warn("thai-search load failed", e); }
-    try { const mc = new URLSearchParams(window.location.search).get("match"); if (mc) this.setState({ openHouse: String(mc).trim(), housesOpen: true }); } catch (e) {}
+    try { const mc = new URLSearchParams(window.location.search).get("match"); if (mc) this._autoMatch = String(mc).trim(); } catch (e) {}
     await this.reload();
   }
 
@@ -385,7 +445,7 @@ class Component extends DCLogic {
       try { props = await this._fb.fetchCollection("properties"); } catch (e) { console.warn("fetch properties for matching failed:", e); }
       let projects = this.state.projects;
       try { const sc = await this._fb.fetchSiteContent(); const hp = await import("./home-projects.js"); projects = hp.loadList(sc && sc.homeProjects); } catch (e) { console.warn("load projects for matching failed:", e); }
-      this.setState({ leads, props, projects, loaded: true });
+      this.setState({ leads, props, projects, loaded: true }, () => { if (this._autoMatch && this._ts) { const c = this._autoMatch; this._autoMatch = ""; const P = this.propPool().find((x) => x.code.toLowerCase() === c.toLowerCase()); if (P) this.runMatch({ kind: "house", id: P.code, uI: true, uZ: true, uB: true, uBd: true }); } });
     } catch (e) {
       console.warn("fetchLeads failed:", e);
       this.setState({ loaded: true, leads: [] });
@@ -678,6 +738,8 @@ class Component extends DCLogic {
   }
 
   // ---- Lead <-> property matching (houses already recorded in the system + houses owners just submitted) ----
+  txt(x) { if (!x) return ""; if (typeof x === "string") return x; if (typeof x === "object") return x.th || x.en || Object.keys(x).map((k) => x[k]).filter((v) => typeof v === "string")[0] || ""; return String(x); }
+
   propPool() {
     const ts = this._ts;
     const out = [];
@@ -686,8 +748,10 @@ class Component extends DCLogic {
       if (["rejected", "expired"].indexOf(p.listingStatus) >= 0) return;
       const incoming = p.source === "owner_submission" && p.listingStatus !== "live";
       if (p.isDraft && !incoming) return;
-      const title = p.title && typeof p.title === "object" ? (p.title.th || p.title.en || "") : (p.title || "");
-      out.push({ code: String(p.id || ""), title, zone: p.zone || "", area: p.area || "", price: Number(p.price) || 0, beds: Number(p.bedrooms) || 0, baths: Number(p.bathrooms) || 0, rent: p.status === "rent", incoming, kind: "บ้านในระบบ", href: "Property Details.dc.html?id=" + encodeURIComponent(p.id) });
+      const rent = p.status === "rent";
+      const code = String(p.id || "");
+      const title = this.txt(p.title) || ["ฝาก", this.txt(p.type), rent ? "เช่า" : "ขาย"].filter(Boolean).join(" ");
+      out.push({ code, label: code.indexOf("own-") === 0 ? ("ฝาก-" + code.slice(-5)) : code, title, zone: this.txt(p.zone), area: this.txt(p.area), price: Number(p.price) || 0, beds: Number(p.bedrooms) || 0, baths: Number(p.bathrooms) || 0, rent, incoming, kind: "บ้านในระบบ", href: "Property Details.dc.html?id=" + encodeURIComponent(p.id) });
     });
     // Units of the featured projects (e.g. M36) are houses for sale too
     (this.state.projects || []).forEach((pr) => {
@@ -697,50 +761,109 @@ class Component extends DCLogic {
         let price = 0; const str = String(u.price || "");
         if (ts) { const a = ts.pullAmounts(str).list; if (a.length) price = a[0]; }
         if (!price) { const d = Number(str.replace(/[^0-9.]/g, "")); price = d >= 10000 ? d : (d > 0 && d < 1000 ? d * 1e6 : 0); }
-        out.push({ code: String(u.code).trim(), title: [pr.name, u.type].filter(Boolean).join(" · "), zone: pr.locationTh || pr.locationEn || "", area: pr.name || "", price, beds: parseInt(u.beds, 10) || 0, baths: parseInt(u.baths, 10) || 0, rent: false, incoming: false, reserved: u.status === "reserved", kind: "โครงการ " + (pr.name || ""), href: "Project%20Detail.dc.html?id=" + encodeURIComponent(pr.id) });
+        out.push({ code: String(u.code).trim(), label: String(u.code).trim(), title: [pr.name, u.type].filter(Boolean).join(" · "), zone: pr.locationTh || pr.locationEn || "", area: pr.name || "", price, beds: parseInt(u.beds, 10) || 0, baths: parseInt(u.baths, 10) || 0, rent: false, incoming: false, reserved: u.status === "reserved", kind: "โครงการ " + (pr.name || ""), href: "Project%20Detail.dc.html?id=" + encodeURIComponent(pr.id) });
       });
     });
     return out;
   }
 
   money(P) { return P.rent ? ("฿" + P.price.toLocaleString("en-US") + "/เดือน") : (P.price >= 1e6 ? (Math.round(P.price / 1e5) / 10) + " ล้านบาท" : (P.price ? P.price.toLocaleString("en-US") + " บาท" : "ไม่ระบุราคา")); }
-  houseLine(P) { return [P.zone || P.area, this.money(P), P.beds ? (P.beds + " นอน") : "", P.baths ? (P.baths + " น้ำ") : "", P.rent ? "เช่า" : "ขาย", P.reserved ? "จองแล้ว" : "", P.incoming ? "🕓 เจ้าของเพิ่งส่งฝาก (ยังไม่เปิดขาย)" : "", P.kind].filter(Boolean).join(" · "); }
+  houseLine(P) { return [P.zone || P.area || "ไม่ระบุโซน", this.money(P), P.beds ? (P.beds + " นอน") : "", P.baths ? (P.baths + " น้ำ") : "", P.rent ? "เช่า" : "ขาย", P.reserved ? "จองแล้ว" : "", P.incoming ? "🕓 เจ้าของเพิ่งส่งฝาก (ยังไม่เปิดขาย)" : "", P.kind].filter(Boolean).join(" · "); }
   wantLine(l) {
     const t = [l.want, l.message, l.purpose].filter(Boolean).join(" ");
     const intent = /เช่า|rent/i.test(t.replace(/ปล่อยเช่า|ให้เช่า/g, "")) ? "เช่า" : (/ซื้อ|ลงทุน|buy|invest|อยู่เอง/i.test(t) ? "ซื้อ" : "");
     return [intent, l.zone, l.budgetMax ? ("งบไม่เกิน " + (Math.round(l.budgetMax / 1e5) / 10) + " ล้าน") : (l.budget || ""), l.beds ? (l.beds + " นอน") : "", l.purpose].filter(Boolean).join(" · ") || "ยังไม่ได้ระบุความต้องการ";
   }
 
-  // Check one lead against one house. fails[] = what does not fit; a house "matches" when nothing fails, "near" when exactly one thing fails.
-  evalMatch(l, P) {
+  // Check one lead against one house. o.use = which rules to apply, o.ov = values that replace the lead's own.
+  // fails[] = what does not fit; a house "matches" when nothing fails, "near" when exactly one thing fails.
+  evalMatch(l, P, o) {
     const ts = this._ts; if (!ts) return null;
+    o = o || {}; const use = Object.assign({ intent: true, zone: true, budget: true, beds: true }, o.use || {}); const ov = o.ov || {};
     const text = [l.want, l.message, l.purpose, l.budget, l.zone, l.features, l.timeline, (l.callHistory || []).map((h) => h.text).join(" ")].filter(Boolean).join(" ");
-    const intent = /เช่า|rent/i.test(text.replace(/ปล่อยเช่า|ให้เช่า/g, "")) ? "rent" : (/ซื้อ|ลงทุน|buy|invest|อยู่เอง/i.test(text) ? "buy" : "");
-    if ((intent === "rent" && !P.rent) || (intent === "buy" && P.rent)) return { hard: true };
-    const fails = [], oks = []; let score = 0;
-    let budget = l.budgetMax > 0 ? l.budgetMax : 0;
-    if (!budget) { const a = ts.pullAmounts([l.budget, l.want, l.message].filter(Boolean).join(" ")).list; if (a.length) budget = Math.max(...a); }
-    if (!budget || !P.price) { score += 15; oks.push("💰 ยังไม่รู้งบ/ราคา"); }
-    else if (P.price <= budget) { score += 40; oks.push("💰 ในงบ"); }
-    else if (P.price <= budget * 1.15) { score += 25; oks.push("💰 เกินงบไม่เกิน 15%"); }
-    else if (P.price <= budget * 1.3) { score += 10; oks.push("💰 เกินงบไม่เกิน 30%"); }
-    else fails.push("💰 ราคา " + this.money(P) + " เกินงบลูกค้า (" + (budget >= 1e6 ? (Math.round(budget / 1e5) / 10) + " ล้าน" : budget.toLocaleString("en-US")) + ")");
-    const zterms = ts.norm(String(l.zone || "").replace(/[,;/|()]+/g, " ")).split(" ").filter((w) => w.length >= 2);
-    if (!zterms.length) score += 12;
-    else {
-      const hs = ts.hsOf([P.zone, P.area, P.title, P.code].join(" ")); let best = 99;
-      zterms.forEach((t) => { const r = ts.termTier(t, hs); if (r < best) best = r; });
-      if (best === 99) fails.push("📍 คนละโซน (ลูกค้าอยากได้ " + l.zone + " / บ้านอยู่ " + (P.zone || P.area || "ไม่ระบุ") + ")");
-      else { score += [35, 30, 25, 18][best]; oks.push("📍 โซนตรง"); }
+    const intent = ov.intent !== undefined ? ov.intent : (/เช่า|rent/i.test(text.replace(/ปล่อยเช่า|ให้เช่า/g, "")) ? "rent" : (/ซื้อ|ลงทุน|buy|invest|อยู่เอง/i.test(text) ? "buy" : ""));
+    if (use.intent && ((intent === "rent" && !P.rent) || (intent === "buy" && P.rent))) return { hard: true };
+    const fails = [], oks = []; let score = 0, max = 0, known = 0;
+    if (use.budget) {
+      max += 40;
+      let budget = ov.budget !== undefined ? ov.budget : (l.budgetMax > 0 ? l.budgetMax : 0);
+      if (ov.budget === undefined && !budget) { const a = ts.pullAmounts([l.budget, l.want, l.message].filter(Boolean).join(" ")).list; if (a.length) budget = Math.max(...a); }
+      if (!P.price) { score += 20; oks.push("💰 ยังไม่ทราบราคาบ้าน"); }
+      else if (!budget) { score += 20; oks.push("💰 ยังไม่ทราบงบลูกค้า"); }
+      else if (P.price <= budget) { score += 40; known++; oks.push("💰 ในงบ"); }
+      else if (P.price <= budget * 1.15) { score += 25; oks.push("💰 เกินงบไม่เกิน 15%"); }
+      else if (P.price <= budget * 1.3) { score += 10; oks.push("💰 เกินงบไม่เกิน 30%"); }
+      else fails.push("💰 ราคา " + this.money(P) + " เกินงบลูกค้า (" + (budget >= 1e6 ? (Math.round(budget / 1e5) / 10) + " ล้าน" : budget.toLocaleString("en-US")) + ")");
     }
-    const lb = parseInt(l.beds, 10) || (() => { const m = /([0-9]+)\s*ห้องนอน/.exec(ts.canonQty(text)); return m ? +m[1] : 0; })();
-    if (!lb || !P.beds) score += 6;
-    else if (P.beds === lb) { score += 15; oks.push("🛏 " + lb + " นอนตรง"); }
-    else if (P.beds > lb) { score += 12; oks.push("🛏 " + P.beds + " นอน (มากกว่าที่ขอ)"); }
-    else if (P.beds === lb - 1) { score += 6; oks.push("🛏 น้อยกว่า 1 ห้อง"); }
-    else fails.push("🛏 ห้องนอน " + P.beds + " น้อยกว่าที่ลูกค้าขอ (" + lb + ")");
-    return { hard: false, fails, pct: Math.round(score / 90 * 100), reasons: oks.join(" · ") };
+    if (use.zone) {
+      max += 35;
+      const zoneTxt = ov.zone !== undefined ? ov.zone : l.zone;
+      const zterms = ts.norm(String(zoneTxt || "").replace(/[,;/|()]+/g, " ")).split(" ").filter((w) => w.length >= 2);
+      if (!zterms.length) { score += 15; oks.push("📍 ไม่ได้ระบุโซน"); }
+      else if (!(P.zone || P.area)) { score += 15; oks.push("📍 ยังไม่ทราบโซนของบ้าน"); }
+      else {
+        const hs = ts.hsOf([P.zone, P.area, P.title, P.code].join(" ")); let best = 99;
+        zterms.forEach((t) => { const r = ts.termTier(t, hs); if (r < best) best = r; });
+        if (best === 99) fails.push("📍 คนละโซน (ลูกค้าอยากได้ " + zoneTxt + " / บ้านอยู่ " + (P.zone || P.area) + ")");
+        else { score += [35, 30, 25, 18][best]; known++; oks.push("📍 โซนตรง"); }
+      }
+    }
+    if (use.beds) {
+      max += 15;
+      const lb = ov.beds !== undefined ? ov.beds : (parseInt(l.beds, 10) || (() => { const m = /([0-9]+)\s*ห้องนอน/.exec(ts.canonQty(text)); return m ? +m[1] : 0; })());
+      if (!lb) { score += 8; oks.push("🛏 ไม่ได้ระบุห้องนอน"); }
+      else if (!P.beds) { score += 8; oks.push("🛏 ยังไม่ทราบห้องนอนของบ้าน"); }
+      else if (P.beds === lb) { score += 15; known++; oks.push("🛏 " + lb + " นอนตรง"); }
+      else if (P.beds > lb) { score += 12; oks.push("🛏 " + P.beds + " นอน (มากกว่าที่ขอ)"); }
+      else if (P.beds === lb - 1) { score += 6; oks.push("🛏 น้อยกว่า 1 ห้อง"); }
+      else fails.push("🛏 ห้องนอน " + P.beds + " น้อยกว่าที่ลูกค้าขอ (" + lb + ")");
+    }
+    return { hard: false, fails, known, pct: max ? Math.round(score / max * 100) : 100, reasons: oks.join(" · ") };
   }
+
+  // ---------- popup + results (same flow for both sides) ----------
+  leadBudgetNum(l) { const ts = this._ts; if (l.budgetMax > 0) return l.budgetMax; if (!ts) return 0; const a = ts.pullAmounts([l.budget, l.want, l.message].filter(Boolean).join(" ")).list; return a.length ? Math.max(...a) : 0; }
+  openPopLead(l) {
+    const t = [l.want, l.message, l.purpose, l.budget, l.zone].filter(Boolean).join(" ").replace(/ปล่อยเช่า|ให้เช่า/g, "");
+    const intent = /เช่า|rent/i.test(t) ? "rent" : (/ซื้อ|ลงทุน|buy|invest|อยู่เอง/i.test(t) ? "buy" : "any");
+    const b = this.leadBudgetNum(l);
+    this.setState({ openId: l.id, pop: { kind: "lead", id: l.id, intent, zone: l.zone || "", budget: b ? (b >= 1e6 ? (Math.round(b / 1e5) / 10) + " ล้าน" : String(b)) : "", beds: l.beds ? String(l.beds) : "", uI: true, uZ: true, uB: true, uBd: true } });
+  }
+  openPopHouse(P) { this.setState({ pop: { kind: "house", id: P.code, uI: true, uZ: true, uB: true, uBd: true } }); }
+  runMatch(popIn) {
+    const pop = popIn || this.state.pop; const ts = this._ts; if (!pop || !ts) return;
+    const pool = this.propPool(); const use = { intent: pop.uI, zone: pop.uZ, budget: pop.uB, beds: pop.uBd };
+    const items = [];
+    if (pop.kind === "lead") {
+      const l = this.state.leads.find((x) => x.id === pop.id); if (!l) return;
+      const am = ts.pullAmounts(String(pop.budget || "")).list;
+      const ov = { intent: pop.intent === "any" ? "" : pop.intent, zone: pop.zone, beds: parseInt(pop.beds, 10) || 0, budget: am.length ? Math.max(...am) : (Number(String(pop.budget || "").replace(/[^0-9]/g, "")) || 0) };
+      pool.forEach((P) => { const e = this.evalMatch(l, P, { use, ov }); if (!e || e.hard) return; if (e.fails.length === 0) { if (e.pct >= 40 && e.known >= 1) items.push({ P, pct: e.pct, reasons: e.reasons, near: false }); } else if (e.fails.length === 1) items.push({ P, pct: e.pct, reasons: e.reasons, near: true, miss: e.fails[0] }); });
+      items.sort((a, b) => (a.near - b.near) || (b.pct - a.pct));
+      this.setState({ mres: { kind: "lead", id: l.id, items: items.slice(0, 30) }, pop: null, openId: l.id, shareMsg: "" });
+    } else {
+      const P = pool.find((x) => x.code === pop.id); if (!P) return;
+      this.state.leads.filter((l) => ["won", "lost"].indexOf(l.leadStatus || "new") < 0).forEach((l) => { const e = this.evalMatch(l, P, { use }); if (!e || e.hard) return; if (e.fails.length === 0) { if (e.pct >= 40 && e.known >= 1) items.push({ l, pct: e.pct, reasons: e.reasons, near: false }); } else if (e.fails.length === 1) items.push({ l, pct: e.pct, reasons: e.reasons, near: true, miss: e.fails[0] }); });
+      items.sort((a, b) => (a.near - b.near) || (b.pct - a.pct));
+      this.setState({ mres: { kind: "house", id: P.code, items: items.slice(0, 30) }, pop: null, housesOpen: true, openHouse: P.code, shareMsg: "" });
+    }
+  }
+  newToken() { const a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); return Array.from(a).map((b) => b.toString(36).padStart(2, "0")).join("").slice(0, 20); }
+  shareUrl(l) { if (!l || !l.shareToken) return ""; try { return new URL("Shared Houses.dc.html", window.location.href).href.split("?")[0] + "?s=" + l.shareToken; } catch (e) { return ""; } }
+  async toggleShare(l, code) {
+    const cur = (l.shareCodes || []).slice(); const on = cur.indexOf(code) >= 0;
+    const codes = on ? cur.filter((c) => c !== code) : [...cur, code];
+    const token = l.shareToken || this.newToken();
+    const patch = { shareCodes: codes, shareToken: token };
+    if (!on && !(l.sentProps || []).some((x) => x.code === code)) patch.sentProps = [...(l.sentProps || []), { code, at: Date.now() }];
+    const before = { shareCodes: l.shareCodes, shareToken: l.shareToken, sentProps: l.sentProps };
+    this.setState((s) => ({ leads: s.leads.map((x) => (x.id === l.id ? { ...x, ...patch } : x)), shareMsg: "" }));
+    try { await this.writeLead(l.id, patch); }
+    catch (e) { this.setState((s) => ({ leads: s.leads.map((x) => (x.id === l.id ? { ...x, ...before } : x)) })); this.writeFailed("บันทึกบ้านที่เลือกส่ง", e); return; }
+    try { await this._fb.setDoc("siteContent", "share-" + token, { kind: "shareList", codes, updatedAt: Date.now() }); this.setState({ shareMsg: on ? "✅ เอาออกจากลิงก์แล้ว" : "✅ เพิ่มลงลิงก์แล้ว — ลูกค้าเปิดลิงก์เดิมจะเห็นทันที" }); }
+    catch (e) { this.setState({ shareMsg: "⚠️ บันทึกลิงก์ไม่สำเร็จ (ต้องล็อกอินด้วยบัญชีเจ้าของ) — " + ((e && (e.code || e.message)) || "") }); }
+  }
+  async copyText(t) { try { await navigator.clipboard.writeText(t); this.setState({ shareMsg: "📋 คัดลอกลิงก์แล้ว — วางส่งให้ลูกค้าได้เลย" }); } catch (e) { try { window.prompt("คัดลอกลิงก์นี้", t); } catch (e2) {} this.setState({ shareMsg: "คัดลอกเอง: " + t }); } }
 
   scoreMatch(l, P) { const e = this.evalMatch(l, P); return (!e || e.hard || e.fails.length) ? null : { pct: e.pct, reasons: e.reasons }; }
 
@@ -883,13 +1006,12 @@ class Component extends DCLogic {
       return arr.slice(0, 40).map(({ P }) => {
         const key = [P.code, P.price, P.beds, act.length, this.state.leads.length].join("~");
         if (this._hm[key] === undefined) this._hm[key] = act.filter((l) => { const m = this.scoreMatch(l, P); return m && m.pct >= 50; }).length;
-        const open = want && P.code.toLowerCase() === want;
-        const cu = open ? this.custsFor(P) : { full: [], near: [] };
-        return { code: P.code, title: P.title || "-", leadCount: this._hm[key], line: this.houseLine(P), open, btn: open ? "✖ ซ่อนรายชื่อ" : "🔗 แมตช์ลูกค้า (" + this._hm[key] + ")",
-          custs: cu.full.map((x) => ({ name: x.l.name || "ไม่ระบุชื่อ", want: this.wantLine(x.l), pct: x.pct, reasons: x.reasons, hasWa: !!waDigits(x.l), waHref: "https://wa.me/" + waDigits(x.l), contact: x.l.phone || x.l.whatsapp || x.l.line || "", onOpen: () => { this.setState({ openId: x.l.id, housesOpen: false }); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e13) {} }, 80); } })),
-          hasCusts: cu.full.length > 0, noCusts: open && cu.full.length === 0,
-          nearCusts: cu.near.map((x) => ({ name: x.l.name || "ไม่ระบุชื่อ", want: this.wantLine(x.l), miss: x.miss })), hasNear: cu.near.length > 0,
-          onMatch: () => this.setState((s5) => ({ openHouse: s5.openHouse && s5.openHouse.toLowerCase() === P.code.toLowerCase() ? "" : P.code })) };
+        const mr = this.state.mres; const open = !!(mr && mr.kind === "house" && mr.id === P.code);
+        const itms = open ? mr.items : [];
+        const mk = (x) => { const l = this.state.leads.find((z) => z.id === x.l.id) || x.l; const on = (l.shareCodes || []).indexOf(P.code) >= 0; return { name: l.name || "ไม่ระบุชื่อ", want: this.wantLine(l), pctLabel: x.pct + "%", reasons: x.reasons || "", miss: x.miss || "", isNear: !!x.near, box: on ? "✅" : "⬜", bg: on ? "oklch(94% 0.06 150)" : (x.near ? "oklch(97% 0.03 80)" : "white"), onTick: () => this.toggleShare(l, P.code), onOpen: (e8) => { try { e8.stopPropagation(); } catch (e9) {} this.setState({ openId: l.id, housesOpen: false }); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e13) {} }, 80); }, hasLink: on && !!l.shareToken, linkUrl: this.shareUrl(l), onCopy: (e8) => { try { e8.stopPropagation(); } catch (e9) {} this.copyText(this.shareUrl(l)); }, hasWa: !!waDigits(l), waHref: "https://wa.me/" + waDigits(l) + "?text=" + encodeURIComponent("ส่งบ้านที่ตรงกับที่คุณสนใจให้ดูนะคะ 🏡 " + this.shareUrl(l)), stop: (e8) => { try { e8.stopPropagation(); } catch (e9) {} } }; };
+        return { code: P.code, label: P.label || P.code, title: P.title || "-", line: this.houseLine(P), open, btn: "🔗 แมตช์ลูกค้า (" + this._hm[key] + ")", warn: P.incoming ? "⚠️ บ้านนี้เจ้าของเพิ่งส่งฝาก ยังไม่เปิดขาย ลูกค้าจะยังไม่เห็นในลิงก์จนกว่าจะอนุมัติ" : "",
+          custs: itms.map(mk), hasCusts: itms.length > 0, noCusts: open && itms.length === 0, resCount: itms.length, shareMsg: this.state.shareMsg, hasShareMsg: open && !!this.state.shareMsg,
+          onMatch: () => this.openPopHouse(P) };
       });
     };
     const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
@@ -995,16 +1117,19 @@ class Component extends DCLogic {
         onToggleChat: () => this.setState((s2) => ({ openChatId: s2.openChatId === l.id ? "" : l.id })),
         id: l.id,
         showMatch: !!this._ts && pool.length > 0,
-        matches: (this.state.openId === l.id && this._ts) ? this.matchesFor(l, pool).map((x) => ({
-          code: x.P.code, title: x.P.title || "-", pct: x.pct, reasons: x.reasons,
-          line: this.houseLine(x.P),
-          href: x.P.href,
-          sentLabel: (l.sentProps || []).some((z) => z.code === x.P.code) ? "✓ ส่งแล้ว" : "➕ ส่งให้ลูกค้าแล้ว",
-          onSent: () => this.addSentCode(l, x.P.code),
-        })) : [],
-        wantLine: this.wantLine(l), nearHouses: (this.state.openId === l.id && this._ts) ? this.matchesBoth(l, pool).near.map((x) => ({ code: x.P.code, title: x.P.title || "-", line: this.houseLine(x.P), miss: x.miss, href: x.P.href })) : [],
-        hasNear: this.state.openId === l.id && !!this._ts && this.matchesBoth(l, pool).near.length > 0,
-        hasMatches: this.state.openId === l.id && !!this._ts && this.matchesFor(l, pool).length > 0, noMatches: this.state.openId === l.id && !!this._ts && pool.length > 0 && this.matchesFor(l, pool).length === 0,
+        wantLine: this.wantLine(l), onOpenPop: () => this.openPopLead(l),
+        ...(() => {
+          const mr = this.state.mres; const mine = !!(mr && mr.kind === "lead" && mr.id === l.id);
+          const sel = l.shareCodes || []; const seen = {};
+          const rowOf = (x) => { const P = x.P; const on = sel.indexOf(P.code) >= 0; seen[P.code] = 1; return { label: P.label || P.code, title: P.title || "-", pctLabel: x.pct != null ? (x.pct + "%") : "", line: this.houseLine(P), reasons: x.reasons || "", miss: x.miss || "", isNear: !!x.near, warn: P.incoming ? "⚠️ เจ้าของเพิ่งส่งฝาก ยังไม่เปิดขาย — ลูกค้าจะยังไม่เห็นในลิงก์จนกว่าอนุมัติ" : "", box: on ? "✅" : "⬜", bg: on ? "oklch(94% 0.06 150)" : (x.near ? "oklch(97% 0.03 80)" : "white"), href: P.href, stop: (e8) => { try { e8.stopPropagation(); } catch (e9) {} }, onTick: () => this.toggleShare(l, P.code) }; };
+          const rows = mine ? mr.items.map(rowOf) : [];
+          const extra = sel.filter((c) => !seen[c]).map((c) => { const P = pool.find((z) => z.code === c) || { code: c, label: c, title: "(บ้านที่เลือกไว้ก่อนหน้า)", zone: "", area: "", price: 0, beds: 0, baths: 0, rent: false, href: "Property Details.dc.html?id=" + encodeURIComponent(c), kind: "" }; return rowOf({ P, pct: null, reasons: "เลือกไว้ก่อนหน้า" }); });
+          const url = this.shareUrl(l);
+          return { resItems: [...rows, ...extra], hasResult: this.state.openId === l.id && (mine || sel.length > 0), noResult: this.state.openId === l.id && mine && mr.items.length === 0, resCount: rows.length, selCount: sel.length,
+            hasShare: !!url && sel.length > 0, shareLink: url, shareMsg: this.state.shareMsg, hasShareMsg: this.state.openId === l.id && !!this.state.shareMsg,
+            onCopyLink: () => this.copyText(url), shareWa: "https://wa.me/" + waDigits(l) + "?text=" + encodeURIComponent("ส่งบ้านที่คัดให้ตามที่คุณสนใจค่ะ 🏡 " + url), hasWaShare: !!waDigits(l),
+            shareLine: "https://line.me/R/msg/text/?" + encodeURIComponent("ส่งบ้านที่คัดให้ตามที่คุณสนใจค่ะ 🏡 " + url) };
+        })(),
         matchCount: (this._ts && pool.length) ? this.matchesFor(l, pool).length : 0,
         tMatch: ((this._ts && pool.length) ? (this.matchesFor(l, pool).length ? ("🔗 " + this.matchesFor(l, pool).length) : "-") : "-"),
         tCode: l.leadCode || "-", tBudget: l.budgetMax ? (Math.round(l.budgetMax / 1e5) / 10) + " ล." : "-", tBeds: l.beds || "-", tZone: l.zone || "-", tPurpose: l.purpose || "-",
@@ -1016,7 +1141,7 @@ class Component extends DCLogic {
         cSummary: [l.leadCode, l.zone && ("📍" + l.zone), l.budgetMax && ("💰≤" + (Math.round(l.budgetMax / 1e5) / 10) + "ล."), l.beds && ("🛏" + l.beds), l.purpose && ("🎯" + l.purpose), l.ownership, l.residence && ("🌏" + l.residence), l.finance && ("🏦" + l.finance)].filter(Boolean).join(" · ") || (l.message ? String(l.message).slice(0, 80) : "ยังไม่มีรายละเอียด"),
         onOpen: () => { this.setState((s9) => ({ openId: s9.openId === l.id ? "" : l.id })); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e9) {} }, 80); },
         stop: (e9) => { try { e9.stopPropagation(); } catch (e10) {} },
-        onMatchBtn: (e9) => { try { e9.stopPropagation(); } catch (e10) {} this.setState({ openId: l.id }); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e11) {} }, 80); },
+        onMatchBtn: (e9) => { try { e9.stopPropagation(); } catch (e10) {} this.openPopLead(l); setTimeout(() => { try { const el = document.getElementById("lead-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e11) {} }, 80); },
         chips: [l.leadCode && ("🆔 " + l.leadCode), l.zone && ("📍 " + l.zone), l.budgetMax && ("💰 ไม่เกิน " + (l.budgetMax / 1000000) + " ล้าน"), l.beds && ("🛏 " + l.beds + " นอน"), l.purpose && ("🎯 " + l.purpose), l.ownership && ("🏷 " + l.ownership), l.residence && ("🌏 " + l.residence), l.finance && ("🏦 " + l.finance), l.channel && ("📲 " + l.channel)].filter(Boolean).map((t) => ({ t })),
         hasChips: !!(l.leadCode || l.zone || l.budgetMax || l.purpose || l.ownership || l.residence || l.finance || l.channel || l.beds),
         hasFollow: !!l.nextFollowUp,
@@ -1104,7 +1229,26 @@ class Component extends DCLogic {
       hasOpen: !!this.state.openId && rows.some((r) => r.id === this.state.openId), openName: (rows.find((r) => r.id === this.state.openId) || {}).name || "", onCloseOpen: () => this.setState({ openId: "" }),
       cardRows: rows.filter((r) => r.id === this.state.openId),
       hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef, priceHint, hasPriceHint: !!priceHint,
-      mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, matchCode: this.state.matchCode, onMatchCode: (e) => this.setState({ openHouse: String(e.target.value || "").trim(), matchCode: String(e.target.value || "").trim(), housesOpen: !!String(e.target.value || "").trim() }),
+      mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, matchCode: this.state.matchCode, onMatchCode: (e) => { const c = String(e.target.value || "").trim(); this.setState({ matchCode: c }); const P = c ? this.propPool().find((x) => x.code.toLowerCase() === c.toLowerCase() || (x.label || "").toLowerCase() === c.toLowerCase()) : null; if (P) this.runMatch({ kind: "house", id: P.code, uI: true, uZ: true, uB: true, uBd: true }); },
+        ...(() => {
+          const pop = this.state.pop; if (!pop) return { popOpen: false, popRows: [], popTitle: "", popNote: "" };
+          const set = (patch) => this.setState((s7) => ({ pop: { ...s7.pop, ...patch } }));
+          const rows = [];
+          if (pop.kind === "lead") {
+            rows.push({ key: "i", label: "ซื้อ / เช่า", on: pop.uI, box: pop.uI ? "✅" : "⬜", onToggle: () => set({ uI: !pop.uI }), hasInput: false, hasChoices: true, choices: [["buy", "ซื้อ"], ["rent", "เช่า"], ["any", "ไม่ระบุ"]].map((c) => ({ t: c[1], sty: pop.intent === c[0] ? "background:oklch(40% 0.13 25); color:white;" : "background:oklch(94% 0.01 70); color:oklch(35% 0.02 60);", onPick: () => set({ intent: c[0] }) })) });
+            rows.push({ key: "z", label: "โซน / ทำเล", on: pop.uZ, box: pop.uZ ? "✅" : "⬜", onToggle: () => set({ uZ: !pop.uZ }), hasInput: true, value: pop.zone, ph: "เช่น Black Mountain, หัวหิน", onInput: (e) => set({ zone: e.target.value }), hasChoices: false, choices: [] });
+            rows.push({ key: "b", label: "งบสูงสุด", on: pop.uB, box: pop.uB ? "✅" : "⬜", onToggle: () => set({ uB: !pop.uB }), hasInput: true, value: pop.budget, ph: "เช่น 6 ล้าน / หกล้านห้า / 30000", onInput: (e) => set({ budget: e.target.value }), hasChoices: false, choices: [] });
+            rows.push({ key: "n", label: "ห้องนอนอย่างน้อย", on: pop.uBd, box: pop.uBd ? "✅" : "⬜", onToggle: () => set({ uBd: !pop.uBd }), hasInput: true, value: pop.beds, ph: "เช่น 3", onInput: (e) => set({ beds: e.target.value }), hasChoices: false, choices: [] });
+          } else {
+            const P = pool.find((x) => x.code === pop.id) || {};
+            const R = (key, label, on, note, fn) => rows.push({ key, label: label + ": " + note, on, box: on ? "✅" : "⬜", onToggle: fn, hasInput: false, hasChoices: false, choices: [] });
+            R("i", "ซื้อ/เช่า", pop.uI, P.rent ? "เช่า (หาเฉพาะลูกค้าที่หาเช่า)" : "ขาย (หาเฉพาะลูกค้าที่หาซื้อ)", () => set({ uI: !pop.uI }));
+            R("z", "โซน", pop.uZ, (P.zone || P.area || "ยังไม่ระบุ"), () => set({ uZ: !pop.uZ }));
+            R("b", "ราคา", pop.uB, this.money(P) + " (ลูกค้าต้องมีงบไม่ต่ำกว่านี้)", () => set({ uB: !pop.uB }));
+            R("n", "ห้องนอน", pop.uBd, P.beds ? (P.beds + " ห้อง (ลูกค้าไม่ได้ขอมากกว่านี้)") : "ยังไม่ระบุ", () => set({ uBd: !pop.uBd }));
+          }
+          return { popOpen: true, popRows: rows, popTitle: pop.kind === "lead" ? "🔗 แมตช์บ้านให้ลูกค้า" : "🔗 แมตช์ลูกค้าให้บ้าน", popNote: "ติ๊ก ✅ = ใช้ข้อนั้นตรวจ · เอาออก ⬜ = ไม่สนข้อนั้น", onPopRun: () => this.runMatch(), onPopCancel: () => this.setState({ pop: null }) };
+        })(),
         housesLabel: "🏠 แมตช์จากบ้าน (" + pool.length + ")", onToggleHouses: () => this.setState((s6) => ({ housesOpen: !s6.housesOpen })), houseQ: this.state.houseQ, onHouseQ: (e) => this.setState({ houseQ: String(e.target.value || "") }),
         housesOpen: this.state.housesOpen, houses: this.state.housesOpen ? housesList() : [],
         matchPropLabel: mcode ? (matchP ? ("พบ " + matchP.code + " — ดูรายชื่อลูกค้าที่เข้าข่ายในกล่อง 🏠 ด้านบน") : "ไม่พบรหัสนี้ในระบบ") : "",

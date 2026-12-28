@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <script src="./version-badge.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>บ้านที่คัดให้คุณ — huahin.properties</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style> body { margin:0; background:oklch(96% 0.012 85); font-family:'Sarabun',sans-serif; } a { color: inherit; } </style>
+</helmet>
+
+<div style="min-height:100vh;">
+  <div style="background:oklch(22% 0.02 60); padding:12px 16px; display:flex; align-items:center; gap:12px;">
+    <img src="logo.png" alt="huahin.properties" style="height:38px; width:38px; border-radius:50%; object-fit:contain;" />
+    <div style="font-family:'Playfair Display',serif; font-size:clamp(16px,4.5vw,20px); color:oklch(97% 0.01 80);">huahin . properties</div>
+  </div>
+  <div style="max-width:720px; margin:0 auto; padding:18px 14px 40px;">
+    <div style="font-family:'Playfair Display',serif; font-size:clamp(20px,5.5vw,28px); color:oklch(25% 0.03 40); margin-bottom:4px;">🏡 บ้านที่เราคัดให้คุณ</div>
+    <div style="font-size:13px; color:oklch(50% 0.02 60); margin-bottom:16px;">เลือกจากความต้องการที่คุณแจ้งไว้ · ลิงก์นี้อัปเดตเองเมื่อมีบ้านใหม่ที่ตรงใจ — เปิดดูได้ทุกเมื่อ</div>
+
+    <sc-if value="{{ loading }}"><div style="padding:30px; text-align:center; color:oklch(50% 0.02 60);">กำลังโหลด…</div></sc-if>
+    <sc-if value="{{ notFound }}"><div style="background:white; border-radius:10px; padding:24px; text-align:center; color:oklch(45% 0.02 60);">ไม่พบลิงก์นี้ หรือลิงก์ไม่ถูกต้อง<br>กรุณาติดต่อเจ้าหน้าที่ที่ส่งลิงก์ให้คุณ</div></sc-if>
+    <sc-if value="{{ empty }}"><div style="background:white; border-radius:10px; padding:24px; text-align:center; color:oklch(45% 0.02 60);">ตอนนี้ยังไม่มีบ้านในลิงก์นี้ — เจ้าหน้าที่กำลังคัดบ้านให้คุณอยู่ค่ะ</div></sc-if>
+
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <sc-for list="{{ cards }}" as="c" hint-placeholder-count="2">
+        <a href="{{ c.href }}" style="display:block; background:white; border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; box-shadow:0 10px 30px -20px rgba(40,20,10,0.35);">
+          <sc-if value="{{ c.hasPhoto }}"><div style="{{ c.photoStyle }}"></div></sc-if>
+          <div style="padding:12px 14px 14px;">
+            <div style="font-size:11.5px; font-weight:700; color:oklch(40% 0.13 25); letter-spacing:0.04em;">{{ c.badge }}</div>
+            <div style="font-size:17px; font-weight:700; color:oklch(25% 0.03 40); margin-top:2px;">{{ c.title }}</div>
+            <div style="font-size:13px; color:oklch(45% 0.02 60); margin-top:3px;">{{ c.line }}</div>
+            <div style="font-size:19px; font-weight:700; color:oklch(38% 0.13 25); margin-top:8px;">{{ c.price }}</div>
+            <div style="display:inline-block; margin-top:10px; background:oklch(40% 0.13 25); color:white; padding:9px 18px; border-radius:100px; font-size:13.5px; font-weight:700;">ดูรายละเอียด →</div>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+    <sc-if value="{{ hasContact }}"><div style="margin-top:20px; font-size:13px; color:oklch(45% 0.02 60); text-align:center;">สนใจหลังไหน แจ้งเจ้าหน้าที่ที่ส่งลิงก์นี้ให้คุณได้เลยค่ะ 🙏</div></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { loading: true, notFound: false, houses: [] };
+
+  txt(x) { if (!x) return ""; if (typeof x === "string") return x; if (typeof x === "object") return x.th || x.en || Object.keys(x).map((k) => x[k]).filter((v) => typeof v === "string")[0] || ""; return String(x); }
+  money(price, rent) { const n = Number(price) || 0; if (!n) return "สอบถามราคา"; if (rent) return "฿" + n.toLocaleString("en-US") + " / เดือน"; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " ล้านบาท" : n.toLocaleString("en-US") + " บาท"; }
+
+  async componentDidMount() {
+    const token = (new URLSearchParams(window.location.search).get("s") || "").replace(/[^A-Za-z0-9]/g, "");
+    if (!token) { this.setState({ loading: false, notFound: true }); return; }
+    try {
+      const fb = await import("./firebase-client.js");
+      const doc = await fb.fetchDocById("siteContent", "share-" + token);
+      if (!doc || !Array.isArray(doc.codes)) { this.setState({ loading: false, notFound: true }); return; }
+      let units = {};
+      try {
+        const sc = await fb.fetchSiteContent(); const hp = await import("./home-projects.js");
+        hp.loadList(sc && sc.homeProjects).forEach((pr) => (pr.units || []).forEach((u) => { if (u && u.code) units[String(u.code).trim()] = { pr, u }; }));
+      } catch (e) {}
+      const houses = [];
+      for (const code of doc.codes) {
+        if (units[code]) {
+          const { pr, u } = units[code];
+          if (u.status === "sold") continue;
+          houses.push({ href: "Project%20Detail.dc.html?id=" + encodeURIComponent(pr.id), badge: "โครงการ " + (pr.name || ""), title: (pr.name || "") + " · " + (u.code || ""), line: [u.type, u.beds && (u.beds + " นอน"), u.baths && (u.baths + " น้ำ"), u.area && (u.area + " ตร.ม.")].filter(Boolean).join(" · "), price: u.price ? (/[0-9]/.test(u.price) && String(u.price).replace(/[^0-9]/g, "").length >= 6 ? this.money(String(u.price).replace(/[^0-9]/g, ""), false) : u.price) : "สอบถามราคา", photo: pr.photoUrl || pr.heroUrl || "" });
+          continue;
+        }
+        try {
+          const p = await fb.fetchDocById("properties", code);
+          if (!p) continue;
+          if (p.source === "owner_submission" && p.listingStatus !== "live") continue;
+          if (["sold", "rented", "rejected", "expired"].indexOf(p.status) >= 0 || ["rejected", "expired"].indexOf(p.listingStatus) >= 0) continue;
+          const ph = Array.isArray(p.photos) && p.photos[0] ? (typeof p.photos[0] === "string" ? p.photos[0] : (p.photos[0].url || "")) : "";
+          houses.push({ href: "Property Details.dc.html?id=" + encodeURIComponent(p.id || code), badge: p.status === "rent" ? "บ้านเช่า" : "บ้านขาย", title: this.txt(p.title) || this.txt(p.type) || code, line: [this.txt(p.zone) || this.txt(p.area), p.bedrooms && (p.bedrooms + " นอน"), p.bathrooms && (p.bathrooms + " น้ำ")].filter(Boolean).join(" · "), price: this.money(p.price, p.status === "rent"), photo: ph });
+        } catch (e) { /* not readable -> skip */ }
+      }
+      this.setState({ loading: false, houses });
+    } catch (e) { console.warn("shared list failed:", e); this.setState({ loading: false, notFound: true }); }
+  }
+
+  renderVals() {
+    const h = this.state.houses;
+    return {
+      loading: this.state.loading, notFound: this.state.notFound, empty: !this.state.loading && !this.state.notFound && h.length === 0, hasContact: h.length > 0,
+      cards: h.map((x) => ({ ...x, hasPhoto: !!x.photo, photoStyle: { width: "100%", height: "200px", background: "url('" + x.photo + "') center/cover no-repeat" } })),
+    };
+  }
+}
+</script>
+</body>
+</html>
