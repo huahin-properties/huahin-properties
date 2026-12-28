@@ -256,7 +256,7 @@
         </sc-if>
       </div>
 
-      <sc-if value="{{ tableView }}"><div style="border:1px solid oklch(84% 0.015 70); border-radius:8px; background:white; overflow:auto; max-height:calc(100vh - 150px);">
+      <sc-if value="{{ showTable }}"><div style="border:1px solid oklch(84% 0.015 70); border-radius:8px; background:white; overflow:auto; max-height:calc(100vh - 150px);">
         <div style="display:grid; grid-template-columns:{{ gridCols }}; min-width:{{ gridW }}px; position:sticky; top:0; z-index:5;">
           <sc-for list="{{ cols }}" as="c" hint-placeholder-count="11"><div onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</div></sc-for>
         </div>
@@ -282,7 +282,7 @@
         </sc-for>
       </div></sc-if>
 
-      <sc-if value="{{ compactView }}"><div style="display:flex; flex-direction:column; gap:6px;">
+      <sc-if value="{{ showCompact }}"><div style="display:flex; flex-direction:column; gap:6px;">
         <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
           <div onClick="{{ r.onOpen }}" style="{{ r.cCardStyle }}">
             <div style="display:flex; align-items:center; gap:6px; min-width:0;"><div style="font-size:13.5px; font-weight:700; color:oklch(25% 0.02 60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">{{ r.name }}</div><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span><div style="flex:1;"></div><div style="{{ r.tFollowStyle }} font-size:11px; white-space:nowrap;">{{ r.tFollow }}</div></div>
@@ -735,13 +735,52 @@ class Component extends DCLogic {
     const qTerms = norm(canonQty(qPull.rest)).split(" ").filter(Boolean);
     const mp = parseFloat(String(this.state.mPrice || "").replace(/,/g, "")), mz = norm(this.state.mZone);
     const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
-    const haystack = (l) => { const h = norm(canonQty(allText(l, 0).join(" "))); return { h, ns: h.replace(/ /g, "") }; };
+    // ---- Thai-friendly fuzzy search: (0) exact  (1) same-meaning words Thai/English  (2) similar-sounding spelling  (3) 1-letter typo
+    const ALIAS = [
+      ["black mountain", "แบล็คเมาน์เทน", "แบล็กเมาน์เทน", "แบล็คเมาเท่น", "แบลคเมาเทน", "บลัคเมาเทน", "แบล็ค", "แบล็ก", "black"],
+      ["mountain", "เมาน์เทน", "เมาเท่น", "เมาเทน", "เมาน์เท่น"],
+      ["hua hin", "huahin", "หัวหิน"], ["cha am", "cha-am", "chaam", "ชะอำ", "ชะอํา", "ชอำ"],
+      ["pranburi", "pran buri", "ปราณบุรี", "ปราณ"], ["khao tao", "khaotao", "เขาเต่า"], ["khao takiab", "takiab", "เขาตะเกียบ", "ตะเกียบ"],
+      ["sam roi yot", "สามร้อยยอด"], ["pool villa", "poolvilla", "พูลวิลล่า", "พูลวิลลา", "pool", "วิลล่าสระ"], ["villa", "วิลล่า", "วิลลา"],
+      ["swimming pool", "สระว่ายน้ำ", "สระ", "พูล", "private pool"], ["condo", "condominium", "คอนโด", "คอนโดมิเนียม"],
+      ["townhome", "townhouse", "ทาวน์โฮม", "ทาวน์เฮ้าส์", "ทาวน์เฮาส์", "ทาวน์เฮ้า"], ["land", "plot", "ที่ดิน", "ที่ดินเปล่า"],
+      ["invest", "investment", "ลงทุน", "ลงทุนซื้อ"], ["rent", "rental", "เช่า", "ให้เช่า", "ปล่อยเช่า"], ["buy", "purchase", "ซื้อ", "ซื้ออยู่เอง"],
+      ["pre loan", "preloan", "pre-loan", "พรีโลน", "พรีโลนด์", "สินเชื่อ", "loan", "โลน"], ["whatsapp", "whats app", "วอทส์แอป", "วอทแอป", "วอตส์แอป", "วอทสแอป"],
+      ["line", "ไลน์", "ไลน"], ["facebook", "fb", "เฟซบุ๊ก", "เฟซบุ๊ค", "เฟสบุ๊ค", "เฟสบุก", "เฟส"], ["furniture", "furnished", "เฟอร์นิเจอร์", "เฟอนิเจอร์", "ตกแต่ง"],
+      ["sea view", "seaview", "sea", "beach", "ทะเล", "หาด", "ริมทะเล", "วิวทะเล"], ["pet", "dog", "cat", "สุนัข", "หมา", "แมว", "สัตว์เลี้ยง"],
+      ["budget", "งบ", "งบประมาณ"], ["price", "ราคา"], ["thai name", "ในนามคนไทย", "ชื่อคนไทย", "นามคนไทย"], ["foreigner", "foreign", "ต่างชาติ", "ต่างประเทศ", "overseas", "abroad"],
+    ];
+    const noSp = (v) => norm(v).replace(/ /g, "");
+    const ALIAS_N = ALIAS.map((g) => g.map(noSp));
+    const FOLD_MAP = { "ค": "ก", "ฆ": "ก", "ข": "ก", "ศ": "ส", "ษ": "ส", "ซ": "ส", "ภ": "พ", "ผ": "พ", "ธ": "ท", "ถ": "ท", "ฐ": "ท", "ฑ": "ท", "ฒ": "ท", "ฏ": "ต", "ฎ": "ด", "ฉ": "ช", "ฌ": "ช", "ญ": "ย", "ฬ": "ร", "ล": "ร", "ณ": "น", "ใ": "ไ" };
+    const fold = (v) => String(v || "").replace(/[ะัๆ]/g, "").replace(/[ฆขศษซภผธถฐฑฒฏฎฉฌญฬลณใค]/g, (c) => FOLD_MAP[c] || c);
+    const approx = (txt, pat, k) => { const m = pat.length; let prev = new Array(m + 1); for (let i = 0; i <= m; i++) prev[i] = i; for (let j = 0; j < txt.length; j++) { const cur = new Array(m + 1); cur[0] = 0; for (let i = 1; i <= m; i++) cur[i] = Math.min(prev[i] + 1, cur[i - 1] + 1, prev[i - 1] + (pat[i - 1] === txt[j] ? 0 : 1)); if (cur[m] <= k) return true; prev = cur; } return false; };
+    const hsOf = (text) => { const h = norm(canonQty(text)); const ns = h.replace(/ /g, ""); return { h, ns, fns: fold(ns) }; };
+    const haystack = (l) => hsOf(allText(l, 0).join(" "));
+    // returns 0..3 (how close the match is) or 99 (no match)
+    const termTier = (t, hs) => {
+      const tn = t.replace(/ /g, ""); if (!tn) return 0;
+      if (hs.h.indexOf(t) >= 0 || hs.ns.indexOf(tn) >= 0) return 0;
+      for (let g = 0; g < ALIAS_N.length; g++) { const G = ALIAS_N[g]; if (G.some((a) => a === tn || (tn.length >= 3 && a.indexOf(tn) === 0)) && G.some((a) => a && hs.ns.indexOf(a) >= 0)) return 1; }
+      const ft = fold(tn);
+      if (ft.length >= 3 && hs.fns.indexOf(ft) >= 0) return 2;
+      for (let g = 0; g < ALIAS_N.length; g++) { const G = ALIAS_N[g].map(fold); if (G.some((a) => a === ft || (ft.length >= 3 && a.indexOf(ft) === 0)) && G.some((a) => a && hs.fns.indexOf(a) >= 0)) return 2; }
+      if (ft.length >= (/^[a-z]+$/.test(ft) ? 4 : 5) && approx(hs.fns, ft, 1)) return 3;
+      return 99;
+    };
+    const leadTier = {};
+    const textOk = (l) => { if (!qTerms.length) return true; const hs = haystack(l); let worst = 0; let fail = false; for (const t2 of qTerms) { const tr = termTier(t2, hs); if (tr === 99) { fail = true; break; } if (tr > worst) worst = tr; }
+      if (fail) { const all = fold(qTerms.join("")); if (qTerms.length > 1 && all.length >= 6 && approx(hs.fns, all, 1)) worst = 3; else return false; }
+      leadTier[l.id] = worst; return true; };
+    const zoneOk = (l) => { if (!mz) return true; const hs = hsOf(String(l.zone || "") + " " + String(l.want || "")); return mz.split(" ").filter(Boolean).every((t3) => termTier(t3, hs) < 99); };
     const dist = (l) => { if (!qAmts.length) return 0; const la = leadAmounts(l); return Math.min(...qAmts.map((q) => Math.min(...la.map((v) => Math.abs(v - q)), Infinity))); };
-    let visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!qTerms.length || (() => { const hs = haystack(l); return qTerms.every((t2) => hs.h.indexOf(t2) >= 0 || hs.ns.indexOf(t2.replace(/ /g, "")) >= 0); })())
+    let visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && textOk(l)
       && (!qAmts.length || (() => { const la = leadAmounts(l); return qAmts.every((q) => la.some((v) => near(q, v))); })())
       && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
-      && (!mz || norm(String(l.zone || "") + " " + String(l.want || "")).indexOf(mz) >= 0));
+      && zoneOk(l));
 
+    if (qTerms.length && !qAmts.length && !this.state.sortKey) visible = visible.map((l, ix) => [leadTier[l.id] || 0, ix, l]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
+    const similarCount = qTerms.length ? visible.filter((l) => (leadTier[l.id] || 0) > 0).length : 0;
     if (qAmts.length) visible = visible.map((l) => [dist(l), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     {
       const KEY = { code: (l) => l.leadCode || "", name: (l) => norm(l.name), status: (l) => ["new", "talking", "booked", "hot", "won", "lost"].indexOf(l.leadStatus || "new"), budget: (l) => l.budgetMax || 0, beds: (l) => parseInt(l.beds, 10) || 0, zone: (l) => norm(l.zone), purpose: (l) => norm(l.purpose), follow: (l) => l.nextFollowUp || "9999", date: (l) => l.createdAt || 0 };
@@ -881,10 +920,10 @@ class Component extends DCLogic {
       nlImgs: this.state.nlImgs.map((src, k) => ({ src, remove: () => this.setState((s3) => ({ nlImgs: s3.nlImgs.filter((_, z) => z !== k) })) })), hasImgs: this.state.nlImgs.length > 0, imgCount: this.state.nlImgs.length, hasTxtName: !!this.state.nlTxtName, txtName: this.state.nlTxtName,
       nlChat: this.state.nlChat, onNlChat: (e) => this.setState({ nlChat: e.target.value }), onNlAi: () => this.nlAi(), nlAiLabel: this.state.aiBusy === "new" ? "⏳ AI กำลังอ่านแชท…" : "✨ ให้ AI อ่านแล้วกรอกให้", nlFields, nlNote: this.state.nlNote, onNlNote: (e) => this.setState({ nlNote: e.target.value }),
       addErr: this.state.addErr, onAddSave: () => this.addLead(), addSaveLabel: this.state.adding ? "กำลังบันทึก…" : "💾 บันทึกลูกค้าใหม่", onAddCancel: () => this.setState({ addOpen: false, addErr: "" }),
-      neverShow: false, tableView: this.state.view === "table", compactView: this.state.view !== "table",
+      neverShow: false, tableView: this.state.view === "table", compactView: this.state.view !== "table", showTable: this.state.view === "table" && rows.length > 0, showCompact: this.state.view !== "table" && rows.length > 0,
       viewLabel: this.state.view === "table" ? "🗂 การ์ดย่อ" : "📊 ตาราง", onToggleView: () => this.setState((s8) => ({ view: s8.view === "table" ? "cards" : "table" })),
       matchOpen: this.state.matchOpen || hasMatch, matchLabel: (this.state.matchOpen || hasMatch) ? "🔎 ซ่อนจับคู่" : "🔎 จับคู่บ้าน", onToggleMatch: () => this.setState((s8) => ({ matchOpen: !s8.matchOpen })),
-      sumLine: "แสดง " + visible.length + " จาก " + this.state.leads.length + " ราย" + (overdue.length ? " · 🔴 ยังไม่โทรเกิน 2 ชม. " + overdue.length : "") + (followDueCount ? " · ⏰ ถึงกำหนดติดตาม " + followDueCount : "") + (this.state.view === "table" ? " · แตะหัวคอลัมน์เพื่อเรียง · แตะแถวเพื่อเปิดรายละเอียด" : " · แตะการ์ดเพื่อเปิดรายละเอียด"),
+      sumLine: "แสดง " + visible.length + " จาก " + this.state.leads.length + " ราย" + (similarCount ? " (รวมคำใกล้เคียง " + similarCount + " ราย)" : "") + (overdue.length ? " · 🔴 ยังไม่โทรเกิน 2 ชม. " + overdue.length : "") + (followDueCount ? " · ⏰ ถึงกำหนดติดตาม " + followDueCount : "") + (this.state.view === "table" ? " · แตะหัวคอลัมน์เพื่อเรียง · แตะแถวเพื่อเปิดรายละเอียด" : " · แตะการ์ดเพื่อเปิดรายละเอียด"),
       gridCols: GRID, gridW: GRIDW,
       cols: COLS.map((c) => ({ label: c[1] + (this.state.sortKey === c[0] ? (this.state.sortDir > 0 ? " ▲" : " ▼") : ""),
         style: "padding:8px; font-weight:700; font-size:11.5px; background:oklch(92% 0.025 75); color:oklch(30% 0.03 60); border-bottom:2px solid oklch(78% 0.03 70); border-right:1px solid oklch(86% 0.02 75); white-space:nowrap; cursor:pointer;" + (c[0] === "name" ? " position:sticky; left:0; z-index:6;" : ""),
