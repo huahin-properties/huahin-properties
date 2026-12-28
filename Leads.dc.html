@@ -650,13 +650,16 @@ class Component extends DCLogic {
     const today = this.addDays(0);
     const isDue = (l) => !!l.nextFollowUp && l.nextFollowUp <= today && ["won", "lost"].indexOf(l.leadStatus || "new") === -1;
     const followDueCount = this.state.leads.filter(isDue).length;
-    const q = (this.state.q || "").trim().toLowerCase();
-    const mp = parseFloat(String(this.state.mPrice || "").replace(/,/g, "")), mz = (this.state.mZone || "").trim().toLowerCase();
+    // Search is forgiving: lower-case, Thai tone marks removed (typing หมื่น vs หมืน still matches), several words = all must match.
+    const norm = (v) => String(v || "").toLowerCase().replace(/[\u0E48-\u0E4C]/g, "").replace(/\s+/g, " ").trim();
+    const qTerms = norm(this.state.q).split(" ").filter(Boolean);
+    const mp = parseFloat(String(this.state.mPrice || "").replace(/,/g, "")), mz = norm(this.state.mZone);
     const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
-    const haystack = (l) => [l.name, l.phone, l.whatsapp, l.line, l.facebook, l.email, l.leadCode, l.zone, l.want, l.projectName, l.unitCode, l.residence, l.purpose, ...(l.callHistory || []).map((h) => h.text)].filter(Boolean).join(" ").toLowerCase();
-    const visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!q || haystack(l).indexOf(q) >= 0)
+    const haystack = (l) => norm([l.name, l.phone, l.whatsapp, l.line, l.facebook, l.email, l.leadCode, l.zone, l.want, l.budget, l.timeline, l.finance, l.ownership, l.channel, l.projectName, l.unitCode, l.propertyId, l.message, l.residence, l.purpose, l.features,
+      ...(Array.isArray(l.transcript) ? l.transcript.map((m2) => m2.text) : []), ...(l.callHistory || []).map((h) => h.text), ...(l.sentProps || []).map((x) => x.code)].filter(Boolean).join(" "));
+    const visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!qTerms.length || qTerms.every((t2) => haystack(l).indexOf(t2) >= 0))
       && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
-      && (!mz || String(l.zone || l.want || "").toLowerCase().indexOf(mz) >= 0));
+      && (!mz || norm(String(l.zone || "") + " " + String(l.want || "")).indexOf(mz) >= 0));
 
     const overdue = this.state.leads.filter((l) => !l.contacted && (l.leadStatus || "new") === "new" && (now - (l.createdAt || now)) > 2 * 3600 * 1000);
 
