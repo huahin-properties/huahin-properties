@@ -108,8 +108,9 @@
       </sc-if>
 
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
-        <input ref="{{ searchRef }}" placeholder="🔍 ค้นหา ชื่อ / เบอร์ / รหัส LD / โซน / ข้อความในโน้ต" style="flex:1; min-width:220px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:10px 16px; font-size:13px; font-family:inherit; background:white;" />
+        <input ref="{{ searchRef }}" placeholder="🔍 ค้นหา ชื่อ / เบอร์ / โซน / ข้อความ / ราคา (เช่น 6 ล้าน หรือ หกล้าน)" style="flex:1; min-width:220px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:10px 16px; font-size:13px; font-family:inherit; background:white;" />
       </div>
+      <sc-if value="{{ hasPriceHint }}"><div style="font-size:12px; color:oklch(38% 0.09 150); background:oklch(95% 0.04 150); border-radius:8px; padding:7px 12px; margin:-4px 0 12px;">{{ priceHint }}</div></sc-if>
       <div style="background:oklch(98% 0.008 80); border:1px dashed oklch(82% 0.03 70); border-radius:10px; padding:10px 14px; margin-bottom:14px;">
         <div style="font-size:12px; font-weight:700; color:oklch(35% 0.04 60); margin-bottom:6px;">🔎 จับคู่บ้านใหม่กับลูกค้า — ใส่ราคาและโซนของบ้านที่เพิ่งได้มา ระบบกรองเฉพาะลูกค้าที่งบถึงและสนใจโซนนั้น</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -654,13 +655,51 @@ class Component extends DCLogic {
     const norm = (v) => String(v || "").normalize("NFC").toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\u0E4D\u0E32/g, "\u0E33").replace(/[\u0E47-\u0E4C]/g, "").replace(/\s+/g, " ").trim();
     // Collect every text/number value of a lead (any field name, nested), so nothing a customer wrote is missed.
     const allText = (o, d) => { if (o === null || o === undefined || d > 4) return []; if (typeof o === "string" || typeof o === "number") return [String(o)]; if (Array.isArray(o)) return o.flatMap((x) => allText(x, d + 1)); if (typeof o === "object") return Object.keys(o).flatMap((k) => allText(o[k], d + 1)); return []; };
-    const qTerms = norm(this.state.q).split(" ").filter(Boolean);
+    // ---- Smart price search: "6 ล้าน" = "หกล้าน" = "6m" = "6,000,000"; nearby prices (±1M, or ±25% when under 3M) also match.
+    const NW = { "หา": 5, "สี": 4, "ศูนย์": 0, "หนึ่ง": 1, "เอ็ด": 1, "สอง": 2, "ยี่": 2, "สาม": 3, "สี่": 4, "ห้า": 5, "หก": 6, "เจ็ด": 7, "แปด": 8, "เก้า": 9 };
+    const NWRE = "(?:ศูนย์|หนึ่ง|เอ็ด|สอง|ยี่|สาม|สี่|สี|ห้า|หา|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย)";
+    const thInt = (w) => { // Thai number words -> integer (1-99), null if not fully understood
+      if (/^[0-9]+(\.[0-9]+)?$/.test(w)) return parseFloat(w);
+      let t = 0, cur = null, rest = w;
+      const tok = /^(ศูนย์|หนึ่ง|เอ็ด|สอง|ยี่|สาม|สี่|สี|ห้า|หา|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย)/;
+      while (rest) { const m = tok.exec(rest); if (!m) return null; rest = rest.slice(m[1].length);
+        if (m[1] === "สิบ") { t += (cur === null ? 1 : cur) * 10; cur = null; } else if (m[1] === "ร้อย") { t += (cur === null ? 1 : cur) * 100; cur = null; } else cur = NW[m[1]]; }
+      return t + (cur === null ? 0 : cur);
+    };
+    const UNIT = { "ล้าน": 1e6, "แสน": 1e5, "หมื่น": 1e4, "พัน": 1e3 };
+    // Pull every money amount out of a text; returns {list:[baht...], rest:text with those amounts removed}
+    const pullAmounts = (text) => {
+      let raw = String(text || "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "");
+      raw = raw.replace(/ํา/g, "ำ").replace(/(ห)า(?=\s*(?:ล้าน|แสน|หมื่น|พัน))/g, "ห้า"); // "หา ล้าน" typed without tone mark
+      const list = [];
+      const re1 = new RegExp("([0-9][0-9,]*(?:\\.[0-9]+)?|" + NWRE + "+)\\s*(ล้าน|แสน|หมื่น|พัน)(ครึ่ง|[0-9]|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า)?", "g");
+      let rest = raw.replace(re1, (m, n, u, tail) => { const v = thInt(n.replace(/,/g, "")); if (v === null) return m; let a = v * UNIT[u];
+        if (tail) a += (tail === "ครึ่ง" ? 0.5 : (/^[0-9]$/.test(tail) ? +tail / 10 : NW[tail] / 10)) * UNIT[u]; list.push(Math.round(a)); return " "; });
+      rest = rest.replace(/([0-9]+(?:\.[0-9]+)?)\s*(?:m\b|mb\b|mil\b|million)/gi, (m, n) => { list.push(Math.round(parseFloat(n) * 1e6)); return " "; });
+      rest = rest.replace(/(?<![\w+\-.,])(?:[1-9][0-9]{0,2}(?:,[0-9]{3})+|[1-9][0-9]{4,})(?![\w\-,])/g, (m) => { list.push(parseInt(m.replace(/,/g, ""), 10)); return " "; });
+      return { list, rest };
+    };
+    // Bedrooms / bathrooms / area: "3 ห้องนอน" = "สามห้องนอน" = "3 bed"; "100 ตารางวา" = "หนึ่งร้อยตารางวา" = "100 ตร.ว."
+    const QU = [["ห้องนอน", "ห้องนอน|นอน|bed(?:room)?s?"], ["ห้องน้ำ", "ห้องน้ำ|bath(?:room)?s?"], ["ตารางวา", "ตารางวา|ตร\.?\s?ว\.?|wah"], ["ตารางเมตร", "ตารางเมตร|ตร\.?\s?ม\.?|sqm|sq\.?\s?m"], ["ไร่", "ไร่"], ["งาน", "งาน"]];
+    const canonQty = (text) => { let t = String(text || "").normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/ํา/g, "ำ");
+      QU.forEach(([canon, alts]) => { t = t.replace(new RegExp("([0-9][0-9,]*(?:\\.[0-9]+)?|" + NWRE + "+)\\s*(?:" + alts + ")", "gi"), (m, n) => { const v = thInt(n.replace(/,/g, "")); return v === null ? m : " " + v + canon + " "; }); });
+      return t; };
+    const near = (q, v) => { const tol = q >= 3e6 ? 1e6 : q * 0.25; return Math.abs(v - q) <= tol; };
+    const leadAmounts = (l) => { const a = pullAmounts(allText(l, 0).join(" ")).list; if (typeof l.budgetMax === "number" && l.budgetMax > 0) a.push(l.budgetMax); return a; };
+    const qPull = pullAmounts(this.state.q), qAmts = qPull.list;
+    const qTerms = norm(canonQty(qPull.rest)).split(" ").filter(Boolean);
     const mp = parseFloat(String(this.state.mPrice || "").replace(/,/g, "")), mz = norm(this.state.mZone);
     const hasMatch = (isFinite(mp) && mp > 0) || !!mz;
-    const haystack = (l) => { const h = norm(allText(l, 0).join(" ")); return { h, ns: h.replace(/ /g, "") }; };
-    const visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!qTerms.length || (() => { const hs = haystack(l); return qTerms.every((t2) => hs.h.indexOf(t2) >= 0 || hs.ns.indexOf(t2.replace(/ /g, "")) >= 0); })())
+    const haystack = (l) => { const h = norm(canonQty(allText(l, 0).join(" "))); return { h, ns: h.replace(/ /g, "") }; };
+    const dist = (l) => { if (!qAmts.length) return 0; const la = leadAmounts(l); return Math.min(...qAmts.map((q) => Math.min(...la.map((v) => Math.abs(v - q)), Infinity))); };
+    let visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && (!qTerms.length || (() => { const hs = haystack(l); return qTerms.every((t2) => hs.h.indexOf(t2) >= 0 || hs.ns.indexOf(t2.replace(/ /g, "")) >= 0); })())
+      && (!qAmts.length || (() => { const la = leadAmounts(l); return qAmts.every((q) => la.some((v) => near(q, v))); })())
       && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
       && (!mz || norm(String(l.zone || "") + " " + String(l.want || "")).indexOf(mz) >= 0));
+
+    if (qAmts.length) visible = visible.map((l) => [dist(l), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const fmtM = (v) => (v >= 1e6 ? (Math.round(v / 1e5) / 10) + " ล้าน" : v.toLocaleString("en-US") + " บาท");
+    const priceHint = qAmts.length ? "💰 ค้นราคา " + qAmts.map(fmtM).join(" + ") + " — รวมราคาใกล้เคียง (" + qAmts.map((q) => q >= 3e6 ? "±1 ล้าน" : "±25%").join(", ") + ") เรียงจากใกล้สุดก่อน" : "";
 
     const overdue = this.state.leads.filter((l) => !l.contacted && (l.leadStatus || "new") === "new" && (now - (l.createdAt || now)) > 2 * 3600 * 1000);
 
@@ -781,7 +820,7 @@ class Component extends DCLogic {
       nlImgs: this.state.nlImgs.map((src, k) => ({ src, remove: () => this.setState((s3) => ({ nlImgs: s3.nlImgs.filter((_, z) => z !== k) })) })), hasImgs: this.state.nlImgs.length > 0, imgCount: this.state.nlImgs.length, hasTxtName: !!this.state.nlTxtName, txtName: this.state.nlTxtName,
       nlChat: this.state.nlChat, onNlChat: (e) => this.setState({ nlChat: e.target.value }), onNlAi: () => this.nlAi(), nlAiLabel: this.state.aiBusy === "new" ? "⏳ AI กำลังอ่านแชท…" : "✨ ให้ AI อ่านแล้วกรอกให้", nlFields, nlNote: this.state.nlNote, onNlNote: (e) => this.setState({ nlNote: e.target.value }),
       addErr: this.state.addErr, onAddSave: () => this.addLead(), addSaveLabel: this.state.adding ? "กำลังบันทึก…" : "💾 บันทึกลูกค้าใหม่", onAddCancel: () => this.setState({ addOpen: false, addErr: "" }),
-      hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef,
+      hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef, priceHint, hasPriceHint: !!priceHint,
       mPrice: this.state.mPrice, mZone: this.state.mZone, hasMatch, onMPrice: (e) => this.setState({ mPrice: e.target.value }), onMZone: (e) => this.setState({ mZone: e.target.value }), onMClear: () => this.setState({ mPrice: "", mZone: "" }),
       showDevBar: this.state.showDevBar,
       allowed: this.state.allowed,
