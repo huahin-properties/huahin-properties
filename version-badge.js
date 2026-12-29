@@ -4,8 +4,8 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.29-31";
-  var BUILD = 149; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
+  var VERSION = "v2026.12.29-32";
+  var BUILD = 150; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; window.HH_BUILD = BUILD; } catch (e) {}
@@ -106,17 +106,28 @@
         if (!down) return; down = false;
         if (moved) { try { var r = d.getBoundingClientRect(); localStorage.setItem("hh_visitor_pos", JSON.stringify([r.left, r.top])); } catch (e) {} return; }
         var ex = document.getElementById("hh-view-menu");
-        if (ex) { ex.parentNode.removeChild(ex); return; }
+        // กันแตะซ้ำ/คลิกผี: ภายใน 0.7 วิหลังเปิดเมนู ไม่ปิดและไม่เลือกอะไรให้ (มือถือบางรุ่นส่งอีเวนต์ซ้ำทำให้เมนูแวบแล้วหาย)
+        if (ex) { if (Date.now() - (window.__hhMenuAt || 0) < 700) return; window.__hhMenuAt = 0; ex.__keep = false; ex.parentNode.removeChild(ex); return; }
+        window.__hhMenuAt = Date.now();
         var m = document.createElement("div"); m.id = "hh-view-menu";
         m.style.cssText = "position:fixed;left:8px;right:8px;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:2147483550;max-width:340px;background:#fff;color:#222;border:1px solid #c9a84c;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);padding:8px;font:14px/1.4 system-ui,sans-serif;";
         var hd = document.createElement("div"); hd.textContent = "ดูเว็บแบบ… (แค่จำลองหน้าจอ ไม่เปลี่ยนสิทธิ์จริง)"; hd.style.cssText = "padding:6px 10px;font-size:12px;color:#777;"; m.appendChild(hd);
         [["admin", "แอดมิน (เต็มระบบที่กำลังพัฒนา)", "0"], ["member", "คนทั่วไป (เสมือนเว็บเปิดแล้ว)", "member"], ["visitor", "คนนอก (ตอนนี้เว็บยังไม่เปิด — ต้องใส่รหัส)", "1"]].forEach(function (o) {
           var r = document.createElement("div"); r.textContent = (o[0] === mode ? "\u2714 " : "\u25CB ") + o[1];
           r.style.cssText = "padding:11px 10px;border-radius:9px;cursor:pointer;" + (o[0] === mode ? "background:#f1ece0;font-weight:700;" : "");
-          r.addEventListener("click", function () { try { localStorage.setItem("hh_visitor_preview", o[2]); } catch (e) {} window.location.reload(); });
+          r.addEventListener("click", function () { if (Date.now() - (window.__hhMenuAt || 0) < 700) return; try { localStorage.setItem("hh_visitor_preview", o[2]); } catch (e) {} window.location.reload(); });
           m.appendChild(r);
         });
         document.body.appendChild(m);
+        // ถ้ามีสคริปต์อื่นลบเมนูออกจากหน้าโดยผู้ใช้ยังไม่ได้ปิดเอง ให้ใส่กลับทันที
+        m.__keep = true;
+        try {
+          var mo = new MutationObserver(function () {
+            if (!m.__keep) { mo.disconnect(); return; }
+            if (!document.body.contains(m)) document.body.appendChild(m);
+          });
+          mo.observe(document.body, { childList: true });
+        } catch (e) {}
       });
       d.addEventListener("pointercancel", function () { down = false; });
       var st = document.createElement("style");
