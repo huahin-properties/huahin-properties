@@ -791,8 +791,8 @@ class Component extends DCLogic {
     const onLangChange = (code) => this.selectLang(code);
     const langOptions = mod.LANGS.map((l) => ({ code: l, label: mod.LANG_LABELS[l] }));
 
-    const areaLabelOf = (id) => mod.AREAS.find((a) => a.id === id).label[lang];
-    const typeLabelOf = (id) => mod.TYPES.find((ty) => ty.id === id).label[lang];
+    const areaLabelOf = (id) => { const a = mod.AREAS.find((x) => x.id === id); return a ? a.label[lang] : (typeof id === "string" ? id : ""); };
+    const typeLabelOf = (id) => { const ty = mod.TYPES.find((x) => x.id === id); return ty ? ty.label[lang] : (typeof id === "string" ? id : ""); };
     const statusColorOf = (s) => ({ sale: "oklch(40% 0.13 25)", rent: "oklch(45% 0.09 230)", sold: "oklch(45% 0.02 60)", reserved: "oklch(62% 0.16 85)" }[s]);
 
     const propsList = this.state.effProps || mod.PROPERTIES;
@@ -812,7 +812,7 @@ class Component extends DCLogic {
     const cardProps = (pr) => ({
       href: `Property Details.dc.html?id=${pr.id}`,
       statusColor: statusColorOf(pr.status),
-      statusLabel: mod.STATUS[pr.status][lang],
+      statusLabel: ((mod.STATUS[pr.status] || {})[lang] || pr.status || ""),
       coverPhotoLabel: (pr.photos[0] && pr.photos[0].label) || pr.photos[0] || "photo",
       coverPhotoBg: (pr.photos[0] && pr.photos[0].url) ? `url('${pr.photos[0].url}') center/cover` : "repeating-linear-gradient(135deg, #e0d9c8 0px, #e0d9c8 2px, #ede7d9 2px, #ede7d9 22px)",
       coverPhotoUrl: (pr.photos[0] && pr.photos[0].url) || "",
@@ -856,7 +856,7 @@ class Component extends DCLogic {
       fullDesc: (raw.fullDesc && raw.fullDesc[lang])
         || (raw.description && (typeof raw.description === "object" ? raw.description[lang] : raw.description))
         || t.no_description,
-      features: raw.features.map((f) => mod.FEATURES[f][lang]),
+      features: raw.features.map((f) => ((mod.FEATURES[f] || {})[lang] || f)),
       distanceBeachLabel: (() => {
         const exact = parseLatLngHH(raw.mapLink);
         const ref = AREA_REF_POINTS[raw.area];

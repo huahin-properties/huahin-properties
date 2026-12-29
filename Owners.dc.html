@@ -224,7 +224,7 @@ class Component extends DCLogic {
           title: p.title,
           zone: p.zone,
           areaLabel: areaLabelOf(p.area),
-          statusLabel: mod.STATUS[p.status][lang],
+          statusLabel: ((mod.STATUS[p.status] || {})[lang] || p.status || ""),
           statusColor: statusColorOf(p.status),
           hasMapLink: !!p.mapLink,
           mapLink: p.mapLink,

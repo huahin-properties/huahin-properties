@@ -384,7 +384,7 @@ class Component extends DCLogic {
     const results = list.map((p) => ({
       href: `Property Details.dc.html?id=${p.id}`,
       statusColor: statusColorOf(p.status),
-      statusLabel: mod.STATUS[p.status][lang],
+      statusLabel: ((mod.STATUS[p.status] || {})[lang] || p.status || ""),
       isFeatured: !!(p.featuredUntil && p.featuredUntil > now0),
       isVip: !!(p.vipTier && p.vipUntil > now0),
       coverPhotoLabel: (p.photos && p.photos[0] && p.photos[0].label) || (p.photos && p.photos[0]) || "photo",
@@ -411,7 +411,7 @@ class Component extends DCLogic {
     }));
 
     const headingParts = [];
-    if (f.status) headingParts.push(t.status_label + ": " + mod.STATUS[f.status][lang]);
+    if (f.status) headingParts.push(t.status_label + ": " + ((mod.STATUS[f.status] || {})[lang] || f.status));
     if (f.area) headingParts.push(areaLabelOf(f.area));
     const heading = headingParts.length ? headingParts.join(" · ") : t.featured_title;
 

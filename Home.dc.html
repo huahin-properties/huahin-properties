@@ -990,14 +990,14 @@ class Component extends DCLogic {
     const onLangChange = (code) => this.selectLang(code);
     const langOptions = mod.LANGS.map((l) => ({ code: l, label: mod.LANG_LABELS[l] }));
 
-    const areaLabelOf = (id) => mod.AREAS.find((a) => a.id === id).label[lang];
-    const typeLabelOf = (id) => mod.TYPES.find((ty) => ty.id === id).label[lang];
+    const areaLabelOf = (id) => { const a = mod.AREAS.find((x) => x.id === id); return a ? a.label[lang] : (typeof id === "string" ? id : ""); };
+    const typeLabelOf = (id) => { const ty = mod.TYPES.find((x) => x.id === id); return ty ? ty.label[lang] : (typeof id === "string" ? id : ""); };
     const statusColorOf = (s) => ({ sale: "oklch(40% 0.13 25)", rent: "oklch(45% 0.09 230)", sold: "oklch(45% 0.02 60)", reserved: "oklch(62% 0.16 85)" }[s]);
 
     const cardProps = (p) => ({
       href: `Property Details.dc.html?id=${p.id}`,
       statusColor: statusColorOf(p.status),
-      statusLabel: mod.STATUS[p.status][lang],
+      statusLabel: ((mod.STATUS[p.status] || {})[lang] || p.status || ""),
       isFeatured: !!(p.featuredUntil && p.featuredUntil > Date.now()),
       isVip: !!(p.vipTier && p.vipUntil > Date.now()),
       coverPhotoLabel: (p.photos[0] && p.photos[0].label) || p.photos[0] || "photo",
