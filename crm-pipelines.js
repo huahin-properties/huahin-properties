@@ -82,7 +82,23 @@
     for (var i = 0; i < list.length; i++) if (list[i].k === stage) return !!list[i].c;
     return false;
   }
-  var api = { TYPES: TYPES, STAGES: STAGES, EXITS: EXITS, typeInfo: typeInfo, stagesFor: stagesFor, typeOf: typeOf, stageOf: stageOf, stageLabel: stageLabel, needsCommission: needsCommission };
+  // ช่วงคุ้มครองลูกค้าที่เอเจนต์ลงทะเบียน (ลีด source = "agent"): ค่าเริ่มต้น 60 วันนับจากวันลงทะเบียน (ตรงกับ BUYER_PROTECTION_DAYS ใน firebase-client.js)
+  // แก้รายราย ได้ที่ช่อง "คุ้มครองจนถึง" (field protectUntil เก็บเป็น YYYY-MM-DD)
+  var AGENT_PROTECT_DAYS = 60;
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  // คืน null ถ้าไม่ใช่ลีดของเอเจนต์, ไม่งั้นคืน { until: "YYYY-MM-DD", days: จำนวนวันที่เหลือ (ติดลบ = หมดแล้ว) }
+  function protectionOf(lead) {
+    if (!lead || lead.source !== "agent") return null;
+    var until = lead.protectUntil;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(until || "")) {
+      var d = new Date((lead.createdAt || Date.now()) + AGENT_PROTECT_DAYS * 86400000);
+      until = ymd(d);
+    }
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+    return { until: until, days: Math.round((new Date(until + "T00:00:00") - t0) / 86400000) };
+  }
+  var api = { AGENT_PROTECT_DAYS: AGENT_PROTECT_DAYS, protectionOf: protectionOf, TYPES: TYPES, STAGES: STAGES, EXITS: EXITS, typeInfo: typeInfo, stagesFor: stagesFor, typeOf: typeOf, stageOf: stageOf, stageLabel: stageLabel, needsCommission: needsCommission };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HH_CRM = api;
 })(typeof window !== "undefined" ? window : this);
