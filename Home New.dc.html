@@ -494,7 +494,15 @@ class Component extends DCLogic {
     }).sort((a, b) => (b.approvedAt || b.publishedAt || b.updatedAt || 0) - (a.approvedAt || a.publishedAt || a.updatedAt || 0)).slice(0, 48);
     const covers = {};
     await Promise.all(live.map(async (p) => {
-      try { const d = await fb.fetchDocById("propertyPhotos", p.id + "-0"); if (d && d.dataUrl) covers[p.id] = d.dataUrl; } catch (e) {}
+      try {
+        const d = await fb.fetchDocById("propertyPhotos", p.id + "-0");
+        if (d && d.dataUrl) { covers[p.id] = d.dataUrl; return; }
+        // รูปแรก (-0) ไม่มี (เช่นอัปโหลดมาไม่ครบ) → ใช้รูปแรกที่มีจริง
+        const all = await fb.fetchPhotosFor(p.id);
+        const idx = (x) => Number(String((x && x.id) || "").split("-").pop()) || 0;
+        const ok = (all || []).filter((x) => x && x.dataUrl && /^https?:/.test(x.dataUrl)).sort((x, y) => idx(x) - idx(y));
+        if (ok.length) covers[p.id] = ok[0].dataUrl;
+      } catch (e) {}
     }));
     this.setState({ live, liveCovers: covers });
   }

@@ -822,9 +822,9 @@ class Component extends DCLogic {
       statusColor: statusColorOf(pr.status),
       statusLabel: mod.STATUS[pr.status][lang],
       coverPhotoLabel: (pr.photos[0] && pr.photos[0].label) || pr.photos[0] || "photo",
-      coverPhotoBg: (pr.photos[0] && pr.photos[0].url) ? `url('${pr.photos[0].url}') center/cover` : "repeating-linear-gradient(135deg, #e0d9c8 0px, #e0d9c8 2px, #ede7d9 2px, #ede7d9 22px)",
-      coverPhotoUrl: (pr.photos[0] && pr.photos[0].url) || "",
-      noPhoto: !(pr.photos[0] && pr.photos[0].url),
+      coverPhotoBg: (pr.photos || []).some((x) => x && x.url) ? `url(${"'"}${pr.photos.find((x) => x && x.url).url}${"'"}) center/cover` : "repeating-linear-gradient(135deg, #e0d9c8 0px, #e0d9c8 2px, #ede7d9 2px, #ede7d9 22px)",
+      coverPhotoUrl: ((pr.photos || []).find((x) => x && x.url) || {}).url || "",
+      noPhoto: !(pr.photos || []).some((x) => x && x.url),
       zone: (pr.zone && typeof pr.zone === "object") ? (pr.zone[lang] || pr.zone.th) : pr.zone,
       propertyId: pr.id,
       areaLabel: areaLabelOf(pr.area),
@@ -939,9 +939,9 @@ class Component extends DCLogic {
       return { ...base, title: n.title, areaLabel: n.areaLabel, typeLabel: n.typeLabel,
         priceLabel: n.priceValid ? (mod.formatPrice(n.price, n.currency, lang) + (n.status === "rent" ? t.per_month : "")) : base.priceLabel,
         coverPhotoLabel: (n.photos[0] && n.photos[0].label) || base.coverPhotoLabel,
-        coverPhotoBg: n.photos[0] && n.photos[0].url ? `url('${n.photos[0].url}') center/cover` : base.coverPhotoBg,
-        coverPhotoUrl: (n.photos[0] && n.photos[0].url) || "",
-        noPhoto: !(n.photos[0] && n.photos[0].url) };
+        coverPhotoBg: n.photos.some((x) => x && x.url) ? `url('${(n.photos.find((x) => x && x.url)).url}') center/cover` : base.coverPhotoBg,
+        coverPhotoUrl: (n.photos.find((x) => x && x.url) || {}).url || "",
+        noPhoto: !n.photos.some((x) => x && x.url) };
     });
 
     // UI-only additions (Step 2.1 — display/layout only, no Firebase/Firestore
