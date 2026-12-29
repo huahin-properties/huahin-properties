@@ -9,6 +9,7 @@
 <x-dc>
 <helmet>
   <script src="./version-badge.js"></script>
+  <script src="./crm-pipelines.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -190,6 +191,12 @@
         </sc-for>
       </div>
 
+      <div style="display:flex; gap:6px; margin:0 0 6px; overflow-x:auto;">
+        <sc-for list="{{ typeFilters }}" as="f" hint-placeholder-count="9">
+          <div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div>
+        </sc-for>
+      </div>
+
       <div style="font-size:11.5px; color:oklch(45% 0.02 60); margin:2px 2px 6px;">{{ sumLine }}</div>
 
       <sc-if value="{{ hasOpen }}"><div id="lead-detail" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:oklch(22% 0.02 60); color:white; border-radius:8px 8px 0 0; padding:8px 12px; font-size:12.5px; font-weight:700;"><div>👤 รายละเอียด: {{ openName }}</div><div onClick="{{ onCloseOpen }}" style="background:rgba(255,255,255,.18); padding:4px 12px; border-radius:100px; cursor:pointer;">✖ ปิด</div></div></sc-if>
@@ -274,6 +281,7 @@
                   <a href="{{ r.fbHref }}" target="_blank" rel="noopener" style="background:oklch(50% 0.16 255); color:white; padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; text-align:center;">🔵 เปิด Messenger / Facebook</a>
                 </sc-if>
                 <div onClick="{{ r.onToggleNote }}" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center; white-space:nowrap;">📝 บันทึกการคุย</div>
+                <div onClick="{{ r.onToggleCrm }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 14px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer; text-align:center; white-space:nowrap;">{{ r.crmToggleLabel }}</div>
                 <select value="{{ r.status }}" onChange="{{ r.onStatusChange }}" style="border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:12px; font-family:inherit; background:white;">
                   <option value="new">🔴 ใหม่ ยังไม่โทร</option>
                   <option value="talking">🟡 กำลังคุย</option>
@@ -284,6 +292,37 @@
                 </select>
               </div>
             </div>
+
+            <sc-if value="{{ r.crmOpen }}">
+              <div style="border-top:1px solid oklch(94% 0.005 70); margin-top:14px; padding-top:14px;">
+                <div style="font-size:13px; font-weight:700; color:oklch(30% 0.05 250); margin-bottom:8px;">📋 งาน CRM — ประเภท และขั้นตอน</div>
+                <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ประเภทผู้ติดต่อ</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"><sc-for list="{{ r.crmTypes }}" as="t" hint-placeholder-count="7"><div onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</div></sc-for></div>
+                <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ขั้นตอนตอนนี้ (แตะเพื่อเลือก แล้วกด บันทึก)</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"><sc-for list="{{ r.crmStages }}" as="t" hint-placeholder-count="10"><div onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</div></sc-for></div>
+                <sc-if value="{{ r.crmNeedReason }}"><div style="margin-bottom:10px;"><div style="font-size:11.5px; color:oklch(45% 0.14 30); margin-bottom:4px;">เหตุผลที่พักไว้/ยกเลิก (จำเป็นต้องกรอก)</div><input value="{{ r.crmReason }}" onChange="{{ r.onCrmReason }}" placeholder="เช่น ลูกค้ายังไม่พร้อม / เจ้าของถอนบ้าน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div></sc-if>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">📅 วันที่ต้องทำขั้นต่อไป</div><input type="date" value="{{ r.crmNextDate }}" onChange="{{ r.onCrmNextDate }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">👷 ผู้รับผิดชอบ</div><input value="{{ r.crmAssignee }}" onChange="{{ r.onCrmAssignee }}" placeholder="ชื่อพนักงาน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">💵 ค่านายหน้า (บาท)</div><input value="{{ r.commissionAmt }}" onChange="{{ r.onCommissionAmt }}" inputmode="decimal" placeholder="เช่น 150000" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">💵 ค่านายหน้า (%) — กรอกอย่างใดอย่างหนึ่งหรือทั้งสอง</div><input value="{{ r.commissionPct }}" onChange="{{ r.onCommissionPct }}" inputmode="decimal" placeholder="เช่น 3" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">🏦 เงินมัดจำ/เงินประกัน (บาท)</div><input value="{{ r.depositAmt }}" onChange="{{ r.onDepositAmt }}" inputmode="decimal" placeholder="เช่น 100000" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">📅 วันที่รับเงินมัดจำ/ประกัน</div><input type="date" value="{{ r.depositDate }}" onChange="{{ r.onDepositDate }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                </div>
+                <sc-if value="{{ r.crmNeedComm }}"><div style="font-size:12px; color:oklch(40% 0.12 70); background:oklch(96% 0.05 85); border-radius:6px; padding:6px 10px; margin-bottom:8px;">ขั้นนี้ต้องกรอกค่านายหน้า (บาท หรือ %) ก่อนบันทึก</div></sc-if>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <div onClick="{{ r.onSaveCrm }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer;">{{ r.crmSaveLabel }}</div>
+                  <sc-if value="{{ r.hasCrmMsg }}"><div style="{{ r.crmMsgStyle }}">{{ r.crmMsg }}</div></sc-if>
+                </div>
+                <sc-if value="{{ r.hasCrmHistory }}"><div style="margin-top:12px;"><div style="font-size:11.5px; font-weight:700; color:oklch(40% 0.02 60); margin-bottom:6px;">ประวัติงาน CRM</div>
+                  <sc-for list="{{ r.crmHistory }}" as="h" hint-placeholder-count="3"><div style="font-size:12px; color:oklch(35% 0.02 60); border-left:3px solid oklch(80% 0.06 250); padding:2px 0 2px 10px; margin-bottom:5px;">{{ h.when }} · {{ h.who }} — {{ h.text }}</div></sc-for>
+                </div></sc-if>
+                <sc-if value="{{ r.canDelete }}"><div style="margin-top:14px; border-top:1px dashed oklch(85% 0.02 70); padding-top:10px;">
+                  <sc-if value="{{ r.delAsk }}"><div style="font-size:12.5px; color:oklch(42% 0.16 25); margin-bottom:6px;">ลบรายนี้ถาวร กู้คืนไม่ได้ — แน่ใจหรือไม่?</div><div style="display:flex; gap:8px;"><div onClick="{{ r.onDelYes }}" style="background:oklch(45% 0.18 25); color:white; padding:8px 16px; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;">ยืนยันลบถาวร</div><div onClick="{{ r.onDelNo }}" style="background:oklch(93% 0.01 70); padding:8px 16px; border-radius:6px; font-size:12.5px; cursor:pointer;">ไม่ลบ</div></div></sc-if>
+                  <sc-if value="{{ r.delIdle }}"><div onClick="{{ r.onDelAsk }}" style="display:inline-block; background:oklch(95% 0.03 25); color:oklch(42% 0.16 25); padding:8px 16px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer;">🗑 ลบรายนี้ (เจ้าของเท่านั้น)</div></sc-if>
+                </div></sc-if>
+              </div>
+            </sc-if>
 
             <sc-if value="{{ r.noteOpen }}">
               <div style="border-top:1px solid oklch(94% 0.005 70); margin-top:14px; padding-top:14px;">
@@ -354,6 +393,7 @@
             <div class="xl-c">{{ r.tCode }}</div>
             <div class="xl-c xl-n">{{ r.name }}</div>
             <div class="xl-c"><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span></div>
+            <div class="xl-c">{{ r.tCrm }}</div>
             <div class="xl-c">{{ r.tBudget }}</div>
             <div class="xl-c">{{ r.tBeds }}</div>
             <div class="xl-c">{{ r.tZone }}</div>
@@ -404,7 +444,7 @@ const STATUS_MAP = {
 class Component extends DCLogic {
   state = {
     loaded: false, allowed: false, adminRole: null, showDevBar: false,
-    leads: [], filter: "all", openNoteId: "", openChatId: "", srcFilter: "all", drafts: {}, savingId: "",
+    leads: [], typeFilter: "all", crmOpenId: "", crmDelId: "", crmMsg: null, filter: "all", openNoteId: "", openChatId: "", srcFilter: "all", drafts: {}, savingId: "",
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
@@ -507,6 +547,53 @@ class Component extends DCLogic {
     console.error("Lead write FAILED (" + where + "):", e);
     const msg = (e && (e.code || e.message)) ? String(e.code || e.message) : "unknown error";
     this.setState({ writeError: "❌ บันทึกไม่สำเร็จ — ข้อมูลยังไม่ถูกบันทึกลงระบบ (" + where + ": " + msg + ") กรุณาลองใหม่ หรือแจ้งผู้ดูแลระบบ" });
+  }
+
+  // ---------- CRM (ประเภท + ขั้นตอน) ----------
+  crmDraft(l, key, fallback) {
+    const d = this.state.drafts[l.id] || {};
+    if (key in d) return d[key];
+    const v = l[key];
+    return (v === undefined || v === null) ? fallback : v;
+  }
+  async saveCrm(l) {
+    const C = window.HH_CRM; if (!C) return;
+    const id = this.leadId(l); if (!id) return;
+    const type = this.crmDraft(l, "crmType", C.typeOf(l));
+    const stage = this.crmDraft(l, "crmStage", C.stageOf(l));
+    const reason = String(this.crmDraft(l, "crmReason", "") || "").trim();
+    const num = (v) => { const n = parseFloat(String(v === undefined || v === null ? "" : v).replace(/,/g, "")); return isFinite(n) && n > 0 ? n : ""; };
+    const comAmt = num(this.crmDraft(l, "commissionAmt", "")), comPct = num(this.crmDraft(l, "commissionPct", ""));
+    const fail = (t) => this.setState({ crmMsg: { id, ok: false, text: t } });
+    if ((stage === "paused" || stage === "cancelled") && !reason) return fail("❌ ต้องกรอกเหตุผลที่พักไว้/ยกเลิก");
+    if (C.needsCommission(type, stage) && !comAmt && !comPct) return fail("❌ ขั้นนี้ต้องกรอกค่านายหน้า (บาท หรือ %) ก่อน");
+    const patch = {
+      crmType: type, crmStage: stage, crmNextDate: this.crmDraft(l, "crmNextDate", ""), crmAssignee: String(this.crmDraft(l, "crmAssignee", "") || "").trim(),
+      crmReason: (stage === "paused" || stage === "cancelled") ? reason : "",
+      commissionAmt: comAmt, commissionPct: comPct, depositAmt: num(this.crmDraft(l, "depositAmt", "")), depositDate: this.crmDraft(l, "depositDate", ""),
+    };
+    // ลีดแบบหาซื้อ/หาเช่า: ปิดงาน = ปิดการขายได้ / ยกเลิก = ไม่สนใจแล้ว (ให้ตัวเลขสรุปหน้าเดิมตรงกัน)
+    if ((type === "buy" || type === "rent") && stage === "closed") patch.leadStatus = "won";
+    if ((type === "buy" || type === "rent") && stage === "cancelled") patch.leadStatus = "lost";
+    const hist = Array.isArray(l.crmHistory) ? [...l.crmHistory] : [];
+    const oldType = C.typeOf(l), oldStage = C.stageOf(l);
+    if (type !== oldType || stage !== oldStage) {
+      const T = C.typeInfo(type);
+      hist.unshift({ at: Date.now(), by: (this._fb.currentAuthEmail && this._fb.currentAuthEmail()) || "", text: (type !== oldType ? ("ประเภท → " + (T ? T.label : type) + " · ") : "") + "ขั้น: " + C.stageLabel(type, stage) + (patch.crmReason ? (" (เหตุผล: " + patch.crmReason + ")") : "") });
+    }
+    patch.crmHistory = hist;
+    this.setState({ crmMsg: null, savingId: id });
+    try {
+      await this.writeLead(id, patch);
+      this.setState((s) => ({ leads: s.leads.map((x) => (x.id === id ? { ...x, ...patch } : x)), drafts: { ...s.drafts, [id]: {} }, savingId: "", crmMsg: { id, ok: true, text: "✅ บันทึกแล้ว" } }));
+    } catch (e) { this.setState({ savingId: "" }); this.writeFailed("crm", e); }
+  }
+  async deleteLeadHard(l) {
+    const id = this.leadId(l); if (!id) return;
+    try {
+      await this._fb.deleteDocById("leads", id);
+      this.setState((s) => ({ leads: s.leads.filter((x) => x.id !== id), openId: s.openId === id ? "" : s.openId, crmDelId: "", crmOpenId: "" }));
+    } catch (e) { this.setState({ crmDelId: "" }); this.writeFailed("delete", e); }
   }
 
   async changeStatus(lead, status) {
@@ -952,6 +1039,10 @@ class Component extends DCLogic {
     const srcDefs = [{ key: "all", label: `ทุกที่มา (${srcCount.all})` }, { key: "customer", label: `🙋 ลูกค้าเอง (${srcCount.customer})` }, { key: "agent", label: `🤝 เอเจนต์ลงทะเบียน (${srcCount.agent})` }];
     const byStatus = this.state.filter === "all" ? this.state.leads : this.state.leads.filter((l) => (l.leadStatus || "new") === this.state.filter);
     const bySrc = this.state.srcFilter === "all" ? byStatus : byStatus.filter((l) => (this.state.srcFilter === "agent") === (l.source === "agent"));
+    const CRM = window.HH_CRM || { typeOf: () => "buy", stageOf: () => "new", TYPES: [], stagesFor: () => [], stageLabel: () => "", typeInfo: () => null, needsCommission: () => false };
+    const tf = this.state.typeFilter;
+    const exitOf = (l) => { const st = l.crmStage; return st === "paused" || st === "cancelled"; };
+    const byType = tf === "all" ? bySrc : (tf === "exit" ? bySrc.filter(exitOf) : bySrc.filter((l) => CRM.typeOf(l) === tf && !exitOf(l)));
     const today = this.addDays(0);
     const isDue = (l) => !!l.nextFollowUp && l.nextFollowUp <= today && ["won", "lost"].indexOf(l.leadStatus || "new") === -1;
     const followDueCount = this.state.leads.filter(isDue).length;
@@ -1057,7 +1148,7 @@ class Component extends DCLogic {
       leadTier[l.id] = worst; return true; };
     const zoneOk = (l) => { if (!mz) return true; const hs = hsOf(String(l.zone || "") + " " + String(l.want || "")); return mz.split(" ").filter(Boolean).every((t3) => termTier(t3, hs) < 99); };
     const dist = (l) => { if (!qAmts.length) return 0; const la = leadAmounts(l); return Math.min(...qAmts.map((q) => Math.min(...la.map((v) => Math.abs(v - q)), Infinity))); };
-    let visible = bySrc.filter((l) => (!this.state.followOnly || isDue(l)) && textOk(l)
+    let visible = byType.filter((l) => (!this.state.followOnly || isDue(l)) && textOk(l)
       && (!qAmts.length || (() => { const la = leadAmounts(l); return qAmts.every((q) => la.some((v) => near(q, v))); })())
       && (!(isFinite(mp) && mp > 0) || !l.budgetMax || l.budgetMax >= mp * 1000000)
       && zoneOk(l)
@@ -1067,7 +1158,7 @@ class Component extends DCLogic {
     const similarCount = qTerms.length ? visible.filter((l) => (leadTier[l.id] || 0) > 0).length : 0;
     if (qAmts.length) visible = visible.map((l) => [dist(l), l]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
     {
-      const KEY = { code: (l) => l.leadCode || "", name: (l) => norm(l.name), status: (l) => ["new", "talking", "booked", "hot", "won", "lost"].indexOf(l.leadStatus || "new"), budget: (l) => l.budgetMax || 0, beds: (l) => parseInt(l.beds, 10) || 0, zone: (l) => norm(l.zone), purpose: (l) => norm(l.purpose), follow: (l) => l.nextFollowUp || "9999", date: (l) => l.createdAt || 0 };
+      const KEY = { crm: (l) => CRM.typeOf(l) + "|" + CRM.stageOf(l), code: (l) => l.leadCode || "", name: (l) => norm(l.name), status: (l) => ["new", "talking", "booked", "hot", "won", "lost"].indexOf(l.leadStatus || "new"), budget: (l) => l.budgetMax || 0, beds: (l) => parseInt(l.beds, 10) || 0, zone: (l) => norm(l.zone), purpose: (l) => norm(l.purpose), follow: (l) => l.nextFollowUp || "9999", date: (l) => l.createdAt || 0 };
       const sk = this.state.sortKey, sd = this.state.sortDir;
       if (sk && KEY[sk]) visible = [...visible].sort((a, b) => { const x = KEY[sk](a), y = KEY[sk](b); return (x < y ? -1 : x > y ? 1 : 0) * sd; });
     }
@@ -1082,7 +1173,7 @@ class Component extends DCLogic {
       return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     };
 
-    const COLS = [["code", "รหัส", 84], ["name", "ชื่อ", 100], ["status", "สถานะ", 112], ["budget", "งบ", 54], ["beds", "นอน", 46], ["zone", "โซน", 104], ["purpose", "ประสงค์", 74], ["follow", "ติดตาม", 78], ["match", "จับคู่บ้าน", 78], ["contact", "ติดต่อ", 104], ["date", "เข้ามา", 82], ["act", "ปุ่ม", 140]];
+    const COLS = [["code", "รหัส", 84], ["name", "ชื่อ", 100], ["status", "สถานะ", 112], ["crm", "ประเภท · ขั้น", 160], ["budget", "งบ", 54], ["beds", "นอน", 46], ["zone", "โซน", 104], ["purpose", "ประสงค์", 74], ["follow", "ติดตาม", 78], ["match", "จับคู่บ้าน", 78], ["contact", "ติดต่อ", 104], ["date", "เข้ามา", 82], ["act", "ปุ่ม", 140]];
     const GRID = COLS.map((c) => c[2] + "px").join(" "), GRIDW = COLS.reduce((a, c) => a + c[2], 0);
     const rows = visible.map((l) => {
       const status = l.leadStatus || "new";
@@ -1187,6 +1278,39 @@ class Component extends DCLogic {
         history,
         onCall: () => this.logCall(l),
         onToggleNote: () => this.setState((s) => ({ openNoteId: s.openNoteId === l.id ? "" : l.id })),
+        ...(() => {
+          const T = CRM.typeInfo(CRM.typeOf(l)); const dr = this.state.drafts[l.id] || {};
+          const curType = this.crmDraft(l, "crmType", CRM.typeOf(l)), curStage = this.crmDraft(l, "crmStage", CRM.stageOf(l));
+          const isExit = curStage === "paused" || curStage === "cancelled";
+          const pillS = (on) => "padding:6px 11px; border-radius:100px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid " + (on ? "oklch(38% 0.12 250); background:oklch(38% 0.12 250); color:white;" : "oklch(85% 0.01 70); background:white; color:oklch(30% 0.02 60);");
+          const stageList = [...CRM.stagesFor(curType), ...(CRM.EXITS || [])];
+          const msg = this.state.crmMsg && this.state.crmMsg.id === l.id ? this.state.crmMsg : null;
+          const hist = (l.crmHistory || []).slice(0, 8).map((h) => ({ when: fmt(h.at), who: h.by || "ทีมงาน", text: h.text || "" }));
+          const askDel = this.state.crmDelId === l.id;
+          const fld = (k, dflt) => this.crmDraft(l, k, dflt);
+          const own = this.state.adminRole === "owner";
+          return {
+            tCrm: (T ? T.icon + " " + T.label : "") + " · " + CRM.stageLabel(CRM.typeOf(l), CRM.stageOf(l)),
+            crmOpen: this.state.crmOpenId === l.id,
+            crmToggleLabel: this.state.crmOpenId === l.id ? "📋 ปิด CRM" : "📋 งาน CRM",
+            onToggleCrm: () => this.setState((s) => ({ crmOpenId: s.crmOpenId === l.id ? "" : l.id, crmMsg: null })),
+            crmTypes: CRM.TYPES.map((t) => ({ label: t.icon + " " + t.label, style: pillS(t.k === curType), onClick: () => this.setState((s) => ({ drafts: { ...s.drafts, [l.id]: { ...(s.drafts[l.id] || {}), crmType: t.k, crmStage: CRM.stagesFor(t.k)[0].k } } })) })),
+            crmStages: stageList.map((t) => ({ label: t.label, style: pillS(t.k === curStage), onClick: () => this.setDraft(l.id, "crmStage", t.k) })),
+            crmNeedReason: isExit, crmReason: fld("crmReason", ""), onCrmReason: (e) => this.setDraft(l.id, "crmReason", e.target.value),
+            crmNextDate: fld("crmNextDate", ""), onCrmNextDate: (e) => this.setDraft(l.id, "crmNextDate", e.target.value),
+            crmAssignee: fld("crmAssignee", ""), onCrmAssignee: (e) => this.setDraft(l.id, "crmAssignee", e.target.value),
+            commissionAmt: fld("commissionAmt", ""), onCommissionAmt: (e) => this.setDraft(l.id, "commissionAmt", e.target.value),
+            commissionPct: fld("commissionPct", ""), onCommissionPct: (e) => this.setDraft(l.id, "commissionPct", e.target.value),
+            depositAmt: fld("depositAmt", ""), onDepositAmt: (e) => this.setDraft(l.id, "depositAmt", e.target.value),
+            depositDate: fld("depositDate", ""), onDepositDate: (e) => this.setDraft(l.id, "depositDate", e.target.value),
+            crmNeedComm: CRM.needsCommission(curType, curStage),
+            crmSaveLabel: this.state.savingId === l.id ? "กำลังบันทึก…" : "💾 บันทึก CRM", onSaveCrm: () => this.saveCrm(l),
+            hasCrmMsg: !!msg, crmMsg: msg ? msg.text : "", crmMsgStyle: "font-size:12.5px; font-weight:600; color:" + (msg && msg.ok ? "oklch(40% 0.12 150)" : "oklch(45% 0.16 25)") + ";",
+            hasCrmHistory: hist.length > 0, crmHistory: hist,
+            canDelete: own, delAsk: askDel, delIdle: !askDel,
+            onDelAsk: () => this.setState({ crmDelId: l.id }), onDelNo: () => this.setState({ crmDelId: "" }), onDelYes: () => this.deleteLeadHard(l),
+          };
+        })(),
         onStatusChange: (e) => this.changeStatus(l, e.target.value),
         onBudgetChange: (e) => this.setDraft(l.id, "budget", e.target.value),
         onWantChange: (e) => this.setDraft(l.id, "want", e.target.value),
@@ -1264,6 +1388,11 @@ class Component extends DCLogic {
         style: this.state.filter === f.key ? pillOn : pillOff,
         onClick: () => this.setState({ filter: f.key, followOnly: false }),
       })), { label: `⏰ ต้องติดตาม (${followDueCount})`, style: this.state.followOnly ? pillOn : pillOff, onClick: () => this.setState((s3) => ({ followOnly: !s3.followOnly, filter: "all" })) }],
+      typeFilters: (() => {
+        const cnt = (f) => this.state.leads.filter((l) => f(l)).length;
+        const defs = [{ key: "all", label: "ทุกประเภท (" + this.state.leads.length + ")" }, ...CRM.TYPES.map((t) => ({ key: t.k, label: t.icon + " " + t.label + " (" + cnt((l) => CRM.typeOf(l) === t.k && !exitOf(l)) + ")" })), { key: "exit", label: "⏸/✖ พักไว้-ยกเลิก (" + cnt(exitOf) + ")" }];
+        return defs.map((f) => ({ label: f.label, style: this.state.typeFilter === f.key ? pillOn : pillOff, onClick: () => this.setState({ typeFilter: f.key }) }));
+      })(),
       srcFilters: srcDefs.map((f) => ({ label: f.label, style: this.state.srcFilter === f.key ? pillOn : pillOff, onClick: () => this.setState({ srcFilter: f.key }) })),
       rows,
       noRows: this.state.loaded && rows.length === 0,
