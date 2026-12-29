@@ -1013,6 +1013,7 @@ class Component extends DCLogic {
 
   renderVals() {
     const visitorPrev = (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })(); // admin "view as visitor" switch
+    const memberPrev = (() => { try { return localStorage.getItem("hh_visitor_preview") === "member"; } catch (e) { return false; } })(); // admin "view as member": logged-in, not admin
     window.__hhWelcomeOpen = !!this.state.showWelcome;
     const gateVals = {
       showDevBar: this.state.showDevBar,
@@ -1036,8 +1037,8 @@ class Component extends DCLogic {
     const onLangChange = (code) => this.selectLang(code);
     const langOptions = mod.LANGS.map((l) => ({ code: l, label: mod.LANG_LABELS[l] }));
 
-    const areaLabelOf = (id) => mod.AREAS.find((a) => a.id === id).label[lang];
-    const typeLabelOf = (id) => mod.TYPES.find((ty) => ty.id === id).label[lang];
+    const areaLabelOf = (id) => { const a = mod.AREAS.find((x) => x.id === id); return a ? a.label[lang] : (typeof id === "string" ? id : ""); };
+    const typeLabelOf = (id) => { const ty = mod.TYPES.find((x) => x.id === id); return ty ? ty.label[lang] : (typeof id === "string" ? id : ""); };
     const statusColorOf = (s) => ({ sale: "oklch(40% 0.13 25)", rent: "oklch(45% 0.09 230)", sold: "oklch(45% 0.02 60)", reserved: "oklch(62% 0.16 85)" }[s]);
 
     const cardProps = (p) => ({
@@ -1235,8 +1236,8 @@ class Component extends DCLogic {
       t: tMerged,
       w,
       showWelcome: this.state.showWelcome, welcomeDismissing: this.state.welcomeDismissing,
-      welcomeLoginLabel: (this.state.welcomeIsAdmin && !visitorPrev) ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[0] : (this.state.isLoggedIn && !visitorPrev) ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[1] : t.login_signup,
-      welcomeLoginHref: (this.state.welcomeIsAdmin && !visitorPrev) ? "Admin Dashboard.dc.html" : visitorPrev ? "Agent Signup.dc.html" : this.state.personHref,
+      welcomeLoginLabel: (this.state.welcomeIsAdmin && !visitorPrev && !memberPrev) ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[0] : (this.state.isLoggedIn && !visitorPrev) ? (WELCOME_LOGIN[lang] || WELCOME_LOGIN.en)[1] : t.login_signup,
+      welcomeLoginHref: (this.state.welcomeIsAdmin && !visitorPrev && !memberPrev) ? "Admin Dashboard.dc.html" : visitorPrev ? "Agent Signup.dc.html" : (memberPrev ? "Lister Dashboard.dc.html" : this.state.personHref),
       welcomeShowLogout: !visitorPrev && !!(this.state.welcomeIsAdmin || this.state.isLoggedIn),
       onWelcomeLogout: () => { try { this._fb.logoutAdmin(); } catch (e) {} try { localStorage.removeItem("hhWelcomeSeenDate"); localStorage.removeItem("hh_site_bypass"); } catch (e) {} setTimeout(() => { window.location.href = "index.html"; }, 400); },
       onWelcomeMarkSeen: () => this.markWelcomeSeen(),
@@ -1313,8 +1314,8 @@ class Component extends DCLogic {
       onWelcomeDismiss: () => this.dismissWelcome(),
       lang,
       personHref: this.state.personHref,
-      isLoggedIn: this.state.isLoggedIn && !visitorPrev,
-      showSignupBtn: !(this.state.isLoggedIn && !visitorPrev),
+      isLoggedIn: (this.state.isLoggedIn || memberPrev) && !visitorPrev,
+      showSignupBtn: !((this.state.isLoggedIn || memberPrev) && !visitorPrev),
       onLogout: () => { this._fb.logoutAdmin(); window.location.reload(); },
       isDesktopNav: !this.state.isMobile,
       isMobileNav: this.state.isMobile,

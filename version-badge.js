@@ -4,8 +4,8 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.29-17";
-  var BUILD = 135; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
+  var VERSION = "v2026.12.29-18";
+  var BUILD = 136; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; window.HH_BUILD = BUILD; } catch (e) {}
@@ -58,7 +58,8 @@
   // ADMIN-ONLY "view as visitor" switch: a floating button on every public page. It stores hh_visitor_preview in this browser and reloads;
   // pages that know about it then hide their admin-only extras (build label, admin login bar...) so the owner sees what outsiders see.
   var PUBLIC_PAGES = /(^|\/)(index\.html|Home\.dc\.html|Home(%20| )New\.dc\.html|Search(%20| )Results\.dc\.html|Property(%20| )Details\.dc\.html|About\.dc\.html|Contact\.dc\.html|Sell\.dc\.html|Agent(%20| )Profile\.dc\.html|Agent(%20| )Signup\.dc\.html|Collection(%20| )View\.dc\.html|Owner(%20| )Submission\.dc\.html|Advertise\.dc\.html|SEO(%20| )Landing(%20| )Pages\.dc\.html|customer-space\.html|resources\.html)?$/i;
-  function visitorOn() { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } }
+  function viewMode() { try { var m = localStorage.getItem("hh_visitor_preview"); return m === "1" ? "visitor" : (m === "member" ? "member" : "admin"); } catch (e) { return "admin"; } }
+  function visitorOn() { return viewMode() !== "admin"; }
   function addVisitorToggle() {
     try {
       if (document.getElementById("hh-visitor-toggle") || !document.body) return;
@@ -67,7 +68,8 @@
       var d = document.createElement("div");
       d.id = "hh-visitor-toggle";
       d.setAttribute("role", "button");
-      d.textContent = on ? "\uD83D\uDC41 กำลังดูแบบคนนอก — แตะเพื่อกลับเป็นแอดมิน" : "\uD83D\uDC41 ดูแบบคนนอก";
+      var mode = viewMode();
+      d.textContent = mode === "visitor" ? "\uD83D\uDC41 ดูแบบ: ผู้ชม (ยังไม่ล็อกอิน)" : (mode === "member" ? "\uD83D\uDC41 ดูแบบ: สมาชิกทั่วไป" : "\uD83D\uDC41 ดูแบบ…");
       d.style.cssText = "position:fixed;left:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:2147483500;max-width:calc(100vw - 16px);box-sizing:border-box;padding:8px 13px;border-radius:999px;background:#222;color:#fff;border:2px solid #f2c86a;font:600 12px/1.25 'Prompt','Work Sans',system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;";
       // Draggable (touch or mouse) so it can be moved off any text it covers; the spot is remembered. A tap without moving switches the mode.
       var pos = null;
@@ -95,8 +97,18 @@
       d.addEventListener("pointerup", function () {
         if (!down) return; down = false;
         if (moved) { try { var r = d.getBoundingClientRect(); localStorage.setItem("hh_visitor_pos", JSON.stringify([r.left, r.top])); } catch (e) {} return; }
-        try { localStorage.setItem("hh_visitor_preview", on ? "0" : "1"); } catch (e) {}
-        window.location.reload();
+        var ex = document.getElementById("hh-view-menu");
+        if (ex) { ex.parentNode.removeChild(ex); return; }
+        var m = document.createElement("div"); m.id = "hh-view-menu";
+        m.style.cssText = "position:fixed;left:8px;right:8px;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:2147483550;max-width:340px;background:#fff;color:#222;border:1px solid #c9a84c;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.3);padding:8px;font:14px/1.4 system-ui,sans-serif;";
+        var hd = document.createElement("div"); hd.textContent = "ดูเว็บแบบ… (แค่จำลองหน้าจอ ไม่เปลี่ยนสิทธิ์จริง)"; hd.style.cssText = "padding:6px 10px;font-size:12px;color:#777;"; m.appendChild(hd);
+        [["admin", "มุมมองแอดมิน (ของฉันจริง)", "0"], ["member", "สมาชิกทั่วไป (ล็อกอินแล้ว)", "member"], ["visitor", "ผู้ชม (ยังไม่ล็อกอิน — เว็บยังไม่เปิด)", "1"]].forEach(function (o) {
+          var r = document.createElement("div"); r.textContent = (o[0] === mode ? "\u2714 " : "\u25CB ") + o[1];
+          r.style.cssText = "padding:11px 10px;border-radius:9px;cursor:pointer;" + (o[0] === mode ? "background:#f1ece0;font-weight:700;" : "");
+          r.addEventListener("click", function () { try { localStorage.setItem("hh_visitor_preview", o[2]); } catch (e) {} window.location.reload(); });
+          m.appendChild(r);
+        });
+        document.body.appendChild(m);
       });
       d.addEventListener("pointercancel", function () { down = false; });
       var st = document.createElement("style");

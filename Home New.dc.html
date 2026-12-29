@@ -546,7 +546,8 @@ class Component extends DCLogic {
     try { document.documentElement.lang = LG[i]; } catch (e) {}
     const th = LG[i] === "th";
     const loggedIn = !!this.state.acctEmail && !this.state.asVisitor;
-    const isAdminRole = this.state.acctRole === "admin";
+    const asMember = (() => { try { return localStorage.getItem("hh_visitor_preview") === "member"; } catch (e) { return false; } })();
+    const isAdminRole = this.state.acctRole === "admin" && !asMember;
     const roleLabel = isAdminRole ? T.accAdmin : T.accMember;
     const hash = (typeof window !== "undefined" && window.location.hash) || "";
     const navHref = ["#top", "#projects", "#owner", "#land", "Agent%20Signup.dc.html", "Contact.dc.html"];
@@ -563,7 +564,7 @@ class Component extends DCLogic {
     const chips = [["chip1", "Search%20Results.dc.html?q=M36"], ["chip2", "Search%20Results.dc.html?q=Pyne"], ["chip3", "#owner"], ["chip4", "#land"]].map(([k, href]) => ({ label: T[k], href }));
     const heroImg = this.state.heroUrl || "home-new/proj-pyne.jpg";
     return {
-      curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: (this.state.isAdmin && !this.state.asVisitor) ? this.state.adminVer : "",
+      curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: (this.state.isAdmin && !this.state.asVisitor && !(() => { try { return localStorage.getItem("hh_visitor_preview") === "member"; } catch (e) { return false; } })()) ? this.state.adminVer : "",
       toggleLang: () => this.setState((st) => ({ langOpen: !st.langOpen })),
       langList: LG.map((l) => ({ name: FLAGS[l][0], flag: FLAGS[l][1], bg: l === LG[i] ? "#f4ece4" : "#fff", pick: () => this.pickLang(l) })),
       acctIn: loggedIn, acctOut: !loggedIn, acctEmail: this.state.acctEmail, roleLabel: roleLabel,
