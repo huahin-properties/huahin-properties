@@ -9,6 +9,7 @@
 <x-dc>
 <helmet>
   <script src="./version-badge.js"></script>
+  <script src="./crm-pipelines.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -46,8 +47,7 @@
     </div>
 
     <div style="display:flex; gap:8px; margin-bottom:20px; border:1px solid oklch(88% 0.01 70); border-radius:6px; overflow:hidden; width:fit-content;">
-      <div onClick="{{ selectOwnersTab }}" style="padding:10px 20px; font-size:14px; cursor:pointer; background:{{ ownersTabBg }}; color:{{ ownersTabColor }};">{{ t.contacts_tab_owners }}</div>
-      <div onClick="{{ selectTenantsTab }}" style="padding:10px 20px; font-size:14px; cursor:pointer; background:{{ tenantsTabBg }}; color:{{ tenantsTabColor }};">{{ t.contacts_tab_tenants }}</div>
+      <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4"><div onClick="{{ tb.onClick }}" style="padding:10px 16px; font-size:14px; cursor:pointer; white-space:nowrap; background:{{ tb.bg }}; color:{{ tb.color }};">{{ tb.label }}</div></sc-for>
     </div>
 
     <input value="{{ searchQuery }}" onChange="{{ onSearch }}" placeholder="{{ t.admin_search }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:11px 14px; font-size:14px; font-family:inherit; margin-bottom:20px;" />
@@ -64,6 +64,7 @@
               <div style="font-family:'Playfair Display',serif; font-size:17px; color:oklch(20% 0.02 60);">{{ o.name }}</div>
               <div style="font-size:12px; color:oklch(50% 0.02 60);"><a href="tel:{{ o.phoneHref }}" style="color:oklch(45% 0.08 230); text-decoration:none;">📞 {{ o.phone }}</a> · {{ o.email }}</div>
             </div>
+            <sc-if value="{{ o.hasCrm }}"><div style="background:oklch(93% 0.04 250); color:oklch(32% 0.1 250); font-size:12px; font-weight:600; padding:5px 12px; border-radius:100px; white-space:nowrap;">{{ o.crmLabel }}</div></sc-if>
             <sc-if value="{{ o.hasNearestLeaseEnd }}">
               <div style="background:oklch(90% 0.03 155); color:oklch(30% 0.08 155); font-size:12px; font-weight:600; padding:5px 12px; border-radius:100px; white-space:nowrap;">📅 {{ t.admin_lease_ends_col }}: {{ o.nearestLeaseEndLabel }}</div>
             </sc-if>
@@ -73,6 +74,8 @@
 
           <sc-if value="{{ o.expanded }}">
             <div style="border-top:1px solid oklch(92% 0.01 70); padding:14px 18px 18px; display:flex; flex-direction:column; gap:10px;">
+              <sc-if value="{{ o.hasCrm }}"><div style="font-size:12.5px; color:oklch(35% 0.05 250);">{{ o.crmDetail }} · <a href="Leads.dc.html" style="color:oklch(38% 0.12 250); font-weight:700;">เปิดในตารางลีดเพื่อเดินขั้นตอน →</a></div></sc-if>
+              <sc-if value="{{ o.noProps }}"><div style="font-size:12px; color:oklch(50% 0.02 60);">ยังไม่มีบ้านที่ผูกกับรายชื่อนี้</div></sc-if>
               <sc-if value="{{ o.hasNotes }}">
                 <div style="font-size:12px; color:oklch(50% 0.02 60); font-style:italic;">"{{ o.notes }}"</div>
               </sc-if>
@@ -111,7 +114,7 @@
 class Component extends DCLogic {
   state = {
     lang: "en", data: null, properties: null, owners: null, tenants: null,
-    searchQuery: "", expandedIds: [], activeTab: "owners",
+    searchQuery: "", expandedIds: [], activeTab: "owners", leads: [],
   };
 
   async componentDidMount() {
@@ -135,6 +138,8 @@ class Component extends DCLogic {
       owners = mod.OWNERS.map((o) => ({ ...o }));
       tenants = mod.TENANTS.map((x) => ({ ...x }));
     }
+    let leads = [];
+    try { leads = await fb.fetchLeads(); } catch (e) { console.warn("fetch leads failed:", e); }
     let photosById = {};
     try {
       const allPhotos = await fb.fetchAllPhotos();
@@ -160,7 +165,7 @@ class Component extends DCLogic {
         return { label, url };
       }),
     }));
-    this.setState({ lang: mod.getLang(), data: mod, properties, owners, tenants, profilePhotosById });
+    this.setState({ lang: mod.getLang(), data: mod, properties, owners, tenants, profilePhotosById, leads });
   }
 
   toggle(id) {
@@ -172,7 +177,7 @@ class Component extends DCLogic {
 
   renderVals() {
     const mod = this.state.data;
-    if (!mod || !this.state.properties || !this.state.owners) return { t: {}, owners: [], noOwners: false };
+    if (!mod || !this.state.properties || !this.state.owners) return { t: {}, owners: [], noOwners: false, tabs: [] };
 
     const lang = this.state.lang;
     const t = mod.I18N[lang];
@@ -185,47 +190,69 @@ class Component extends DCLogic {
       return d.toLocaleDateString("en-US", { day: "2-digit", month: "2-digit", year: "numeric" });
     };
 
-    const isOwnersTab = this.state.activeTab === "owners";
-    const contactList = isOwnersTab ? this.state.owners : (this.state.tenants || []);
-    const linkKey = isOwnersTab ? "ownerId" : "tenantId";
+    // มุมมองจากตารางลีดเดียวกัน: แต่ละแท็บ = กลุ่มประเภทในตาราง Leads (รายชื่อเก่าในทะเบียนเจ้าของ/ผู้เช่ายังแสดงรวมด้วย ไม่ให้หาย)
+    const CRM = window.HH_CRM;
+    const TABS = [["owners", "🏠 เจ้าของ", ["ownerSell", "ownerRent"]], ["tenants", "👤 ผู้เช่า", ["tenant"]], ["seekers", "🔎 ผู้หาซื้อ/หาเช่า", ["buy", "rent"]], ["partners", "🤝 เอเจนต์/อื่น ๆ", ["agent", "other"]]];
+    const tabNow = (TABS.find((x) => x[0] === this.state.activeTab) || TABS[0]);
+    const isOwnersTab = tabNow[0] === "owners";
+    const digits = (v) => String(v || "").replace(/\D/g, "").replace(/^66/, "0");
+    const leadsAll = this.state.leads || [];
+    const mkLead = (l) => ({ id: l.id, name: l.name || "ไม่ระบุชื่อ", phone: l.phone || "", email: l.email || "", notes: l.message || "", _lead: l, _legacy: false });
+    const inGroup = (l, g) => g.indexOf(CRM.typeOf(l)) >= 0;
+    const countOf = (tab) => leadsAll.filter((l) => inGroup(l, tab[2])).length
+      + ((tab[0] === "owners" ? this.state.owners : tab[0] === "tenants" ? (this.state.tenants || []) : []).filter((o) => !leadsAll.some((l) => digits(l.phone) && digits(l.phone) === digits(o.phone))).length);
+    const contactList = [
+      ...leadsAll.filter((l) => inGroup(l, tabNow[2])).map(mkLead),
+      ...(tabNow[0] === "owners" ? this.state.owners : tabNow[0] === "tenants" ? (this.state.tenants || []) : [])
+        .filter((o) => !leadsAll.some((l) => digits(l.phone) && digits(l.phone) === digits(o.phone)))
+        .map((o) => ({ ...o, _legacy: true })),
+    ];
+    const linkKey = tabNow[0] === "tenants" ? "tenantId" : "ownerId";
     const photoPrefix = isOwnersTab ? "owner-photo-" : "tenant-photo-";
+    const propsOf = (o) => this.state.properties.filter((p) => {
+      if (o._legacy) return p[linkKey] === o.id;
+      const l = o._lead; const ph = digits(l.phone);
+      return (l.propertyId && p.id === l.propertyId) || (ph.length >= 8 && digits(p.contactPhone) === ph) || (ph.length >= 8 && digits(p.ownerContact) === ph);
+    });
 
     const q = this.state.searchQuery.toLowerCase();
     const filteredContacts = contactList.filter((o) => {
       if (!q) return true;
       if ((o.name || "").toLowerCase().includes(q) || (o.phone || "").includes(q) || (o.email || "").toLowerCase().includes(q)) return true;
-      // Also match by any property id/title linked to this contact — e.g.
-      // typing "HH-101" or "101" or a property's name finds its owner/tenant.
-      const linkedProps = this.state.properties.filter((p) => p[linkKey] === o.id);
-      return linkedProps.some((p) => p.id.toLowerCase().includes(q) || (p.title || "").toLowerCase().includes(q));
+      return propsOf(o).some((p) => String(p.id).toLowerCase().includes(q) || String(p.title || "").toLowerCase().includes(q));
     });
 
     let owners = filteredContacts.map((o) => {
-      const linkedProps = this.state.properties.filter((p) => p[linkKey] === o.id);
+      const linkedProps = propsOf(o);
       const expanded = q ? true : this.state.expandedIds.includes(o.id);
       const leaseEnds = linkedProps.filter((p) => p.leaseInfo && p.leaseInfo.leaseEnd).map((p) => p.leaseInfo.leaseEnd).sort();
       const nearestLeaseEnd = leaseEnds[0] || null;
+      const L = o._lead; const T = L ? CRM.typeInfo(CRM.typeOf(L)) : null;
+      const noPhoto = { display: "none" };
       return {
         id: o.id, name: o.name, phone: o.phone, phoneHref: (o.phone || "").replace(/[^0-9+]/g, ""), email: o.email,
+        hasCrm: !!L, crmLabel: L ? ((T ? T.icon + " " : "") + CRM.stageLabel(CRM.typeOf(L), CRM.stageOf(L))) : "",
+        crmDetail: L ? ((T ? T.label : "") + (L.crmAssignee ? " · ผู้รับผิดชอบ " + L.crmAssignee : "") + (L.crmNextDate ? " · ทำต่อ " + formatDate(L.crmNextDate) : "")) : "",
+        noProps: linkedProps.length === 0,
         propertyCount: linkedProps.length,
         expanded,
         chevronRotate: expanded ? "rotate(180deg)" : "rotate(0deg)",
         toggle: () => this.toggle(o.id),
         hasNotes: !!o.notes,
         notes: o.notes,
-        photo1Style: { width: "52px", height: "52px", borderRadius: "8px", overflow: "hidden", flexShrink: 0, background: this.state.profilePhotosById && this.state.profilePhotosById[photoPrefix + o.id + "-1"] ? `url('${this.state.profilePhotosById[photoPrefix + o.id + "-1"]}') center/cover` : "oklch(90% 0.01 70)" },
-        photo2Style: { width: "52px", height: "52px", borderRadius: "8px", overflow: "hidden", flexShrink: 0, background: this.state.profilePhotosById && this.state.profilePhotosById[photoPrefix + o.id + "-2"] ? `url('${this.state.profilePhotosById[photoPrefix + o.id + "-2"]}') center/cover` : "oklch(90% 0.01 70)" },
+        photo1Style: L ? noPhoto : { width: "52px", height: "52px", borderRadius: "8px", overflow: "hidden", flexShrink: 0, background: this.state.profilePhotosById && this.state.profilePhotosById[photoPrefix + o.id + "-1"] ? `url('${this.state.profilePhotosById[photoPrefix + o.id + "-1"]}') center/cover` : "oklch(90% 0.01 70)" },
+        photo2Style: L ? noPhoto : { width: "52px", height: "52px", borderRadius: "8px", overflow: "hidden", flexShrink: 0, background: this.state.profilePhotosById && this.state.profilePhotosById[photoPrefix + o.id + "-2"] ? `url('${this.state.profilePhotosById[photoPrefix + o.id + "-2"]}') center/cover` : "oklch(90% 0.01 70)" },
         hasNearestLeaseEnd: !isOwnersTab && !!nearestLeaseEnd,
         nearestLeaseEndLabel: formatDate(nearestLeaseEnd),
         _sortKey: nearestLeaseEnd || "9999-99-99",
         properties: linkedProps.map((p) => ({
           id: p.id,
-          coverPhotoStyle: { width: "64px", height: "48px", flexShrink: 0, borderRadius: "4px", overflow: "hidden", background: (p.photos && p.photos[0] && p.photos[0].url) ? `url('${p.photos[0].url}') center/cover` : "repeating-linear-gradient(135deg, #e0d9c8 0px, #e0d9c8 2px, #ede7d9 2px, #ede7d9 22px)" },
+          coverPhotoStyle: { width: "64px", height: "48px", flexShrink: 0, borderRadius: "4px", overflow: "hidden", background: (p.photos && p.photos[0] && p.photos[0].url) ? `url('${p.photos[0].url}') center/cover` : "oklch(90% 0.01 70)" },
           title: p.title,
           zone: p.zone,
           areaLabel: areaLabelOf(p.area),
-          statusLabel: mod.STATUS[p.status][lang],
-          statusColor: statusColorOf(p.status),
+          statusLabel: (mod.STATUS[p.status] && mod.STATUS[p.status][lang]) || p.status || "",
+          statusColor: statusColorOf(p.status) || "oklch(45% 0.02 60)",
           hasMapLink: !!p.mapLink,
           mapLink: p.mapLink,
           hasLeaseEnd: !!(p.leaseInfo && p.leaseInfo.leaseEnd),
@@ -247,12 +274,7 @@ class Component extends DCLogic {
       onSearch: (e) => this.setState({ searchQuery: e.target.value }),
       owners,
       noOwners: owners.length === 0,
-      selectOwnersTab: () => this.setState({ activeTab: "owners", expandedIds: [] }),
-      selectTenantsTab: () => this.setState({ activeTab: "tenants", expandedIds: [] }),
-      ownersTabBg: isOwnersTab ? "oklch(22% 0.02 60)" : "transparent",
-      ownersTabColor: isOwnersTab ? "oklch(97% 0.01 80)" : "oklch(30% 0.02 60)",
-      tenantsTabBg: !isOwnersTab ? "oklch(22% 0.02 60)" : "transparent",
-      tenantsTabColor: !isOwnersTab ? "oklch(97% 0.01 80)" : "oklch(30% 0.02 60)",
+      tabs: TABS.map((tb) => ({ label: tb[1] + " (" + countOf(tb) + ")", onClick: () => this.setState({ activeTab: tb[0], expandedIds: [] }), bg: tb[0] === tabNow[0] ? "oklch(22% 0.02 60)" : "transparent", color: tb[0] === tabNow[0] ? "oklch(97% 0.01 80)" : "oklch(30% 0.02 60)" })),
     };
   }
 }
