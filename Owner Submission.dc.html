@@ -367,6 +367,19 @@ class Component extends DCLogic {
           return ["th", "en", "zh", "ru", "de", "no", "fr", "it"].includes(n) ? n : "th";
         })(),
       });
+      // สร้างแถวลีดอัตโนมัติ (ประเภท เจ้าของ-ขาย / เจ้าของ-เช่า) ผูกกับรหัสบ้านนี้ เพื่อให้เห็นในตารางเดียวกับลูกค้าคนอื่นและเดินขั้นตอน CRM ได้
+      // ไม่ขัดขวางการส่งฟอร์ม: ถ้าสร้างลีดไม่สำเร็จ บ้านก็ถูกบันทึกแล้วตามปกติ
+      try {
+        const isSale = this.state.txnType === "sale";
+        await this._fb.saveLead({
+          name: this.state.f_name, phone: this.state.f_phone, email: this.state.f_email,
+          source: "owner_form", type: "owner-submission", propertyId: id,
+          crmType: isSale ? "ownerSell" : "ownerRent", crmStage: "new",
+          crmHistory: [{ at: Date.now(), by: "ระบบ", text: "เจ้าของฝากบ้านผ่านแบบฟอร์ม (" + (isSale ? "ขาย" : "เช่า") + ") รหัสบ้าน " + id }],
+          message: "ฝากบ้าน" + (isSale ? "ขาย" : "เช่า") + " · ประเภท " + this.state.f_type + (Number(this.state.f_price) ? " · ราคา " + Number(this.state.f_price).toLocaleString("en-US") + " บาท" : ""),
+          leadStatus: "new",
+        });
+      } catch (le) { console.warn("owner lead not created (submission still saved):", le); }
       // PHASE 1A.2 — photo upload must never destroy a captured lead.
       // Previously all photos went up in one Promise.all: a single rejected
       // upload (one oversized file, one flaky connection, one rule mismatch)
