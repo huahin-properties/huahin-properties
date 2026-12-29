@@ -119,9 +119,22 @@
         </sc-if>
       </div>
     </sc-if>
-    <div style="display:{{ rowsListDisplay }}; flex-direction:column; gap:10px;">
+    <div style="display:{{ rowsListDisplay }}; flex-direction:column; gap:0; overflow:auto; border:1px solid oklch(84% 0.015 70); border-radius:8px; background:white; max-height:calc(100vh - 150px);">
+      <div style="display:grid; grid-template-columns:{{ gridCols }}; min-width:{{ gridW }}px; font-size:11.5px; font-weight:700; background:oklch(92% 0.025 75); color:oklch(30% 0.03 60); border-bottom:2px solid oklch(78% 0.03 70); position:sticky; top:0; z-index:5;"><div style="padding:8px;">รูป</div><div style="padding:8px;">รหัส</div><div style="padding:8px;">สถานะ</div><div style="padding:8px;">ราคา</div><div style="padding:8px;">โซน</div><div style="padding:8px;">ผู้ลงประกาศ</div><div style="padding:8px;">ส่งเมื่อ</div><div style="padding:8px;">แตะแถวเพื่อเปิด</div></div>
       <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
-        <div data-case-id="{{ r.code }}" style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:16px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <div data-case-id="{{ r.code }}" style="display:flex; flex-direction:column; border-bottom:1px solid oklch(92% 0.01 70);">
+          <div onClick="{{ r.onToggleCase }}" style="display:grid; grid-template-columns:{{ gridCols }}; min-width:{{ gridW }}px; cursor:pointer; font-size:12px; align-items:center; background:white; color:oklch(25% 0.02 60);">
+            <div style="padding:6px 8px;"><div style="{{ r.coverStyle }}"></div></div>
+            <div style="padding:8px; font-weight:700; color:oklch(40% 0.13 25); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.code }}</div>
+            <div style="padding:8px;"><span style="background:{{ r.statusBg }}; color:{{ r.statusColor }}; font-size:11px; font-weight:700; padding:2px 9px; border-radius:100px; white-space:nowrap;">{{ r.statusLabel }}</span></div>
+            <div style="padding:8px; white-space:nowrap;">{{ r.priceLabel }}</div>
+            <div style="padding:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.zone }}</div>
+            <div style="padding:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ r.listerEmail }}</div>
+            <div style="padding:8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:oklch(50% 0.02 60);">{{ r.dateLabel }}</div>
+            <div style="padding:8px; white-space:nowrap; font-weight:600; color:oklch(40% 0.13 25);">{{ r.caseToggleLabel }}</div>
+          </div>
+          <sc-if value="{{ r.caseOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:16px 18px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
           <div style="{{ r.coverStyle }}"></div>
           <div style="flex:1; min-width:200px;">
             <div style="font-size:14px; font-weight:700; color:oklch(40% 0.13 25);">{{ r.code }} <span style="font-weight:400; color:oklch(50% 0.02 60); font-size:12.5px;">— {{ r.zone }}</span></div>
@@ -449,6 +462,8 @@
               <div onClick="{{ r.onReinstate }}" style="background:oklch(40% 0.13 150); color:white; padding:8px 16px; border-radius:6px; font-size:13px; cursor:pointer; white-space:nowrap;">↺ เปิดใช้งานอีกครั้ง</div>
             </sc-if>
           </div>
+        </div>
+          </sc-if>
         </div>
       </sc-for>
       <sc-if value="{{ noRows }}">
@@ -1350,7 +1365,7 @@ class Component extends DCLogic {
               this._openScroll(p.id);
             }
           },
-          caseToggleLabel: this.state.openCaseId === p.id ? "ปิดเคส ›" : "เปิดเคส + บทสนทนา ›",
+          caseToggleLabel: this.state.openCaseId === p.id ? "▲ ปิดเคส" : "▼ เปิดเคส",
           caseTimeline: (this.state.actByProp[p.id] || []).map((a) => ({
             key: a.id,
             when: a.at ? new Date(a.at).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " น." : "—",
@@ -1642,6 +1657,7 @@ class Component extends DCLogic {
       onFilterReports: () => this.setState({ filter: "reports" }),
       isReportsTab: this.state.filter === "reports",
       rowsListDisplay: this.state.filter === "reports" ? "none" : "flex",
+      gridCols: "72px 170px 128px 100px 120px 170px 140px 150px", gridW: 1050,
       rows, reportRows,
       noRows: this.state.loaded && this.state.filter !== "reports" && rows.length === 0,
       noReportRows: this.state.loaded && this.state.filter === "reports" && reportRows.length === 0,
