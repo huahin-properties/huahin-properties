@@ -445,7 +445,7 @@ const LOCS = [
 
 const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 class Component extends DCLogic {
-  state = { hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })() };
+  state = { hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { var m = localStorage.getItem("hh_visitor_preview"); return m === "1" || m === "member"; } catch (e) { return false; } })() };
 
   async componentDidMount() {
     try { this._seoTitle = document.title; } catch (e) {}
@@ -479,7 +479,7 @@ class Component extends DCLogic {
       // Same rule as index.html: while the site is in maintenance mode, only someone who entered the
       // admin password (site bypass / admin login) may see this page; everyone else goes to the password screen.
       // In "view as visitor" mode behave exactly like a real outsider: while the site is in maintenance mode, go to the password / under-construction screen.
-      if ((!fb.hasSiteBypass() && !fb.isAdminAuthed()) || this.state.asVisitor) {
+      if ((!fb.hasSiteBypass() && !fb.isAdminAuthed()) || (this.state.asVisitor && localStorage.getItem("hh_visitor_preview") === "1")) {
         let on = false;
         try { on = await fb.fetchMaintenanceMode(); } catch (e) { on = false; }
         if (on) { window.location.replace("index.html"); return; }
@@ -546,8 +546,7 @@ class Component extends DCLogic {
     try { document.documentElement.lang = LG[i]; } catch (e) {}
     const th = LG[i] === "th";
     const loggedIn = !!this.state.acctEmail && !this.state.asVisitor;
-    const asMember = (() => { try { return localStorage.getItem("hh_visitor_preview") === "member"; } catch (e) { return false; } })();
-    const isAdminRole = this.state.acctRole === "admin" && !asMember;
+    const isAdminRole = this.state.acctRole === "admin";
     const roleLabel = isAdminRole ? T.accAdmin : T.accMember;
     const hash = (typeof window !== "undefined" && window.location.hash) || "";
     const navHref = ["#top", "#projects", "#owner", "#land", "Agent%20Signup.dc.html", "Contact.dc.html"];
@@ -564,7 +563,7 @@ class Component extends DCLogic {
     const chips = [["chip1", "Search%20Results.dc.html?q=M36"], ["chip2", "Search%20Results.dc.html?q=Pyne"], ["chip3", "#owner"], ["chip4", "#land"]].map(([k, href]) => ({ label: T[k], href }));
     const heroImg = this.state.heroUrl || "home-new/proj-pyne.jpg";
     return {
-      curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: (this.state.isAdmin && !this.state.asVisitor && !(() => { try { return localStorage.getItem("hh_visitor_preview") === "member"; } catch (e) { return false; } })()) ? this.state.adminVer : "",
+      curFlag: FLAGS[LG[i]][1], langOpen: this.state.langOpen, adminVer: (this.state.isAdmin && !this.state.asVisitor) ? this.state.adminVer : "",
       toggleLang: () => this.setState((st) => ({ langOpen: !st.langOpen })),
       langList: LG.map((l) => ({ name: FLAGS[l][0], flag: FLAGS[l][1], bg: l === LG[i] ? "#f4ece4" : "#fff", pick: () => this.pickLang(l) })),
       acctIn: loggedIn, acctOut: !loggedIn, acctEmail: this.state.acctEmail, roleLabel: roleLabel,
