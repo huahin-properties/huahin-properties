@@ -536,7 +536,7 @@ class Component extends DCLogic {
         (actByProp[a.propertyId] = actByProp[a.propertyId] || []).push(a);
       });
       Object.values(actByProp).forEach((arr) => arr.sort((a, b) => (b.at || 0) - (a.at || 0)));
-      this.setState({ properties: properties.filter((p) => p.listerId || p.source === "owner_submission"), listersById, suspects, reports, photosByProp, actByProp, loaded: true });
+      this.setState({ properties: properties.filter((p) => p.listerId || p.source === "owner_submission" || p.source === "admin_intake"), listersById, suspects, reports, photosByProp, actByProp, loaded: true });
       // C3.1 FIX: this MUST run on the success path. It was previously only
       // called from the catch block below, so a normal (successful) load never
       // restored the deep-linked case at all — ?open=conversation resolved the

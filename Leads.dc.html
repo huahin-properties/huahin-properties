@@ -10,6 +10,7 @@
 <helmet>
   <script src="./version-badge.js"></script>
   <script src="./crm-pipelines.js"></script>
+  <script src="./csv-export.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -70,8 +71,24 @@
         <div onClick="{{ onToggleAdd }}" style="flex:none; background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ addBtnLabel }}</div>
         <div onClick="{{ onToggleView }}" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ viewLabel }}</div>
         <div onClick="{{ onToggleHouses }}" style="flex:none; background:oklch(40% 0.13 25); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ housesLabel }}</div>
+        <sc-if value="{{ canDownload }}"><div onClick="{{ onToggleDl }}" style="flex:none; background:oklch(38% 0.12 150); color:white; padding:7px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">⬇️ ดาวน์โหลด (CSV)</div></sc-if>
         <div onClick="{{ onToggleMatch }}" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ matchLabel }}</div>
       </div>
+
+      <sc-if value="{{ dlOpen }}"><div style="background:white; border:1.5px solid oklch(38% 0.12 150); border-radius:10px; padding:12px 14px; margin-bottom:8px;">
+        <div style="font-size:13px; font-weight:700; margin-bottom:8px;">⬇️ ดาวน์โหลดเป็นไฟล์ CSV (เปิดใน Excel / Google Sheets)</div>
+        <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ข้อมูลที่จะโหลด</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"><sc-for list="{{ dlSets }}" as="t" hint-placeholder-count="2"><div onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</div></sc-for></div>
+        <sc-if value="{{ dlIsLeads }}"><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ขอบเขต</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"><sc-for list="{{ dlScopes }}" as="t" hint-placeholder-count="4"><div onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</div></sc-for></div></sc-if>
+        <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">คอลัมน์ที่ต้องการ (แตะเพื่อเปิด/ปิด)</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"><sc-for list="{{ dlCols }}" as="t" hint-placeholder-count="12"><div onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</div></sc-for></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
+          <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ตั้งแต่วันที่ (เว้นว่าง = ทั้งหมด)</div><input type="date" value="{{ dlFrom }}" onChange="{{ onDlFrom }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+          <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">ถึงวันที่</div><input type="date" value="{{ dlTo }}" onChange="{{ onDlTo }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;"><div onClick="{{ onDlGo }}" style="background:oklch(38% 0.12 150); color:white; padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;">⬇️ ดาวน์โหลด {{ dlCount }} แถว</div><div style="font-size:12px; color:oklch(45% 0.02 60);">{{ dlMsg }}</div></div>
+      </div></sc-if>
 
       <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
         <div style="background:white; border:2px solid oklch(40% 0.13 25); border-radius:12px; padding:16px 18px; margin-bottom:18px;">
@@ -444,7 +461,7 @@ const STATUS_MAP = {
 class Component extends DCLogic {
   state = {
     loaded: false, allowed: false, adminRole: null, showDevBar: false,
-    leads: [], typeFilter: "all", crmOpenId: "", crmDelId: "", crmMsg: null, filter: "all", openNoteId: "", openChatId: "", srcFilter: "all", drafts: {}, savingId: "",
+    leads: [], dl: { open: false, set: "leads", scope: "all", type: "buy", from: "", to: "", off: {}, msg: "" }, typeFilter: "all", crmOpenId: "", crmDelId: "", crmMsg: null, filter: "all", openNoteId: "", openChatId: "", srcFilter: "all", drafts: {}, savingId: "",
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
@@ -594,6 +611,56 @@ class Component extends DCLogic {
       await this._fb.deleteDocById("leads", id);
       this.setState((s) => ({ leads: s.leads.filter((x) => x.id !== id), openId: s.openId === id ? "" : s.openId, crmDelId: "", crmOpenId: "" }));
     } catch (e) { this.setState({ crmDelId: "" }); this.writeFailed("delete", e); }
+  }
+
+  // ---------- ดาวน์โหลด CSV (เจ้าของเท่านั้น) ----------
+  dlDefs(set) {
+    const C = window.HH_CRM;
+    const dt = (ms) => { if (!ms) return ""; const d = new Date(ms); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const tx = (v) => (v && typeof v === "object") ? (v.th || v.en || "") : (v || "");
+    if (set === "houses") return {
+      name: "houses", dateOf: (p) => p.submittedAt || p.createdAt || p.publishedAt || 0,
+      cols: [
+        ["id", "รหัสบ้าน", (p) => p.id], ["title", "ชื่อ", (p) => tx(p.title) || tx(p.description)], ["type", "ประเภทบ้าน", (p) => p.type], ["status", "ขาย/เช่า", (p) => p.status],
+        ["price", "ราคา", (p) => p.price], ["area", "พื้นที่", (p) => tx(p.area) || tx(p.zone)], ["beds", "ห้องนอน", (p) => p.bedrooms], ["baths", "ห้องน้ำ", (p) => p.bathrooms],
+        ["land", "ที่ดิน (ตร.ว.)", (p) => p.landSize], ["living", "พื้นที่ใช้สอย (ตร.ม.)", (p) => p.livingArea], ["ls", "สถานะประกาศ", (p) => p.listingStatus || "live"],
+        ["source", "ที่มา", (p) => p.source || ""], ["owner", "ผู้ฝาก/เจ้าของ", (p) => p.contactName || ""], ["phone", "เบอร์เจ้าของ", (p) => p.contactPhone || ""], ["date", "วันที่ลงระบบ", (p) => dt(p.submittedAt || p.createdAt || p.publishedAt)],
+      ],
+    };
+    return {
+      name: "leads", dateOf: (l) => l.createdAt || 0,
+      cols: [
+        ["code", "รหัสลีด", (l) => l.leadCode || ""], ["name", "ชื่อ", (l) => l.name || ""], ["phone", "เบอร์โทร", (l) => l.phone || ""], ["email", "อีเมล", (l) => l.email || ""],
+        ["line", "LINE", (l) => l.line || ""], ["fb", "Facebook", (l) => l.facebook || ""],
+        ["type", "ประเภท", (l) => { const T = C.typeInfo(C.typeOf(l)); return T ? T.label : ""; }], ["stage", "ขั้นตอน", (l) => C.stageLabel(C.typeOf(l), C.stageOf(l))],
+        ["reason", "เหตุผลพัก/ยกเลิก", (l) => l.crmReason || ""], ["status", "สถานะ (ระบบเดิม)", (l) => l.leadStatus || "new"], ["source", "ที่มา", (l) => l.source || ""],
+        ["zone", "โซน", (l) => l.zone || ""], ["budget", "งบสูงสุด (บาท)", (l) => l.budgetMax || ""], ["prop", "รหัสบ้านที่เกี่ยวข้อง", (l) => l.propertyId || ""],
+        ["next", "วันทำขั้นต่อไป", (l) => l.crmNextDate || ""], ["who", "ผู้รับผิดชอบ", (l) => l.crmAssignee || ""],
+        ["cAmt", "ค่านายหน้า (บาท)", (l) => l.commissionAmt || ""], ["cPct", "ค่านายหน้า (%)", (l) => l.commissionPct || ""],
+        ["dAmt", "เงินมัดจำ/ประกัน (บาท)", (l) => l.depositAmt || ""], ["dDate", "วันที่รับเงินมัดจำ/ประกัน", (l) => l.depositDate || ""],
+        ["msg", "ข้อความ", (l) => l.message || ""], ["date", "วันที่เข้ามา", (l) => dt(l.createdAt)],
+      ],
+    };
+  }
+  dlRows() {
+    const C = window.HH_CRM, d = this.state.dl, D = this.dlDefs(d.set);
+    let list = d.set === "houses" ? (this.state.props || []) : this.state.leads;
+    if (d.set === "leads") {
+      if (d.scope === "filtered") { const ids = new Set(this._visibleIds || []); list = list.filter((l) => ids.has(l.id)); }
+      else if (d.scope.indexOf("t:") === 0) { const t = d.scope.slice(2); list = list.filter((l) => C.typeOf(l) === t); }
+    }
+    const from = d.from ? new Date(d.from + "T00:00:00").getTime() : 0, to = d.to ? new Date(d.to + "T23:59:59").getTime() : 0;
+    if (from || to) list = list.filter((x) => { const t = D.dateOf(x); return (!from || t >= from) && (!to || t <= to); });
+    return { D, list };
+  }
+  doDownload() {
+    const d = this.state.dl, { D, list } = this.dlRows();
+    const cols = D.cols.filter((c) => !d.off[d.set + ":" + c[0]]).map((c) => ({ label: c[1], get: c[2] }));
+    if (!cols.length) { this.setState((s) => ({ dl: { ...s.dl, msg: "❌ ต้องเลือกอย่างน้อย 1 คอลัมน์" } })); return; }
+    if (!list.length) { this.setState((s) => ({ dl: { ...s.dl, msg: "❌ ไม่มีข้อมูลในช่วงที่เลือก" } })); return; }
+    const t = new Date(); const stamp = t.getFullYear() + String(t.getMonth() + 1).padStart(2, "0") + String(t.getDate()).padStart(2, "0");
+    window.HH_CSV.download("huahin-" + D.name + "-" + stamp + ".csv", window.HH_CSV.build(cols, list));
+    this.setState((s) => ({ dl: { ...s.dl, msg: "✅ ดาวน์โหลดแล้ว " + list.length + " แถว (ไฟล์อยู่ในโฟลเดอร์ Downloads)" } }));
   }
 
   async changeStatus(lead, status) {
@@ -1175,6 +1242,7 @@ class Component extends DCLogic {
 
     const COLS = [["code", "รหัส", 84], ["name", "ชื่อ", 100], ["status", "สถานะ", 112], ["crm", "ประเภท · ขั้น", 160], ["budget", "งบ", 54], ["beds", "นอน", 46], ["zone", "โซน", 104], ["purpose", "ประสงค์", 74], ["follow", "ติดตาม", 78], ["match", "จับคู่บ้าน", 78], ["contact", "ติดต่อ", 104], ["date", "เข้ามา", 82], ["act", "ปุ่ม", 140]];
     const GRID = COLS.map((c) => c[2] + "px").join(" "), GRIDW = COLS.reduce((a, c) => a + c[2], 0);
+    this._visibleIds = visible.map((x) => x.id);
     const rows = visible.map((l) => {
       const status = l.leadStatus || "new";
       const st = STATUS_MAP[status] || STATUS_MAP.new;
@@ -1388,6 +1456,21 @@ class Component extends DCLogic {
         style: this.state.filter === f.key ? pillOn : pillOff,
         onClick: () => this.setState({ filter: f.key, followOnly: false }),
       })), { label: `⏰ ต้องติดตาม (${followDueCount})`, style: this.state.followOnly ? pillOn : pillOff, onClick: () => this.setState((s3) => ({ followOnly: !s3.followOnly, filter: "all" })) }],
+      ...(() => {
+        const d = this.state.dl; const setDl = (patch) => this.setState((s) => ({ dl: { ...s.dl, msg: "", ...patch } }));
+        const pillS = (on) => "padding:6px 11px; border-radius:100px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid " + (on ? "oklch(38% 0.12 150); background:oklch(38% 0.12 150); color:white;" : "oklch(85% 0.01 70); background:white; color:oklch(30% 0.02 60);");
+        const D = this.dlDefs(d.set);
+        const scopes = [["all", "ทั้งหมด"], ["filtered", "ที่กรอง/ค้นหาอยู่ตอนนี้"], ...CRM.TYPES.map((t) => ["t:" + t.k, t.icon + " " + t.label])];
+        return {
+          canDownload: this.state.adminRole === "owner", dlOpen: this.state.adminRole === "owner" && d.open, dlIsLeads: d.set === "leads",
+          onToggleDl: () => setDl({ open: !d.open }),
+          dlSets: [["leads", "👥 รายชื่อติดต่อ (ลีด)"], ["houses", "🏠 รายการบ้าน"]].map((x) => ({ label: x[1], style: pillS(d.set === x[0]), onClick: () => setDl({ set: x[0] }) })),
+          dlScopes: scopes.map((x) => ({ label: x[1], style: pillS(d.scope === x[0]), onClick: () => setDl({ scope: x[0] }) })),
+          dlCols: D.cols.map((c) => ({ label: c[1], style: pillS(!d.off[d.set + ":" + c[0]]), onClick: () => setDl({ off: { ...d.off, [d.set + ":" + c[0]]: !d.off[d.set + ":" + c[0]] } }) })),
+          dlFrom: d.from, dlTo: d.to, onDlFrom: (e) => setDl({ from: e.target.value }), onDlTo: (e) => setDl({ to: e.target.value }),
+          dlCount: d.open ? this.dlRows().list.length : 0, dlMsg: d.msg, onDlGo: () => this.doDownload(),
+        };
+      })(),
       typeFilters: (() => {
         const cnt = (f) => this.state.leads.filter((l) => f(l)).length;
         const defs = [{ key: "all", label: "ทุกประเภท (" + this.state.leads.length + ")" }, ...CRM.TYPES.map((t) => ({ key: t.k, label: t.icon + " " + t.label + " (" + cnt((l) => CRM.typeOf(l) === t.k && !exitOf(l)) + ")" })), { key: "exit", label: "⏸/✖ พักไว้-ยกเลิก (" + cnt(exitOf) + ")" }];

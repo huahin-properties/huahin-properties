@@ -186,7 +186,7 @@ class Component extends DCLogic {
       ]);
       const lm = {}; (listers || []).forEach((l) => { lm[l.id] = l; });
       const covers = {}; (photos || []).forEach((ph) => { if (!ph.propertyId) return; const u = ph.dataUrl || ph.url; if (!u) return; if (!covers[ph.propertyId] || (ph.index || 0) < covers[ph.propertyId].i) covers[ph.propertyId] = { i: ph.index || 0, u }; });
-      this.setState({ props: (props || []).filter((p) => p.listerId || p.source === "owner_submission"), listers: lm, covers, loaded: true });
+      this.setState({ props: (props || []).filter((p) => p.listerId || p.source === "owner_submission" || p.source === "admin_intake"), listers: lm, covers, loaded: true });
     } catch (e) { console.warn("approvals load failed:", e); this.setState({ loaded: true }); }
   }
 

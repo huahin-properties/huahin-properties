@@ -364,8 +364,9 @@
     <sc-if value="{{ showDone }}">
       <div style="text-align:center; padding:60px 20px;">
         <div style="font-size:48px; margin-bottom:16px;">✓</div>
-        <div style="font-family:'Playfair Display',serif; font-size:24px; color:oklch(20% 0.02 60); margin-bottom:10px;">เผยแพร่สำเร็จ</div>
-        <div style="font-size:14px; color:oklch(50% 0.02 60); margin-bottom:24px;">รหัสบ้าน: {{ newPropertyId }}</div>
+        <div style="font-family:'Playfair Display',serif; font-size:24px; color:oklch(20% 0.02 60); margin-bottom:10px;">บันทึกแล้ว — รอตรวจสอบประกาศ</div>
+        <div style="font-size:14px; color:oklch(50% 0.02 60); margin-bottom:8px;">รหัสบ้าน: {{ newPropertyId }}</div>
+        <div style="font-size:13px; color:oklch(45% 0.02 60); margin-bottom:24px;">บ้านนี้ยังไม่ขึ้นเว็บ ต้องกด "อนุมัติ" ในหน้า <a href="Listing%20Approvals.dc.html">ตรวจสอบประกาศ</a> ก่อน</div>
         <div style="display:flex; gap:12px; justify-content:center;">
           <div onClick="{{ onAddAnother }}" style="border:1px solid oklch(75% 0.02 60); color:oklch(30% 0.02 60); padding:12px 22px; border-radius:4px; font-size:14px; cursor:pointer;">+ เพิ่มอีกรายการ</div>
         </div>
@@ -1047,6 +1048,8 @@ class Component extends DCLogic {
         fullDesc: { th: (t.th && t.th.fullDesc) || d.masterEn.fullDesc, en: d.masterEn.fullDesc, ru: (t.ru && t.ru.fullDesc) || d.masterEn.fullDesc, zh: (t.zh && t.zh.fullDesc) || d.masterEn.fullDesc, de: (t.de && t.de.fullDesc) || d.masterEn.fullDesc, no: (t.no && t.no.fullDesc) || d.masterEn.fullDesc, fr: (t.fr && t.fr.fullDesc) || d.masterEn.fullDesc, it: (t.it && t.it.fullDesc) || d.masterEn.fullDesc },
         seo: { title: d.masterEn.title, desc: d.masterEn.shortDesc, keywords: d.seoKeywords || "" },
         ownerId,
+        // บ้านที่แอดมินเพิ่มเองต้องผ่านหน้า 'ตรวจสอบประกาศ' ก่อนขึ้นเว็บ (เดิมขึ้นเว็บทันที)
+        listingStatus: "pending", source: "admin_intake", submittedAt: Date.now(),
         adminNotes: d.internalNotes || "",
         photos: this.state.photos.map((p, i) => ({
           label: ((d.photoCaptions && d.photoCaptions[i]) || "Photo " + (i + 1)).replace(/\{\{CODE\}\}/g, id),
