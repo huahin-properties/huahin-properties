@@ -196,6 +196,11 @@
         </div>
       </div></sc-if>
 
+      <sc-if value="{{ hasLeaseAlerts }}"><div style="background:oklch(97% 0.03 80); border:1.5px solid oklch(78% 0.1 70); border-radius:10px; padding:10px 14px; margin-bottom:8px;">
+        <div style="font-size:13px; font-weight:700; color:oklch(38% 0.1 60); margin-bottom:6px;">⏰ ผู้เช่าใกล้หมดสัญญา (เตือนที่ 60 และ 30 วัน)</div>
+        <sc-for list="{{ leaseAlerts }}" as="a" hint-placeholder-count="2"><div onClick="{{ a.onClick }}" style="{{ a.style }}"><span style="font-weight:700;">{{ a.who }}</span><span>{{ a.text }}</span></div></sc-for>
+      </div></sc-if>
+
       <div style="display:flex; gap:6px; margin-bottom:6px; overflow-x:auto;">
         <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
           <div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div>
@@ -326,6 +331,10 @@
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">🏦 เงินมัดจำ/เงินประกัน (บาท)</div><input value="{{ r.depositAmt }}" onChange="{{ r.onDepositAmt }}" inputmode="decimal" placeholder="เช่น 100000" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">📅 วันที่รับเงินมัดจำ/ประกัน</div><input type="date" value="{{ r.depositDate }}" onChange="{{ r.onDepositDate }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
                 </div>
+                <sc-if value="{{ r.crmIsTenant }}"><div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">📅 สัญญาเช่าเริ่ม</div><input type="date" value="{{ r.leaseStart }}" onChange="{{ r.onLeaseStart }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">📅 สัญญาเช่าสิ้นสุด (ระบบจะเตือนก่อน 60 และ 30 วัน)</div><input type="date" value="{{ r.leaseEnd }}" onChange="{{ r.onLeaseEnd }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:5px; padding:8px 10px; font-size:13px; font-family:inherit;"></div>
+                </div></sc-if>
                 <sc-if value="{{ r.crmNeedComm }}"><div style="font-size:12px; color:oklch(40% 0.12 70); background:oklch(96% 0.05 85); border-radius:6px; padding:6px 10px; margin-bottom:8px;">ขั้นนี้ต้องกรอกค่านายหน้า (บาท หรือ %) ก่อนบันทึก</div></sc-if>
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                   <div onClick="{{ r.onSaveCrm }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer;">{{ r.crmSaveLabel }}</div>
@@ -587,7 +596,7 @@ class Component extends DCLogic {
     const patch = {
       crmType: type, crmStage: stage, crmNextDate: this.crmDraft(l, "crmNextDate", ""), crmAssignee: String(this.crmDraft(l, "crmAssignee", "") || "").trim(),
       crmReason: (stage === "paused" || stage === "cancelled") ? reason : "",
-      commissionAmt: comAmt, commissionPct: comPct, depositAmt: num(this.crmDraft(l, "depositAmt", "")), depositDate: this.crmDraft(l, "depositDate", ""),
+      leaseStart: this.crmDraft(l, "leaseStart", ""), leaseEnd: this.crmDraft(l, "leaseEnd", ""), commissionAmt: comAmt, commissionPct: comPct, depositAmt: num(this.crmDraft(l, "depositAmt", "")), depositDate: this.crmDraft(l, "depositDate", ""),
     };
     // ลีดแบบหาซื้อ/หาเช่า: ปิดงาน = ปิดการขายได้ / ยกเลิก = ไม่สนใจแล้ว (ให้ตัวเลขสรุปหน้าเดิมตรงกัน)
     if ((type === "buy" || type === "rent") && stage === "closed") patch.leadStatus = "won";
@@ -1372,6 +1381,8 @@ class Component extends DCLogic {
             depositAmt: fld("depositAmt", ""), onDepositAmt: (e) => this.setDraft(l.id, "depositAmt", e.target.value),
             depositDate: fld("depositDate", ""), onDepositDate: (e) => this.setDraft(l.id, "depositDate", e.target.value),
             crmNeedComm: CRM.needsCommission(curType, curStage),
+            crmIsTenant: curType === "tenant", leaseStart: fld("leaseStart", ""), leaseEnd: fld("leaseEnd", ""),
+            onLeaseStart: (e) => this.setDraft(l.id, "leaseStart", e.target.value), onLeaseEnd: (e) => this.setDraft(l.id, "leaseEnd", e.target.value),
             crmSaveLabel: this.state.savingId === l.id ? "กำลังบันทึก…" : "💾 บันทึก CRM", onSaveCrm: () => this.saveCrm(l),
             hasCrmMsg: !!msg, crmMsg: msg ? msg.text : "", crmMsgStyle: "font-size:12.5px; font-weight:600; color:" + (msg && msg.ok ? "oklch(40% 0.12 150)" : "oklch(45% 0.16 25)") + ";",
             hasCrmHistory: hist.length > 0, crmHistory: hist,
@@ -1469,6 +1480,36 @@ class Component extends DCLogic {
           dlCols: D.cols.map((c) => ({ label: c[1], style: pillS(!d.off[d.set + ":" + c[0]]), onClick: () => setDl({ off: { ...d.off, [d.set + ":" + c[0]]: !d.off[d.set + ":" + c[0]] } }) })),
           dlFrom: d.from, dlTo: d.to, onDlFrom: (e) => setDl({ from: e.target.value }), onDlTo: (e) => setDl({ to: e.target.value }),
           dlCount: d.open ? this.dlRows().list.length : 0, dlMsg: d.msg, onDlGo: () => this.doDownload(),
+        };
+      })(),
+      ...(() => {
+        const t0 = new Date(); t0.setHours(0, 0, 0, 0);
+        const daysTo = (d) => Math.round((new Date(d + "T00:00:00") - t0) / 86400000);
+        const items = [];
+        const fromLeads = new Set();
+        this.state.leads.forEach((l) => {
+          if (CRM.typeOf(l) !== "tenant" || !l.leaseEnd || l.crmStage === "closed" || exitOf(l)) return;
+          if (l.propertyId) fromLeads.add(l.propertyId);
+          items.push({ days: daysTo(l.leaseEnd), who: l.name || "ผู้เช่า", end: l.leaseEnd, lead: l });
+        });
+        (this.state.props || []).forEach((p) => {
+          if (p.status !== "rented" || !p.leaseInfo || !p.leaseInfo.leaseEnd || fromLeads.has(p.id)) return;
+          items.push({ days: daysTo(p.leaseInfo.leaseEnd), who: "บ้าน " + p.id, end: p.leaseInfo.leaseEnd, lead: null });
+        });
+        const near = items.filter((x) => x.days <= 60).sort((a, b) => a.days - b.days);
+        const fmtD = (d) => { const a = d.split("-"); return a[2] + "/" + a[1] + "/" + a[0]; };
+        return {
+          hasLeaseAlerts: near.length > 0,
+          leaseAlerts: near.map((x) => {
+            const lvl = x.days < 0 ? 0 : x.days <= 30 ? 1 : 2;
+            const bg = ["oklch(92% 0.01 60)", "oklch(94% 0.07 30)", "oklch(96% 0.06 85)"][lvl], col = ["oklch(35% 0.02 60)", "oklch(40% 0.17 30)", "oklch(40% 0.11 70)"][lvl];
+            return {
+              who: (lvl === 1 ? "🔴 " : lvl === 2 ? "🟡 " : "⚪ ") + x.who,
+              text: " — " + (x.days < 0 ? "หมดสัญญาแล้ว " + (-x.days) + " วัน" : x.days === 0 ? "หมดสัญญาวันนี้" : "เหลือ " + x.days + " วัน") + " (สิ้นสุด " + fmtD(x.end) + ")" + (x.lead ? "" : " · ยังไม่มีรายชื่อผู้เช่าในลีด"),
+              style: "display:flex; gap:6px; flex-wrap:wrap; font-size:12.5px; background:" + bg + "; color:" + col + "; border-radius:6px; padding:6px 10px; margin-bottom:4px;" + (x.lead ? " cursor:pointer;" : ""),
+              onClick: () => { if (x.lead) this.setState({ typeFilter: "all", openId: x.lead.id, crmOpenId: x.lead.id }); },
+            };
+          }),
         };
       })(),
       typeFilters: (() => {
