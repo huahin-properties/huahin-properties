@@ -93,6 +93,13 @@
             <sc-if value="{{ r.hasPhone }}"><a href="{{ r.telHref }}" style="background:oklch(92% 0.05 150); padding:9px 14px; border-radius:100px; font-size:13px; font-weight:700; text-decoration:none; color:oklch(30% 0.02 60);">📞 โทร</a></sc-if>
             <sc-if value="{{ r.hasWa }}"><a href="{{ r.waHref }}" target="_blank" rel="noopener" style="background:oklch(52% 0.15 150); color:white; padding:9px 14px; border-radius:100px; font-size:13px; font-weight:700; text-decoration:none;">💬 WhatsApp</a></sc-if>
           </div>
+          <sc-if value="{{ r.canTr }}">
+            <div style="border-top:1px dashed oklch(85% 0.03 30); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+              <sc-if value="{{ r.trNotBusy }}"><div onClick="{{ r.onTr }}" style="align-self:flex-start; background:white; border:1px solid oklch(75% 0.05 250); color:oklch(35% 0.1 250); border-radius:100px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer;">🌐 แปลภาษาที่ขาดใหม่</div></sc-if>
+              <sc-if value="{{ r.trBusyNow }}"><div style="align-self:flex-start; color:oklch(40% 0.02 60); font-size:12.5px;">⏳ กำลังแปล… รอประมาณ 1 นาที อย่าปิดหน้านี้</div></sc-if>
+              <sc-if value="{{ r.hasTrMsg }}"><div style="font-size:12.5px; color:oklch(32% 0.06 150); line-height:1.5;">{{ r.trMsg }}</div></sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{ r.canDelete }}">
             <div style="border-top:1px dashed oklch(85% 0.03 30); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
               <sc-if value="{{ r.notAsking }}"><div onClick="{{ r.onDelAsk }}" style="align-self:flex-start; color:oklch(45% 0.18 27); border:1px solid oklch(70% 0.12 27); border-radius:100px; padding:8px 14px; font-size:12.5px; font-weight:700; cursor:pointer;">🗑 ลบบ้านหลังนี้ทิ้งทั้งหมด</div></sc-if>
@@ -157,7 +164,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { delAsk: "", delBusy: "", delMsg: "", role: "", loaded: false, allowed: false, props: [], listers: {}, covers: {}, q: "", filter: "all", src: "all", view: "table", openId: "", sortKey: "date", sortDir: -1 };
+  state = { trBusy: "", trMsg: "", trId: "", delAsk: "", delBusy: "", delMsg: "", role: "", loaded: false, allowed: false, props: [], listers: {}, covers: {}, q: "", filter: "all", src: "all", view: "table", openId: "", sortKey: "date", sortDir: -1 };
 
   txt(x) { if (!x) return ""; if (typeof x === "string") return x; if (typeof x === "object") return x.th || x.en || Object.keys(x).map((k) => x[k]).filter((v) => typeof v === "string")[0] || ""; return String(x); }
 
@@ -181,6 +188,22 @@ class Component extends DCLogic {
       const covers = {}; (photos || []).forEach((ph) => { if (!ph.propertyId) return; const u = ph.dataUrl || ph.url; if (!u) return; if (!covers[ph.propertyId] || (ph.index || 0) < covers[ph.propertyId].i) covers[ph.propertyId] = { i: ph.index || 0, u }; });
       this.setState({ props: (props || []).filter((p) => p.listerId || p.source === "owner_submission"), listers: lm, covers, loaded: true });
     } catch (e) { console.warn("approvals load failed:", e); this.setState({ loaded: true }); }
+  }
+
+  // แปลภาษาที่ขาดใหม่ (ทุกบทบาทแอดมิน): แปลเฉพาะภาษาที่ยังเป็นอังกฤษที่คัดลอกมา/ปนกัน แล้วบันทึกกลับ
+  async retranslate(id) {
+    if (this.state.trBusy) return;
+    this.setState({ trBusy: id, trId: id, trMsg: "" });
+    const NM = { th: "ไทย", en: "อังกฤษ", ru: "รัสเซีย", zh: "จีน", de: "เยอรมัน", no: "นอร์เวย์", fr: "ฝรั่งเศส", it: "อิตาลี" };
+    try {
+      const r = await this._fb.retranslateProperty(id);
+      const names = (a) => a.map((l) => NM[l] || l).join(", ");
+      const msg = r.already ? "✅ ทุกภาษาแปลครบดีอยู่แล้ว ไม่ต้องแก้" : (r.fixed.length ? "✅ แปลใหม่แล้ว: " + names(r.fixed) : "") + (r.still.length ? (r.fixed.length ? " · " : "⚠️ ") + "ยังแปลไม่สำเร็จ: " + names(r.still) + " (กดอีกครั้งได้)" : "");
+      this.setState({ trBusy: "", trMsg: msg });
+    } catch (e) {
+      console.warn("retranslate failed:", e);
+      this.setState({ trBusy: "", trMsg: "แปลไม่สำเร็จ: " + (e && e.message ? e.message : e) });
+    }
   }
 
   // Permanent delete (Owner role only — Firestore rules allow property delete for Owner): removes every photo FILE from
@@ -257,6 +280,7 @@ class Component extends DCLogic {
         hasDesc: !!(p.description && String(p.description).trim()), desc: String(p.description || "").slice(0, 400),
         reviewLabel, assignedLabel: p.assignedToEmail ? "ผู้รับผิดชอบ: " + p.assignedToEmail : "ยังไม่มีผู้รับผิดชอบ", dateLabel: fmt(r.t),
         manageHref: "Listing Approvals.dc.html?case=" + encodeURIComponent(r.code) + "&open=conversation", viewHref: "Property Details.dc.html?id=" + encodeURIComponent(r.code), matchHref: "Leads.dc.html?match=" + encodeURIComponent(r.code),
+        canTr: !!S.role, trBusyNow: S.trBusy === r.code, trNotBusy: S.trBusy !== r.code, hasTrMsg: !!S.trMsg && S.trId === r.code, trMsg: S.trMsg, onTr: () => this.retranslate(r.code),
         canDelete: S.role === "owner", asking: S.delAsk === r.code, notAsking: S.delAsk !== r.code, hasDelMsg: !!S.delMsg && S.delAsk === r.code, delMsg: S.delMsg,
         delYesLabel: S.delBusy === r.code ? "กำลังลบ…" : "ลบถาวร",
         onDelAsk: () => this.setState({ delAsk: r.code, delMsg: "" }), onDelNo: () => this.setState({ delAsk: "", delMsg: "" }),

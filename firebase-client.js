@@ -2587,3 +2587,69 @@ export async function createNotificationEvent(evt) {
   const ref = await db().collection("notificationEvents").add(doc);
   return ref.id;
 }
+
+// ── แปลภาษาที่ขาดใหม่ (ปุ่มในหน้า "ตรวจสอบประกาศ"/"อนุมัติแล้ว") ──────────────────────────────
+// ตรวจชื่อ/คำบรรยายสั้น/คำบรรยายยาวของบ้านทีละภาษา ภาษาไหนยังเป็นอังกฤษที่ถูกคัดลอกมา หรือภาษาปนกัน
+// จะแปลใหม่ด้วย Claude (ผ่าน Cloud Function claudeComplete ตัวเดิม ไม่ต้องแก้/ติดตั้ง functions ใหม่)
+// แล้วเขียนเฉพาะภาษาที่แก้แล้วกลับเข้า properties/{id} ภาษาที่ดีอยู่แล้วไม่ถูกแตะ
+export async function retranslateProperty(propertyId) {
+  const doc = await fetchDocById("properties", propertyId);
+  if (!doc) throw new Error("ไม่พบบ้านนี้ในระบบ");
+  const FIELDS = ["title", "shortDesc", "fullDesc"];
+  const NAMES = { th: "Thai (th)", en: "English (en)", ru: "Russian (ru)", zh: "Simplified Chinese (zh)", de: "German (de)", no: "Norwegian Bokmal (no)", fr: "French (fr)", it: "Italian (it)" };
+  const SCRIPT = { th: /[฀-๿]/, ru: /[Ѐ-ӿ]/, zh: /[一-鿿]/ };
+  const THAI = /[฀-๿]/;
+  const asMap = (v) => (v && typeof v === "object" ? { ...v } : (typeof v === "string" && v ? { th: v, en: v } : {}));
+  const cur = {}; FIELDS.forEach((f) => { cur[f] = asMap(doc[f]); });
+  const get = (f, l) => (typeof cur[f][l] === "string" ? cur[f][l].trim() : "");
+  const fieldOk = (l, f) => {
+    const v = get(f, l);
+    if (!v) return false;
+    if (SCRIPT[l]) return SCRIPT[l].test(v);                       // th/ru/zh ต้องเป็นตัวอักษรภาษานั้น
+    if (THAI.test(v)) return false;                                // ภาษาละตินห้ามมีอักษรไทยปน
+    if (l !== "en" && v === get(f, "en")) return false;            // เหมือนอังกฤษเป๊ะ = คัดลอกมา ไม่ได้แปล
+    return true;
+  };
+  const langOk = (l) => FIELDS.every((f) => !get(f, "th") && !get(f, "en") ? true : fieldOk(l, f));
+  const all = ["th", "en", "ru", "zh", "de", "no", "fr", "it"];
+  const srcTh = {}; const srcEn = {};
+  FIELDS.forEach((f) => { srcTh[f] = get(f, "th"); srcEn[f] = get(f, "en"); });
+  if (!FIELDS.some((f) => srcTh[f] || srcEn[f])) throw new Error("บ้านนี้ยังไม่มีข้อความให้แปล");
+  const need = all.filter((l) => !langOk(l));
+  if (!need.length) return { fixed: [], still: [], already: true };
+  const call = async (codes) => {
+    const tool = { name: "submit_translations", description: "Submit the listing copy for: " + codes.join(", "),
+      input_schema: { type: "object", required: codes, properties: Object.fromEntries(codes.map((c) => [c, { type: "object", required: FIELDS, properties: Object.fromEntries(FIELDS.map((f) => [f, { type: "string" }])) }])) } };
+    const text = "Write this real-estate listing copy in: " + codes.map((c) => NAMES[c]).join(", ") + ".\n\nRULES:\n" +
+      "- Each language must be written ENTIRELY in its own language/script. Never leave Thai words inside a non-Thai text (the source may mix Thai and English - translate ALL of it).\n" +
+      "- Place/landmark proper names may stay in Latin script, but all surrounding words (units like km/minutes, connecting phrases) must be in the target language.\n" +
+      "- The title should be a natural, SEO-friendly real-estate headline in that language, not a word-for-word translation.\n" +
+      "- Keep numbers and property codes as-is. Translate the COMPLETE text, do not shorten or skip any part. Do not invent facts.\n\n" +
+      FIELDS.map((f) => "[" + f + "]\nThai source: " + srcTh[f] + "\nEnglish source: " + srcEn[f]).join("\n\n");
+    const res = await fetch("https://claudecomplete-3j4ldf4pja-as.a.run.app", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ content: [{ type: "text", text }], tool, max_tokens: 8000 }),
+    });
+    if (!res.ok) throw new Error("AI ตอบกลับไม่สำเร็จ (" + res.status + ")");
+    const data = await res.json();
+    return data.result || {};
+  };
+  const done = {};
+  const accept = (l, o) => {
+    if (!o) return;
+    const bak = {}; FIELDS.forEach((f) => { bak[f] = cur[f][l]; cur[f][l] = typeof o[f] === "string" ? o[f].trim() : ""; });
+    if (langOk(l)) done[l] = o; else FIELDS.forEach((f) => { cur[f][l] = bak[f]; });
+  };
+  const batches = []; for (let i = 0; i < need.length; i += 2) batches.push(need.slice(i, i + 2));
+  for (const b of batches) { try { const r = await call(b); b.forEach((l) => accept(l, r[l])); } catch (e) { console.warn("translate batch failed", b, e); } }
+  for (const l of need.filter((x) => !done[x])) {                    // ภาษาที่ยังไม่ผ่าน ลองทีละภาษาอีก 2 รอบ
+    for (let i = 0; i < 2 && !done[l]; i++) { try { const r = await call([l]); accept(l, r[l]); } catch (e) { console.warn("translate retry failed", l, e); } }
+  }
+  const fixed = Object.keys(done);
+  if (fixed.length) {
+    const patch = { translatedAt: Date.now() };
+    FIELDS.forEach((f) => { patch[f] = {}; fixed.forEach((l) => { patch[f][l] = cur[f][l]; }); });
+    await updateDocFields("properties", propertyId, patch);
+  }
+  return { fixed, still: need.filter((l) => !done[l]), already: false };
+}
