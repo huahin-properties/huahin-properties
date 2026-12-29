@@ -14,7 +14,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <title>ตรวจสอบประกาศ (ตาราง) — huahin.properties</title>
+  <title>ตรวจสอบประกาศ — huahin.properties</title>
   <meta name="robots" content="noindex, nofollow">
   <style>
     body { margin:0; background:oklch(96% 0.012 85); font-family:'Sarabun',sans-serif; }
@@ -31,11 +31,12 @@
       <img src="logo.png" alt="huahin.properties" style="height:36px; width:36px; border-radius:50%; object-fit:contain;" />
       <div>
         <div style="font-family:'Playfair Display',serif; font-size:clamp(15px,4vw,19px); color:oklch(97% 0.01 80);">huahin . properties</div>
-        <div style="font-size:11.5px; color:oklch(75% 0.02 70);">ตรวจสอบประกาศ (แบบตาราง)</div>
+        <div style="font-size:11.5px; color:oklch(75% 0.02 70);">ตรวจสอบประกาศ (รอตรวจ)</div>
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
       <a href="Leads.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">📞 ลีด</a>
+      <a href="Approved.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">🟢 อนุมัติแล้ว</a>
       <a href="Listing Approvals.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">✅ หน้าอนุมัติเดิม</a>
       <a href="Admin Dashboard.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">← แดชบอร์ด</a>
     </div>
@@ -181,7 +182,7 @@ class Component extends DCLogic {
     const money = (n) => { n = Number(n) || 0; if (!n) return "-"; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " ล." : n.toLocaleString("en-US"); };
     const fmt = (ms) => { if (!ms) return "-"; const d = new Date(ms); return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
     const isSub = (p) => p.source === "owner_submission";
-    const all = S.props.map((p) => {
+    const all = S.props.filter((p) => p.listingStatus !== "live").map((p) => {
       const rent = p.status === "rent";
       const code = String(p.id);
       const title = this.txt(p.title) || ["ฝาก", this.txt(p.type), rent ? "เช่า" : "ขาย"].filter(Boolean).join(" ");
@@ -190,7 +191,7 @@ class Component extends DCLogic {
       return { p, code, title, rent, lister, phone, label: code.indexOf("own-") === 0 ? ("ฝาก-" + code.slice(-5)) : code, zone: this.txt(p.zone) || this.txt(p.area), ls: p.listingStatus || "pending", sub: isSub(p), t: p.submittedAt || p.updatedAt || p.createdAt || 0, owner: p.contactName || lister.displayName || lister.name || lister.email || "" };
     });
     const cnt = (f) => all.filter(f).length;
-    const FILTERS = [["all", "ทั้งหมด", () => true], ["pending_owner", "🔔 รอฉันอนุมัติ", (r) => r.ls === "pending_owner"], ["pending", "⏳ รออนุมัติ", (r) => r.ls === "pending"], ["live", "🟢 กำลังแสดง", (r) => r.ls === "live"], ["expired", "หมดอายุ", (r) => r.ls === "expired"], ["rejected", "ปฏิเสธ", (r) => r.ls === "rejected"], ["offline", "ปิดใช้งาน", (r) => r.ls === "offline"]];
+    const FILTERS = [["all", "ทั้งหมด", () => true], ["pending_owner", "🔔 รอฉันอนุมัติ", (r) => r.ls === "pending_owner"], ["pending", "⏳ รออนุมัติ", (r) => r.ls === "pending"], ["expired", "หมดอายุ", (r) => r.ls === "expired"], ["rejected", "ปฏิเสธ", (r) => r.ls === "rejected"], ["offline", "ปิดใช้งาน", (r) => r.ls === "offline"]];
     const SRC = [["all", "ทุกที่มา", () => true], ["sub", "🏠 ลูกค้าฝากขาย", (r) => r.sub], ["member", "👥 สมาชิกลงเอง", (r) => !r.sub]];
     const fsel = (FILTERS.find((f) => f[0] === S.filter) || FILTERS[0])[2], ssel = (SRC.find((f) => f[0] === S.src) || SRC[0])[2];
     const actStyle = "flex:none; padding:7px 13px; border-radius:100px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; background:oklch(22% 0.02 60); color:white;";
@@ -242,7 +243,7 @@ class Component extends DCLogic {
       q: S.q, searchRef: this.searchRef,
       filters: FILTERS.map((f) => ({ label: f[1] + " (" + cnt((r) => f[2](r) && ssel(r)) + ")", style: S.filter === f[0] ? actStyle : offStyle, onClick: () => this.setState({ filter: f[0] }) })),
       srcFilters: SRC.map((f) => ({ label: f[1] + " (" + cnt((r) => f[2](r) && fsel(r)) + ")", style: S.src === f[0] ? actStyle : offStyle, onClick: () => this.setState({ src: f[0] }) })),
-      sumLine: !S.loaded ? "กำลังโหลด…" : "แสดง " + vis.length + " จาก " + all.length + " รายการ" + (waiting ? " · 🔔 รอฉันอนุมัติ " + waiting : "") + (S.view === "table" ? " · แตะหัวคอลัมน์เพื่อเรียง" : "") + " · แตะแถวเพื่อเปิดรายละเอียด · ✅ = ไปตรวจ/อนุมัติในหน้าเดิม",
+      sumLine: !S.loaded ? "กำลังโหลด…" : "แสดง " + vis.length + " จาก " + all.length + " รายการ" + (waiting ? " · 🔔 รอฉันอนุมัติ " + waiting : "") + (S.view === "table" ? " · แตะหัวคอลัมน์เพื่อเรียง" : "") + " · แตะแถวเพื่อเปิดรายละเอียด · ✅ = ไปตรวจ/อนุมัติในหน้าเดิม (อนุมัติแล้วจะย้ายไปเมนู อนุมัติแล้ว)",
       gridCols: GRID, gridW: GRIDW, rows,
       cols: COLS.map((c) => ({ label: c[1] + (S.sortKey === c[0] ? (S.sortDir > 0 ? " ▲" : " ▼") : ""), style: "padding:8px; font-weight:700; font-size:11.5px; background:oklch(92% 0.025 75); color:oklch(30% 0.03 60); border-bottom:2px solid oklch(78% 0.03 70); border-right:1px solid oklch(86% 0.02 75); white-space:nowrap; cursor:pointer;" + (c[0] === "name" ? " position:sticky; left:0; z-index:6;" : ""), onClick: () => { if (c[0] === "act") return; this.setState((s) => (s.sortKey === c[0] ? { sortDir: -s.sortDir } : { sortKey: c[0], sortDir: 1 })); } })),
       hasOpen: !!S.openId && rows.some((r) => r.id === S.openId), openName: (rows.find((r) => r.id === S.openId) || {}).name || "", onCloseOpen: () => this.setState({ openId: "" }), cardRows: rows.filter((r) => r.id === S.openId),
