@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <script src="./version-badge.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>ล้างข้อมูลทดสอบ — huahin.properties</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    body { margin:0; background:oklch(96% 0.012 85); font-family:'Sarabun',sans-serif; }
+    a { color: oklch(40% 0.13 25); }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;">
+  <div style="background:oklch(22% 0.02 60); padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <div>
+      <div style="font-family:'Playfair Display',serif; font-size:clamp(15px,4vw,19px); color:oklch(97% 0.01 80);">huahin . properties</div>
+      <div style="font-size:11.5px; color:oklch(75% 0.02 70);">ล้างข้อมูลทดสอบ (เจ้าของเท่านั้น)</div>
+    </div>
+    <a href="Admin Dashboard.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none;">← แดชบอร์ด</a>
+  </div>
+
+  <div style="max-width:760px; margin:0 auto; padding:10px;">
+    <sc-if value="{{ notAllowed }}" hint-placeholder-val="{{ false }}">
+      <div style="background:white; border-radius:10px; padding:40px 24px; text-align:center; border:1px solid oklch(90% 0.01 70);">
+        <div style="font-size:15px; color:oklch(40% 0.02 60); margin-bottom:8px;">หน้านี้สำหรับเจ้าของเท่านั้น</div>
+        <a href="Admin Login.dc.html" style="font-size:13px;">เข้าสู่ระบบ</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ allowed }}" hint-placeholder-val="{{ true }}">
+      <div style="background:oklch(96% 0.04 27); border:1px solid oklch(75% 0.14 27); border-radius:10px; padding:12px 14px; font-size:13px; color:oklch(32% 0.12 27); line-height:1.7; margin-bottom:10px;">
+        ⚠️ <b>หน้านี้ลบข้อมูลถาวร กู้คืนไม่ได้</b><br>
+        ติ๊ก ☑ = จะลบ · ไม่ติ๊ก ☐ = เก็บไว้ · ไม่ลบโครงการ (COCO LUXURY, THE PYNE) · บ้านที่ลบจะลบรูปทั้งหมดด้วย
+      </div>
+      <div style="font-size:12.5px; color:oklch(45% 0.02 60); margin-bottom:8px;">{{ loadLine }}</div>
+
+      <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="4">
+        <div style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:10px; margin-bottom:12px; overflow:hidden;">
+          <div style="padding:10px 12px; background:oklch(94% 0.02 75); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="font-weight:700; font-size:14px; flex:1; min-width:150px;">{{ sec.title }} <span style="font-weight:500; color:oklch(45% 0.02 60);">· ติ๊กลบ {{ sec.selCount }} จาก {{ sec.total }}</span></div>
+            <div onClick="{{ sec.onAll }}" style="background:white; border:1px solid oklch(80% 0.02 70); border-radius:100px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer;">ติ๊กทั้งหมด</div>
+            <div onClick="{{ sec.onNone }}" style="background:white; border:1px solid oklch(80% 0.02 70); border-radius:100px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer;">ไม่ติ๊กเลย</div>
+          </div>
+          <sc-if value="{{ sec.isEmpty }}"><div style="padding:14px 12px; font-size:13px; color:oklch(50% 0.02 60);">ไม่มีรายการ</div></sc-if>
+          <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="3">
+            <div onClick="{{ r.onToggle }}" style="display:flex; gap:10px; align-items:center; padding:9px 12px; border-top:1px solid oklch(94% 0.01 70); cursor:pointer; background:{{ r.bg }};">
+              <div style="font-size:20px; flex:none;">{{ r.mark }}</div>
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ r.label }}</div>
+                <div style="font-size:11.5px; color:oklch(50% 0.02 60); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ r.sub }}</div>
+              </div>
+              <sc-if value="{{ r.keepTag }}"><div style="flex:none; font-size:11px; font-weight:700; color:oklch(38% 0.12 150); background:oklch(93% 0.06 150); border-radius:100px; padding:3px 9px;">เก็บไว้</div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+
+      <div style="background:white; border:1px solid oklch(80% 0.1 27); border-radius:10px; padding:14px; margin-bottom:30px;">
+        <div style="font-size:14px; font-weight:700; margin-bottom:6px;">สรุปที่จะลบ: {{ totalSel }} รายการ</div>
+        <div style="font-size:12.5px; color:oklch(40% 0.02 60); line-height:1.7; margin-bottom:10px;">{{ summaryLine }}</div>
+        <sc-if value="{{ notConfirming }}">
+          <div onClick="{{ onStart }}" style="display:inline-block; background:oklch(48% 0.2 27); color:white; border-radius:100px; padding:10px 18px; font-weight:700; cursor:pointer; font-size:14px;">🗑 ลบที่ติ๊กไว้…</div>
+        </sc-if>
+        <sc-if value="{{ confirming }}">
+          <div style="background:oklch(96% 0.04 27); border-radius:10px; padding:12px; font-size:13px; line-height:1.7;">
+            พิมพ์คำว่า <b>ลบถาวร</b> ในช่องนี้ แล้วกดปุ่มยืนยัน
+            <input ref="{{ confirmRef }}" value="{{ typed }}" placeholder="ลบถาวร" style="display:block; width:100%; box-sizing:border-box; margin:8px 0; padding:10px; border:1px solid oklch(75% 0.05 27); border-radius:8px; font-size:15px; font-family:inherit;" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <div onClick="{{ onGo }}" style="background:{{ goBg }}; color:white; border-radius:100px; padding:10px 18px; font-weight:700; cursor:pointer;">{{ goLabel }}</div>
+              <div onClick="{{ onCancel }}" style="background:white; border:1px solid oklch(80% 0.02 70); border-radius:100px; padding:10px 18px; font-weight:600; cursor:pointer;">ยกเลิก</div>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ hasLog }}"><div style="margin-top:12px; font-size:12.5px; line-height:1.7; white-space:pre-wrap; color:oklch(30% 0.04 60);">{{ log }}</div></sc-if>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { loaded: false, allowed: false, loadErr: "", data: { h: [], l: [], o: [], t: [] }, sel: { h: {}, l: {}, o: {}, t: {} }, confirming: false, typed: "", busy: false, log: "" };
+
+  txt(x) { if (!x) return ""; if (typeof x === "string") return x; if (typeof x === "object") return x.th || x.en || Object.keys(x).map((k) => x[k]).filter((v) => typeof v === "string")[0] || ""; return String(x); }
+
+  async componentDidMount() {
+    const fb = await import("./firebase-client.js");
+    this._fb = fb;
+    const user = await fb.onAdminAuthReady().catch(() => null);
+    if (!user) { this.setState({ loaded: true, allowed: false }); return; }
+    let role = null; try { role = await fb.fetchAdminRole(); } catch (e) {}
+    let verified = false; try { verified = !!(fb.isAdminAuthed && fb.isAdminAuthed()); } catch (e) {}
+    if (role !== "owner" && !(verified && !role)) { this.setState({ loaded: true, allowed: false }); return; }
+    this.setState({ allowed: true });
+    await this.load();
+  }
+
+  async load() {
+    const fb = this._fb; const errs = [];
+    const get = async (name, fn) => { try { return (await (fn ? fn() : fb.fetchCollection(name))) || []; } catch (e) { errs.push(name); return []; } };
+    const [h, l, o, t] = await Promise.all([get("properties"), get("leads", () => fb.fetchLeads()), get("owners"), get("tenants")]);
+    const keep = /เพิร์ล|เพิ่ร์ล|เพิรล์|pearl/i;
+    const sel = { h: {}, l: {}, o: {}, t: {} };
+    h.forEach((x) => { sel.h[x.id] = true; });
+    l.forEach((x) => { sel.l[x.id] = !keep.test(String(x.name || "")); });
+    o.forEach((x) => { sel.o[x.id] = true; });
+    t.forEach((x) => { sel.t[x.id] = true; });
+    this.setState({ data: { h, l, o, t }, sel, loaded: true, loadErr: errs.length ? "โหลดไม่ได้: " + errs.join(", ") : "" });
+  }
+
+  confirmRef = (el) => { if (!el || this._cEl === el) return; this._cEl = el; el.addEventListener("input", () => this.setState({ typed: el.value })); };
+
+  toggle(k, id) { this.setState((s) => ({ sel: { ...s.sel, [k]: { ...s.sel[k], [id]: !s.sel[k][id] } } })); }
+  setAll(k, v) { this.setState((s) => { const m = {}; s.data[k].forEach((x) => { m[x.id] = v; }); return { sel: { ...s.sel, [k]: m } }; }); }
+
+  picked(k) { return this.state.data[k].filter((x) => this.state.sel[k][x.id]); }
+
+  async runDelete() {
+    if (this.state.busy) return;
+    const fb = this._fb;
+    this.setState({ busy: true, log: "กำลังลบ… อย่าปิดหน้านี้\n" });
+    const out = []; const add = (m) => { out.push(m); this.setState({ log: out.join("\n") }); };
+    const run = async (k, label, fn) => {
+      const list = this.picked(k); let ok = 0; const bad = [];
+      for (const x of list) { try { await fn(x.id); ok++; } catch (e) { bad.push(x.id + " (" + ((e && e.message) || e) + ")"); } }
+      add((bad.length ? "⚠️ " : "✅ ") + label + ": ลบแล้ว " + ok + " จาก " + list.length + (bad.length ? "\n   ลบไม่ได้: " + bad.join(", ") : ""));
+    };
+    await run("h", "บ้าน", (id) => fb.deletePropertyFully(id));
+    await run("l", "ลีด", (id) => fb.deleteDocById("leads", id));
+    await run("o", "เจ้าของ (Owners)", (id) => fb.deleteDocById("owners", id));
+    await run("t", "ผู้เช่า (Tenants)", (id) => fb.deleteDocById("tenants", id));
+    add("เสร็จแล้ว — กดรีเฟรชหน้านี้เพื่อดูรายการที่เหลือ");
+    this.setState({ busy: false, confirming: false, typed: "" });
+    await this.load();
+  }
+
+  renderVals() {
+    const S = this.state;
+    const mk = (k, title, rowFn) => {
+      const rows = S.data[k].map((x) => { const on = !!S.sel[k][x.id]; const r = rowFn(x); return { id: x.id, label: r.label, sub: r.sub, mark: on ? "☑" : "☐", bg: on ? "oklch(97% 0.03 27)" : "white", keepTag: !on, onToggle: () => this.toggle(k, x.id) }; });
+      return { title, rows, total: rows.length, selCount: rows.filter((r) => r.mark === "☑").length, isEmpty: rows.length === 0, onAll: () => this.setAll(k, true), onNone: () => this.setAll(k, false) };
+    };
+    const sections = [
+      mk("h", "🏠 บ้าน (พร้อมรูป)", (p) => ({ label: p.id + " · " + (this.txt(p.title) || this.txt(p.type) || "ไม่มีชื่อ"), sub: [this.txt(p.zone), p.area, p.price ? Number(p.price).toLocaleString("en-US") + " บาท" : "", p.listingStatus || "", p.source === "owner_submission" ? "เจ้าของฝาก" : (p.listerId ? "สมาชิกลงเอง" : "แอดมินสร้างเอง")].filter(Boolean).join(" · ") })),
+      mk("l", "📞 ลีด (ลูกค้า)", (x) => ({ label: (x.name || "(ไม่มีชื่อ)") + "  ·  " + x.id, sub: [x.status, x.source].filter(Boolean).join(" · ") })),
+      mk("o", "👤 ทะเบียนเจ้าของ (Owners)", (x) => ({ label: x.name || "(ไม่มีชื่อ)", sub: x.id })),
+      mk("t", "👥 ทะเบียนผู้เช่า (Tenants)", (x) => ({ label: x.name || "(ไม่มีชื่อ)", sub: x.id })),
+    ];
+    const cnt = { h: this.picked("h").length, l: this.picked("l").length, o: this.picked("o").length, t: this.picked("t").length };
+    const totalSel = cnt.h + cnt.l + cnt.o + cnt.t;
+    const okWord = S.typed.trim() === "ลบถาวร";
+    return {
+      allowed: S.allowed, notAllowed: S.loaded && !S.allowed,
+      loadLine: !S.loaded ? "กำลังโหลด…" : (S.loadErr || "โหลดครบแล้ว"),
+      sections, totalSel,
+      summaryLine: "บ้าน " + cnt.h + " · ลีด " + cnt.l + " · เจ้าของ " + cnt.o + " · ผู้เช่า " + cnt.t,
+      confirming: S.confirming && totalSel > 0, notConfirming: !S.confirming || totalSel === 0,
+      typed: S.typed, confirmRef: this.confirmRef,
+      onStart: () => { if (totalSel > 0) this.setState({ confirming: true, typed: "", log: "" }); },
+      onCancel: () => this.setState({ confirming: false, typed: "" }),
+      goBg: okWord && !S.busy ? "oklch(48% 0.2 27)" : "oklch(70% 0.03 60)",
+      goLabel: S.busy ? "กำลังลบ…" : "ยืนยันลบถาวร " + totalSel + " รายการ",
+      onGo: () => { if (okWord && !S.busy) this.runDelete(); },
+      hasLog: !!S.log, log: S.log,
+    };
+  }
+}
+</script>
+</body>
+</html>
