@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <script src="./version-badge.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <title>ตรวจสอบประกาศ (ตาราง) — huahin.properties</title>
+  <meta name="robots" content="noindex, nofollow">
+  <style>
+    body { margin:0; background:oklch(96% 0.012 85); font-family:'Sarabun',sans-serif; }
+    a { color: oklch(40% 0.13 25); }
+    .xl-c { padding:8px; border-bottom:1px solid oklch(92% 0.01 70); border-right:1px solid oklch(94% 0.01 70); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; background:inherit; }
+    .xl-n { position:sticky; left:0; z-index:2; font-weight:700; background:inherit; }
+    .xl-act { display:inline-flex; width:28px; height:28px; border-radius:50%; align-items:center; justify-content:center; text-decoration:none; font-size:14px; margin-right:4px; }
+  </style>
+</helmet>
+
+<div style="min-height:100vh;">
+  <div style="background:oklch(22% 0.02 60); padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <img src="logo.png" alt="huahin.properties" style="height:36px; width:36px; border-radius:50%; object-fit:contain;" />
+      <div>
+        <div style="font-family:'Playfair Display',serif; font-size:clamp(15px,4vw,19px); color:oklch(97% 0.01 80);">huahin . properties</div>
+        <div style="font-size:11.5px; color:oklch(75% 0.02 70);">ตรวจสอบประกาศ (แบบตาราง)</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+      <a href="Leads.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">📞 ลีด</a>
+      <a href="Listing Approvals.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">✅ หน้าอนุมัติเดิม</a>
+      <a href="Admin Dashboard.dc.html" style="color:oklch(85% 0.02 70); font-size:12.5px; text-decoration:none; white-space:nowrap;">← แดชบอร์ด</a>
+    </div>
+  </div>
+
+  <div style="max-width:none; margin:0 auto; padding:8px;">
+    <sc-if value="{{ notAllowed }}" hint-placeholder-val="{{ false }}">
+      <div style="background:white; border-radius:10px; padding:40px 24px; text-align:center; border:1px solid oklch(90% 0.01 70);">
+        <div style="font-size:15px; color:oklch(40% 0.02 60); margin-bottom:8px;">หน้านี้สำหรับทีมงานเท่านั้น</div>
+        <a href="Admin Login.dc.html" style="font-size:13px;">เข้าสู่ระบบ</a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ allowed }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex; gap:6px; margin-bottom:8px; align-items:center; overflow-x:auto;">
+        <div onClick="{{ onToggleView }}" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">{{ viewLabel }}</div>
+        <a href="Listing Approvals.dc.html" style="flex:none; background:white; border:1px solid oklch(80% 0.02 70); padding:6px 12px; border-radius:100px; font-size:12px; font-weight:700; text-decoration:none; white-space:nowrap; color:oklch(30% 0.02 60);">✅ ไปหน้าอนุมัติเดิม</a>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; background:white; border:1px solid oklch(85% 0.015 70); border-radius:100px; padding:0 14px; margin-bottom:8px;">
+        <span style="font-size:14px;">🔍</span>
+        <input ref="{{ searchRef }}" value="{{ q }}" placeholder="ค้นหา รหัส / ชื่อ / โซน / ผู้ส่ง / เบอร์ / ราคา (เช่น 6 ล้าน)" style="flex:1; border:none; outline:none; padding:11px 0; font-size:14px; font-family:inherit; background:transparent; min-width:0;" />
+      </div>
+
+      <div style="display:flex; gap:6px; margin-bottom:6px; overflow-x:auto;">
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6"><div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div></sc-for>
+      </div>
+      <div style="display:flex; gap:6px; margin:0 0 6px; overflow-x:auto;">
+        <sc-for list="{{ srcFilters }}" as="f" hint-placeholder-count="3"><div onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</div></sc-for>
+      </div>
+
+      <div style="font-size:11.5px; color:oklch(45% 0.02 60); margin:2px 2px 6px;">{{ sumLine }}</div>
+
+      <sc-if value="{{ hasOpen }}"><div id="appr-detail" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:oklch(22% 0.02 60); color:white; border-radius:8px 8px 0 0; padding:8px 12px; font-size:12.5px; font-weight:700;"><div>🏠 รายละเอียด: {{ openName }}</div><div onClick="{{ onCloseOpen }}" style="background:oklch(35% 0.02 60); padding:5px 12px; border-radius:100px; cursor:pointer;">✖ ปิด</div></div></sc-if>
+      <sc-for list="{{ cardRows }}" as="r" hint-placeholder-count="0">
+        <div style="background:white; border:1px solid oklch(86% 0.015 70); border-top:none; border-radius:0 0 8px 8px; padding:12px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap;">
+            <div style="{{ r.coverStyle }}"></div>
+            <div style="flex:1; min-width:200px;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><div style="font-size:16px; font-weight:700; color:oklch(25% 0.02 60);">{{ r.name }}</div><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span><span style="background:oklch(94% 0.02 250); color:oklch(38% 0.08 250); font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px;">{{ r.srcLabel }}</span></div>
+              <div style="font-size:12.5px; color:oklch(45% 0.02 60); margin-top:3px;">รหัส {{ r.code }}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="5"><div style="background:oklch(96% 0.01 80); border:1px solid oklch(88% 0.015 70); border-radius:100px; padding:5px 11px; font-size:12.5px;">{{ c }}</div></sc-for>
+          </div>
+          <sc-if value="{{ r.hasContact }}"><div style="font-size:12.5px; color:oklch(35% 0.02 60);">👤 ผู้ส่ง: <b>{{ r.contactLine }}</b></div></sc-if>
+          <sc-if value="{{ r.hasDesc }}"><div style="font-size:12.5px; color:oklch(40% 0.02 60); line-height:1.6; background:oklch(97% 0.008 80); border-radius:6px; padding:8px 10px;">{{ r.desc }}</div></sc-if>
+          <div style="font-size:12px; color:oklch(45% 0.02 60);">สถานะตรวจ: <b>{{ r.reviewLabel }}</b> · {{ r.assignedLabel }} · ส่งเมื่อ {{ r.dateLabel }}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">
+            <a href="{{ r.manageHref }}" style="background:oklch(40% 0.13 25); color:white; padding:10px 16px; border-radius:100px; font-size:13px; font-weight:700; text-decoration:none;">✅ ตรวจ / อนุมัติ / ตอบแชท (หน้าเดิม)</a>
+            <a href="{{ r.viewHref }}" target="_blank" rel="noopener" style="background:white; border:1px solid oklch(80% 0.02 70); padding:9px 14px; border-radius:100px; font-size:13px; font-weight:700; text-decoration:none; color:oklch(30% 0.02 60);">👁 ดูหน้าประกาศ</a>
+            <a href="{{ r.matchHref }}" style="background:white; border:1px solid oklch(80% 0.02 70); padding:9px 14px; border-radius:100px; font-size:13px; font-weight:700; text-decoration:none; color:oklch(30% 0.02 60);">🔗 แมตช์ลูกค้า</a>
+            <sc-if value="{{ r.hasPhone }}"><a href="{{ r.telHref }}" style="background:oklch(92% 0.05 150); padding:9px 14px; border-radius:100px; font-size:13px; font-weight:700; text-decoration:none; color:oklch(30% 0.02 60);">📞 โทร</a></sc-if>
+            <sc-if value="{{ r.hasWa }}"><a href="{{ r.waHref }}" target="_blank" rel="noopener" style="background:oklch(52% 0.15 150); color:white; padding:9px 14px; border-radius:100px; font-size:13px; font-weight:700; text-decoration:none;">💬 WhatsApp</a></sc-if>
+          </div>
+        </div>
+      </sc-for>
+
+      <sc-if value="{{ showTable }}"><div style="border:1px solid oklch(84% 0.015 70); border-radius:8px; background:white; overflow:auto; max-height:calc(100vh - 150px);">
+        <div style="display:grid; grid-template-columns:{{ gridCols }}; min-width:{{ gridW }}px; position:sticky; top:0; z-index:5;">
+          <sc-for list="{{ cols }}" as="c" hint-placeholder-count="10"><div onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</div></sc-for>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+          <div onClick="{{ r.onOpen }}" style="{{ r.tRowStyle }}">
+            <div class="xl-c">{{ r.tCode }}</div>
+            <div class="xl-c xl-n">{{ r.name }}</div>
+            <div class="xl-c"><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span></div>
+            <div class="xl-c">{{ r.tPrice }}</div>
+            <div class="xl-c">{{ r.tBeds }}</div>
+            <div class="xl-c">{{ r.tZone }}</div>
+            <div class="xl-c">{{ r.srcLabel }}</div>
+            <div class="xl-c">{{ r.tReview }}</div>
+            <div class="xl-c">{{ r.tOwner }}</div>
+            <div class="xl-c">{{ r.tDate }}</div>
+            <div class="xl-c" style="overflow:visible;">
+              <a class="xl-act" href="{{ r.manageHref }}" onClick="{{ r.stop }}" style="background:oklch(40% 0.13 25); color:white;">✅</a>
+              <a class="xl-act" href="{{ r.matchHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.03 250);">🔗</a>
+              <a class="xl-act" href="{{ r.viewHref }}" target="_blank" rel="noopener" onClick="{{ r.stop }}" style="background:oklch(94% 0.01 70);">👁</a>
+              <sc-if value="{{ r.hasPhone }}"><a class="xl-act" href="{{ r.telHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.05 150);">📞</a></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </div></sc-if>
+
+      <sc-if value="{{ showCompact }}"><div style="display:flex; flex-direction:column; gap:6px;">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+          <div onClick="{{ r.onOpen }}" style="{{ r.cCardStyle }}">
+            <div style="display:flex; align-items:center; gap:6px; min-width:0;"><div style="font-size:13.5px; font-weight:700; color:oklch(25% 0.02 60); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">{{ r.name }}</div><span style="{{ r.statusStyle }}">{{ r.statusLabel }}</span><div style="flex:1;"></div><div style="font-size:11.5px; color:oklch(50% 0.02 60); white-space:nowrap;">{{ r.tPrice }}</div></div>
+            <div style="font-size:11.5px; color:oklch(40% 0.03 60); line-height:1.45; margin-top:3px;">{{ r.cSummary }}</div>
+            <div style="display:flex; align-items:center; gap:4px; margin-top:4px;"><div style="font-size:11.5px; color:oklch(50% 0.02 60); flex:1;">{{ r.tDate }} · {{ r.tReview }}</div>
+              <a class="xl-act" href="{{ r.manageHref }}" onClick="{{ r.stop }}" style="background:oklch(40% 0.13 25); color:white;">✅</a>
+              <a class="xl-act" href="{{ r.matchHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.03 250);">🔗</a>
+              <sc-if value="{{ r.hasPhone }}"><a class="xl-act" href="{{ r.telHref }}" onClick="{{ r.stop }}" style="background:oklch(92% 0.05 150);">📞</a></sc-if></div>
+          </div>
+        </sc-for>
+      </div></sc-if>
+
+      <sc-if value="{{ isEmpty }}"><div style="background:white; border-radius:10px; padding:30px 20px; text-align:center; color:oklch(50% 0.02 60); border:1px solid oklch(90% 0.01 70);">{{ emptyLabel }}</div></sc-if>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { loaded: false, allowed: false, props: [], listers: {}, covers: {}, q: "", filter: "all", src: "all", view: "table", openId: "", sortKey: "date", sortDir: -1 };
+
+  txt(x) { if (!x) return ""; if (typeof x === "string") return x; if (typeof x === "object") return x.th || x.en || Object.keys(x).map((k) => x[k]).filter((v) => typeof v === "string")[0] || ""; return String(x); }
+
+  async componentDidMount() {
+    const fb = await import("./firebase-client.js");
+    this._fb = fb;
+    const user = await fb.onAdminAuthReady().catch(() => null);
+    if (!user) { this.setState({ loaded: true, allowed: false }); return; }
+    let role = null; try { role = await fb.fetchAdminRole(); } catch (e) {}
+    let verified = false; try { verified = !!(fb.isAdminAuthed && fb.isAdminAuthed()); } catch (e) {}
+    if (role !== "owner" && role !== "staff" && !verified) { this.setState({ loaded: true, allowed: false }); return; }
+    this.setState({ allowed: true });
+    try { this._ts = await import("./thai-search.js"); } catch (e) { console.warn("thai-search load failed", e); }
+    try {
+      const [props, listers, photos] = await Promise.all([
+        fb.fetchCollection("properties"),
+        fb.fetchCollection("listers").catch(() => []),
+        (fb.fetchAllPhotos ? fb.fetchAllPhotos() : Promise.resolve([])).catch(() => []),
+      ]);
+      const lm = {}; (listers || []).forEach((l) => { lm[l.id] = l; });
+      const covers = {}; (photos || []).forEach((ph) => { if (!ph.propertyId) return; const u = ph.dataUrl || ph.url; if (!u) return; if (!covers[ph.propertyId] || (ph.index || 0) < covers[ph.propertyId].i) covers[ph.propertyId] = { i: ph.index || 0, u }; });
+      this.setState({ props: (props || []).filter((p) => p.listerId || p.source === "owner_submission"), listers: lm, covers, loaded: true });
+    } catch (e) { console.warn("approvals load failed:", e); this.setState({ loaded: true }); }
+  }
+
+  searchRef = (el) => { if (!el || this._searchEl === el) return; this._searchEl = el; el.addEventListener("input", () => this.setState({ q: el.value })); };
+
+  renderVals() {
+    const S = this.state; const ts = this._ts;
+    const STATUS = {
+      pending: ["⏳ รออนุมัติ", "oklch(95% 0.06 75)", "oklch(45% 0.13 75)"], pending_owner: ["🔔 รอฉันอนุมัติ", "oklch(94% 0.07 60)", "oklch(42% 0.15 45)"],
+      live: ["🟢 กำลังแสดง", "oklch(93% 0.05 145)", "oklch(35% 0.12 145)"], expired: ["หมดอายุ", "oklch(93% 0.02 30)", "oklch(45% 0.1 30)"],
+      rejected: ["ปฏิเสธ", "oklch(93% 0.03 30)", "oklch(45% 0.15 30)"], offline: ["ปิดใช้งาน", "oklch(90% 0.03 30)", "oklch(40% 0.15 30)"],
+    };
+    const REVIEW = { submitted: "🆕 ใหม่", reviewing: "🔍 กำลังตรวจ", need_info: "❓ รอข้อมูลเพิ่ม", data_complete: "✔ ข้อมูลครบ", ready: "🚀 พร้อมเผยแพร่" };
+    const pill = (bg, color) => "background:" + bg + "; color:" + color + "; font-size:11px; font-weight:700; padding:2px 9px; border-radius:100px; white-space:nowrap;";
+    const money = (n) => { n = Number(n) || 0; if (!n) return "-"; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " ล." : n.toLocaleString("en-US"); };
+    const fmt = (ms) => { if (!ms) return "-"; const d = new Date(ms); return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const isSub = (p) => p.source === "owner_submission";
+    const all = S.props.map((p) => {
+      const rent = p.status === "rent";
+      const code = String(p.id);
+      const title = this.txt(p.title) || ["ฝาก", this.txt(p.type), rent ? "เช่า" : "ขาย"].filter(Boolean).join(" ");
+      const lister = S.listers[p.listerId] || {};
+      const phone = String(p.contactPhone || p.ownerContact || lister.phone || "").replace(/[^0-9+]/g, "");
+      return { p, code, title, rent, lister, phone, label: code.indexOf("own-") === 0 ? ("ฝาก-" + code.slice(-5)) : code, zone: this.txt(p.zone) || this.txt(p.area), ls: p.listingStatus || "pending", sub: isSub(p), t: p.submittedAt || p.updatedAt || p.createdAt || 0, owner: p.contactName || lister.displayName || lister.name || lister.email || "" };
+    });
+    const cnt = (f) => all.filter(f).length;
+    const FILTERS = [["all", "ทั้งหมด", () => true], ["pending_owner", "🔔 รอฉันอนุมัติ", (r) => r.ls === "pending_owner"], ["pending", "⏳ รออนุมัติ", (r) => r.ls === "pending"], ["live", "🟢 กำลังแสดง", (r) => r.ls === "live"], ["expired", "หมดอายุ", (r) => r.ls === "expired"], ["rejected", "ปฏิเสธ", (r) => r.ls === "rejected"], ["offline", "ปิดใช้งาน", (r) => r.ls === "offline"]];
+    const SRC = [["all", "ทุกที่มา", () => true], ["sub", "🏠 ลูกค้าฝากขาย", (r) => r.sub], ["member", "👥 สมาชิกลงเอง", (r) => !r.sub]];
+    const fsel = (FILTERS.find((f) => f[0] === S.filter) || FILTERS[0])[2], ssel = (SRC.find((f) => f[0] === S.src) || SRC[0])[2];
+    const actStyle = "flex:none; padding:7px 13px; border-radius:100px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; background:oklch(22% 0.02 60); color:white;";
+    const offStyle = "flex:none; padding:7px 13px; border-radius:100px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap; background:white; color:oklch(35% 0.02 60); border:1px solid oklch(88% 0.01 70);";
+    let vis = all.filter((r) => fsel(r) && ssel(r));
+    // search: every word must match some text of the row (fuzzy Thai/English), or a price near what was typed
+    const qRaw = String(S.q || "").trim();
+    if (qRaw && ts) {
+      const pa = ts.pullAmounts(qRaw); const amts = pa.list || []; const rest = ts.norm(pa.rest || "");
+      const terms = (amts.length ? rest : ts.norm(qRaw)).split(" ").filter(Boolean);
+      vis = vis.filter((r) => {
+        const hs = ts.hsOf([r.code, r.label, r.title, r.zone, r.owner, r.phone, r.lister.email, this.txt(r.p.type), r.p.description, r.p.contactName, r.p.contactPhone, r.p.assignedToEmail].filter(Boolean).join(" "));
+        if (terms.some((t) => ts.termTier(t, hs) === 99)) return false;
+        if (amts.length) return amts.some((a) => ts.near(a, Number(r.p.price) || 0));
+        return true;
+      });
+    }
+    const KEY = { code: (r) => r.label, name: (r) => r.title, status: (r) => r.ls, price: (r) => Number(r.p.price) || 0, beds: (r) => Number(r.p.bedrooms) || 0, zone: (r) => r.zone, src: (r) => (r.sub ? 0 : 1), review: (r) => r.p.reviewStatus || "", owner: (r) => r.owner, date: (r) => r.t };
+    const sk = S.sortKey, sd = S.sortDir;
+    if (KEY[sk]) vis = [...vis].sort((a, b) => { const x = KEY[sk](a), y = KEY[sk](b); return (x < y ? -1 : x > y ? 1 : 0) * sd; });
+    const COLS = [["code", "รหัส", 92], ["name", "ชื่อ", 150], ["status", "สถานะ", 118], ["price", "ราคา", 66], ["beds", "นอน", 46], ["zone", "โซน", 110], ["src", "ที่มา", 96], ["review", "ตรวจ", 104], ["owner", "ผู้ส่ง", 110], ["date", "ส่งเมื่อ", 118], ["act", "ปุ่ม", 140]];
+    const GRID = COLS.map((c) => c[2] + "px").join(" "), GRIDW = COLS.reduce((a, c) => a + c[2], 0);
+    const stop = (e) => { try { e.stopPropagation(); } catch (e2) {} };
+    const rows = vis.map((r) => {
+      const p = r.p; const st = STATUS[r.ls] || STATUS.pending; const cov = S.covers[r.code];
+      const wa = r.phone ? r.phone.replace(/^\+/, "").replace(/^0/, "66") : "";
+      const chips = [r.zone && ("📍 " + r.zone), Number(p.price) ? ("💰 " + (r.rent ? "฿" + Number(p.price).toLocaleString("en-US") + "/เดือน" : money(p.price) + "บาท")) : "", p.bedrooms && ("🛏 " + p.bedrooms + " นอน"), p.bathrooms && ("🛁 " + p.bathrooms + " น้ำ"), this.txt(p.type) && ("🏷 " + this.txt(p.type)), r.rent ? "เช่า" : "ขาย", p.condition && ("สภาพ: " + this.txt(p.condition)), p.locationFollowUpNeeded ? "⚠️ ยังไม่มีพิกัด" : ""].filter(Boolean);
+      const reviewLabel = REVIEW[p.reviewStatus || "submitted"] || p.reviewStatus || "-";
+      return {
+        id: r.code, code: r.code, name: r.title, tCode: r.label, tPrice: money(p.price), tBeds: p.bedrooms || "-", tZone: r.zone || "-", srcLabel: r.sub ? "🏠 ลูกค้าฝาก" : "👥 สมาชิก", tReview: r.sub ? reviewLabel : "-", tOwner: r.owner || "-", tDate: fmt(r.t),
+        statusLabel: st[0], statusStyle: pill(st[1], st[2]),
+        coverStyle: cov ? { width: "120px", height: "90px", borderRadius: "8px", flexShrink: 0, backgroundImage: "url('" + cov.u + "')", backgroundSize: "cover", backgroundPosition: "center" } : { width: "120px", height: "90px", borderRadius: "8px", flexShrink: 0, background: "oklch(93% 0.01 70)" },
+        chips, hasContact: !!(p.contactName || p.contactPhone || r.lister.email), contactLine: [p.contactName || r.lister.displayName || r.lister.name, p.contactPhone || r.lister.phone, p.contactEmail || r.lister.email].filter(Boolean).join(" · "),
+        hasDesc: !!(p.description && String(p.description).trim()), desc: String(p.description || "").slice(0, 400),
+        reviewLabel, assignedLabel: p.assignedToEmail ? "ผู้รับผิดชอบ: " + p.assignedToEmail : "ยังไม่มีผู้รับผิดชอบ", dateLabel: fmt(r.t),
+        manageHref: "Listing Approvals.dc.html?case=" + encodeURIComponent(r.code) + "&open=conversation", viewHref: "Property Details.dc.html?id=" + encodeURIComponent(r.code), matchHref: "Leads.dc.html?match=" + encodeURIComponent(r.code),
+        hasPhone: !!r.phone, telHref: "tel:" + r.phone, hasWa: !!wa, waHref: "https://wa.me/" + wa,
+        cSummary: [r.zone, Number(p.price) ? money(p.price) + (r.rent ? "/เดือน" : " บาท") : "", p.bedrooms && (p.bedrooms + " นอน"), r.sub ? "🏠 ลูกค้าฝาก" : "👥 สมาชิก", r.owner].filter(Boolean).join(" · "),
+        tRowStyle: "display:grid; grid-template-columns:" + GRID + "; min-width:" + GRIDW + "px; cursor:pointer; font-size:12px; color:oklch(25% 0.02 60); background:" + (S.openId === r.code ? "oklch(94% 0.05 80)" : (r.ls === "pending_owner" ? "oklch(97% 0.03 60)" : "white")) + ";",
+        cCardStyle: "background:" + (S.openId === r.code ? "oklch(94% 0.05 80)" : "white") + "; border:1px solid oklch(88% 0.015 70); border-radius:8px; padding:8px 10px; cursor:pointer;",
+        stop, onOpen: () => { this.setState({ openId: r.code }); setTimeout(() => { try { const el = document.getElementById("appr-detail"); if (el) el.scrollIntoView({ block: "start" }); } catch (e) {} }, 80); },
+      };
+    });
+    const waiting = all.filter((r) => r.ls === "pending_owner").length;
+    return {
+      allowed: S.allowed, notAllowed: S.loaded && !S.allowed,
+      tableView: S.view === "table", showTable: S.view === "table" && rows.length > 0, showCompact: S.view !== "table" && rows.length > 0,
+      viewLabel: S.view === "table" ? "🗂 การ์ดย่อ" : "📊 ตาราง", onToggleView: () => this.setState((s) => ({ view: s.view === "table" ? "cards" : "table" })),
+      q: S.q, searchRef: this.searchRef,
+      filters: FILTERS.map((f) => ({ label: f[1] + " (" + cnt((r) => f[2](r) && ssel(r)) + ")", style: S.filter === f[0] ? actStyle : offStyle, onClick: () => this.setState({ filter: f[0] }) })),
+      srcFilters: SRC.map((f) => ({ label: f[1] + " (" + cnt((r) => f[2](r) && fsel(r)) + ")", style: S.src === f[0] ? actStyle : offStyle, onClick: () => this.setState({ src: f[0] }) })),
+      sumLine: !S.loaded ? "กำลังโหลด…" : "แสดง " + vis.length + " จาก " + all.length + " รายการ" + (waiting ? " · 🔔 รอฉันอนุมัติ " + waiting : "") + (S.view === "table" ? " · แตะหัวคอลัมน์เพื่อเรียง" : "") + " · แตะแถวเพื่อเปิดรายละเอียด · ✅ = ไปตรวจ/อนุมัติในหน้าเดิม",
+      gridCols: GRID, gridW: GRIDW, rows,
+      cols: COLS.map((c) => ({ label: c[1] + (S.sortKey === c[0] ? (S.sortDir > 0 ? " ▲" : " ▼") : ""), style: "padding:8px; font-weight:700; font-size:11.5px; background:oklch(92% 0.025 75); color:oklch(30% 0.03 60); border-bottom:2px solid oklch(78% 0.03 70); border-right:1px solid oklch(86% 0.02 75); white-space:nowrap; cursor:pointer;" + (c[0] === "name" ? " position:sticky; left:0; z-index:6;" : ""), onClick: () => { if (c[0] === "act") return; this.setState((s) => (s.sortKey === c[0] ? { sortDir: -s.sortDir } : { sortKey: c[0], sortDir: 1 })); } })),
+      hasOpen: !!S.openId && rows.some((r) => r.id === S.openId), openName: (rows.find((r) => r.id === S.openId) || {}).name || "", onCloseOpen: () => this.setState({ openId: "" }), cardRows: rows.filter((r) => r.id === S.openId),
+      isEmpty: S.loaded && S.allowed && rows.length === 0, emptyLabel: all.length === 0 ? "ยังไม่มีประกาศในระบบ" : "ไม่พบรายการตามที่ค้นหา/หมวดนี้",
+    };
+  }
+}
+</script>
+</body>
+</html>
