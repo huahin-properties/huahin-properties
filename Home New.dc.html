@@ -415,6 +415,17 @@ const LAND_PRICES = [6.0, 2.5, 5.5];
 // order th,en,ru,zh,de,no,fr,it
 const U_MB = ["ล้านบาท", "M THB", "млн ฿", "百万泰铢", "Mio. THB", "mill. THB", "M THB", "mln THB"];
 const U_BR = ["นอน", "BR", "спал.", "卧", "SZ", "sov.", "ch.", "cam."];
+const W = {
+  sale: ["ขาย", "For sale", "Продажа", "出售", "Zu verkaufen", "Til salgs", "À vendre", "In vendita"],
+  rent: ["ให้เช่า", "For rent", "Аренда", "出租", "Zu vermieten", "Til leie", "À louer", "In affitto"],
+  mo: ["/เดือน", "/mo", "/мес.", "/月", "/Monat", "/mnd.", "/mois", "/mese"],
+  poa: ["สอบถามราคา", "Price on request", "Цена по запросу", "价格面议", "Preis auf Anfrage", "Pris på forespørsel", "Prix sur demande", "Prezzo su richiesta"],
+  bath: ["น้ำ", "bath", "ванн.", "卫", "Bad", "bad", "sdb", "bagni"],
+  newH: ["บ้านใหม่ (มือ 1)", "New homes", "Новые дома", "全新住宅", "Neubauhäuser", "Nye boliger", "Maisons neuves", "Case nuove"],
+  inA: ["บ้านโซน", "Homes in ", "Дома: ", "住宅 · ", "Häuser in ", "Boliger i ", "Maisons à ", "Case a "],
+  area: { "hua-hin": ["หัวหิน", "Hua Hin", "Хуахин", "华欣", "Hua Hin", "Hua Hin", "Hua Hin", "Hua Hin"], pranburi: ["ปราณบุรี", "Pranburi", "Пранбури", "巴蜀", "Pranburi", "Pranburi", "Pranburi", "Pranburi"], "cha-am": ["ชะอำ", "Cha-am", "Ча-ам", "七岩", "Cha-am", "Cha-am", "Cha-am", "Cha-am"] },
+  type: { villa: ["พูลวิลล่า", "Pool villa", "Вилла с бассейном", "泳池别墅", "Poolvilla", "Poolvilla", "Villa avec piscine", "Villa con piscina"], house: ["บ้านเดี่ยว", "House", "Дом", "独栋住宅", "Haus", "Hus", "Maison", "Casa"], condo: ["คอนโด", "Condo", "Кондо", "公寓", "Eigentumswohnung", "Leilighet", "Condo", "Condominio"], land: ["ที่ดิน", "Land", "Земля", "土地", "Grundstück", "Tomt", "Terrain", "Terreno"], commercial: ["เชิงพาณิชย์", "Commercial", "Коммерческая", "商业物业", "Gewerbe", "Næring", "Commercial", "Commerciale"] },
+};
 const U_DEED = ["โฉนด", "Title deed", "Чанот", "地契", "Grundbuch", "Skjøte", "Titre", "Titolo"];
 const LOCS = [
   ["ซอย 88", "Soi 88", "Сои 88", "88巷", "Soi 88", "Soi 88", "Soi 88", "Soi 88"],
@@ -491,33 +502,34 @@ class Component extends DCLogic {
   liveSections(T, i, th) {
     const housePath = (this._seo && this._seo.housePath) || ((x) => "Property%20Details.dc.html?id=" + encodeURIComponent(x.id));
     const txt = (x) => { if (!x) return ""; if (typeof x === "string") return x; return x.th || x.en || Object.values(x).filter((v) => typeof v === "string")[0] || ""; };
-    const lg = th ? "th" : "en";
-    const money = (n) => { n = Number(n) || 0; if (!n) return th ? "สอบถามราคา" : "Price on request"; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " " + U_MB[i] : "฿" + n.toLocaleString("en-US"); };
-    const areaName = { "hua-hin": th ? "หัวหิน" : "Hua Hin", pranburi: th ? "ปราณบุรี" : "Pranburi", "cha-am": th ? "ชะอำ" : "Cha-am" };
-    const typeName = { villa: th ? "พูลวิลล่า" : "Pool villa", house: th ? "บ้านเดี่ยว" : "House", condo: th ? "คอนโด" : "Condo", land: th ? "ที่ดิน" : "Land", commercial: th ? "เชิงพาณิชย์" : "Commercial" };
+    const lg = LG[i];
+    const money = (n) => { n = Number(n) || 0; if (!n) return W.poa[i]; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " " + U_MB[i] : "฿" + n.toLocaleString("en-US"); };
+    const areaName = {}; Object.keys(W.area).forEach((k) => { areaName[k] = W.area[k][i]; });
+    const typeName = {}; Object.keys(W.type).forEach((k) => { typeName[k] = W.type[k][i]; });
     const cards = (this.state.live || []).map((p) => {
       const rent = p.status === "rent";
       const cover = this.state.liveCovers[p.id] || (p.photos && p.photos[0] && (p.photos[0].url || p.photos[0].dataUrl)) || "";
       const tn = typeName[p.type] || txt(p.type);
-      const title = txt(p.title) || [tn, rent ? (th ? "ให้เช่า" : "for rent") : (th ? "ขาย" : "for sale")].filter(Boolean).join(" ");
+      const own = (x) => (x && typeof x === "object" ? (x[lg] || (th ? x.en : "")) : (th && typeof x === "string" ? x : ""));
+      const title = own(p.title) || [tn, rent ? W.rent[i] : W.sale[i]].filter(Boolean).join(" · ");
       const area = areaName[p.area] || txt(p.area);
       const zone = txt(p.zone);
-      const meta = [Number(p.bedrooms) ? "🛏 " + p.bedrooms + (th ? " นอน" : " bed") : "", Number(p.bathrooms) ? p.bathrooms + (th ? " น้ำ" : " bath") : "", [zone, area].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+      const meta = [Number(p.bedrooms) ? "🛏 " + p.bedrooms + " " + U_BR[i] : "", Number(p.bathrooms) ? p.bathrooms + " " + W.bath[i] : "", [zone, area].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
       return {
-        p, href: housePath(p), img: cover, hasImg: !!cover, alt: title + " — Hua Hin",
-        badge: rent ? (th ? "ให้เช่า" : "For rent") : (th ? "ขาย" : "For sale"), badgeBg: rent ? "#c8902c" : "#7a1c29",
-        title, price: rent ? "฿" + (Number(p.price) || 0).toLocaleString("en-US") + (th ? "/เดือน" : "/mo") : money(p.price), meta,
+        p, href: th ? housePath(p) : "Property%20Details.dc.html?id=" + encodeURIComponent(p.id), img: cover, hasImg: !!cover, alt: title + " — Hua Hin",
+        badge: rent ? W.rent[i] : W.sale[i], badgeBg: rent ? "#c8902c" : "#7a1c29",
+        title, price: rent ? "฿" + (Number(p.price) || 0).toLocaleString("en-US") + W.mo[i] : money(p.price), meta,
       };
     });
     const isLand = (c) => c.p.type === "land";
     const isNew = (c) => !isLand(c) && (c.p.condition === "new" || c.p.condition === "brand_new" || c.p.isNewBuild === true);
     const defs = [
-      ["new", th ? "บ้านใหม่ (มือ 1)" : "New homes", (c) => isNew(c), "#fff"],
+      ["new", W.newH[i], (c) => isNew(c), "#fff"],
       ["owner", T.s2Title, (c) => !isLand(c) && !isNew(c), "#fbf6ef"],
       ["land", T.s3Title, (c) => isLand(c), "#fff"],
-      ["huahin", th ? "บ้านโซนหัวหิน" : "Homes in Hua Hin", (c) => c.p.area === "hua-hin" && !isLand(c), "#fbf6ef"],
-      ["pranburi", th ? "บ้านโซนปราณบุรี" : "Homes in Pranburi", (c) => c.p.area === "pranburi" && !isLand(c), "#fff"],
-      ["chaam", th ? "บ้านโซนชะอำ" : "Homes in Cha-am", (c) => c.p.area === "cha-am" && !isLand(c), "#fbf6ef"],
+      ["huahin", W.inA[i] + areaName["hua-hin"], (c) => c.p.area === "hua-hin" && !isLand(c), "#fbf6ef"],
+      ["pranburi", W.inA[i] + areaName.pranburi, (c) => c.p.area === "pranburi" && !isLand(c), "#fff"],
+      ["chaam", W.inA[i] + areaName["cha-am"], (c) => c.p.area === "cha-am" && !isLand(c), "#fbf6ef"],
     ];
     return defs.map(([anchor, title, f, bg]) => ({ anchor, title, bg, cards: cards.filter(f).slice(0, 8) })).filter((x) => x.cards.length);
   }
