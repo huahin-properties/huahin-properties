@@ -4,11 +4,19 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.29-29";
-  var BUILD = 147; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
+  var VERSION = "v2026.12.29-30";
+  var BUILD = 148; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; window.HH_BUILD = BUILD; } catch (e) {}
+  // ทางกู้คืน: เปิดเว็บด้วย ?view=admin (เช่น huahin.properties/?view=admin) = กลับโหมดแอดมินทันที แม้ติดโหมด "คนนอก" อยู่
+  try {
+    if (/[?&]view=admin(&|$)/.test(window.location.search)) {
+      localStorage.setItem("hh_visitor_preview", "0");
+      var q = window.location.search.replace(/([?&])view=admin(&|$)/, function (m, p1, p2) { return p2 ? p1 : ""; });
+      window.history.replaceState(null, "", window.location.pathname + q + window.location.hash);
+    }
+  } catch (e) {}
   // SELF-HEAL: a phone can keep serving a stale copy of a page. At load, ask the server (no cache) for the newest build number; if it is newer
   // than the one this page is running, reload ONCE with a new address so the fresh files are used. Runs once per new build per tab (no loops).
   function selfHeal() {

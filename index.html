@@ -1004,6 +1004,8 @@ class Component extends DCLogic {
       const email = "doothailand@gmail.com";
       const typedPassword = (this._gateInputEl && this._gateInputEl.value) || this.state.gatePassword;
       await this._fb.adminSignIn(email, typedPassword);
+      // รหัสแอดมินถูกต้อง = กลับเป็นโหมดแอดมินเสมอ (ไม่งั้นโหมด "คนนอก" ที่เลือกค้างไว้จะเด้งกลับมาหน้ารหัสวนไปไม่จบ)
+      try { localStorage.setItem("hh_visitor_preview", "0"); } catch (x) {}
       this._fb.setSiteBypass();
       this.setState({ showGate: false, gateError: "" });
       try { if (await this._fb.fetchMaintenanceMode()) { window.location.replace("Home%20New.dc.html"); return; } } catch (e) {}
