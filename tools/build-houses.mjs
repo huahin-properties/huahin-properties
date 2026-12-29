@@ -129,6 +129,28 @@ ${feats.length ? `<h2>องค์ประกอบและจุดเด่�
 `;
 }
 
+
+// ---- Landing hubs: area / area+bedrooms / area+type / soi. These capture long-tail searches such as "บ้าน 3 ห้องนอน หัวหิน" or "บ้านซอยหัวหิน 88".
+function hubPage(h, items) {
+  const url = SITE + "/area/" + h.slug + ".html";
+  const list = items.map((x) => ({ p: x.p, name: x.name, url: houseUrl(x.p), img: (x.photos[0] || {}).url || "", price: priceTh(x.p), meta: x.meta }));
+  const metaDesc = clip(`${h.h1} รวม ${items.length} รายการ พร้อมรูป ราคา และที่ตั้ง อัปเดตล่าสุดจาก huahin.properties`, 158);
+  const ld = [{ "@context": "https://schema.org", "@type": "CollectionPage", name: h.h1, url, description: metaDesc }, { "@context": "https://schema.org", "@type": "ItemList", itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: x.url, name: x.name })) }];
+  return `<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(h.h1)} (${items.length} รายการ) | huahin.properties</title><meta name="description" content="${esc(metaDesc)}">
+<link rel="canonical" href="${esc(url)}"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><meta name="robots" content="index, follow">
+<meta property="og:title" content="${esc(h.h1)}"><meta property="og:description" content="${esc(metaDesc)}"><meta property="og:url" content="${esc(url)}">${list[0] && list[0].img ? `<meta property="og:image" content="${esc(list[0].img)}">` : ""}
+<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<style>body{margin:0;background:#fbf6ef;color:#2a1c1c;font-family:Sarabun,system-ui,sans-serif;line-height:1.6}header{background:#7a1c29;padding:12px 20px}header a{color:#fff;text-decoration:none;font-weight:700;font-size:18px}main{max-width:960px;margin:0 auto;padding:18px 16px 40px}h1{font-size:26px;color:#7a1c29;margin:6px 0}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}.c{background:#fff;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(90,20,30,.1)}.c img{width:100%;height:170px;object-fit:cover;background:#efe6dc;display:block}.c div{padding:10px 12px}.c b{display:block;margin-bottom:4px}</style></head>
+<body><header><a href="/">huahin . properties</a></header><main>
+<nav style="font-size:13px;color:#6a5a58"><a href="/" style="color:#7a1c29">หน้าแรก</a> › ${esc(h.h1)}</nav>
+<h1>${esc(h.h1)}</h1><p>${esc(h.intro)}</p>
+<div class="g">${list.map((x) => `<a class="c" href="${esc(x.url)}">${x.img ? `<img src="${esc(x.img)}" alt="${esc(x.name)}" loading="lazy" decoding="async">` : ""}<div><b>${esc(clip(x.name, 70))}</b>${esc(x.price)}<br><small>${esc(x.meta)}</small></div></a>`).join("")}</div>
+</main></body></html>
+`;
+}
+
 (async () => {
   const props = await listAll("properties");
   const photoDocs = await listAll("propertyPhotos", ["propertyId", "index", "dataUrl"]);
@@ -147,6 +169,45 @@ ${feats.length ? `<h2>องค์ประกอบและจุดเด่�
   }
   // remove pages of houses that are no longer live (sold / deleted / expired / unapproved)
   for (const f of fs.readdirSync(dir)) if (f.endsWith(".html") && !keep.has(f)) fs.unlinkSync(path.join(dir, f));
+  // ---- hubs
+  const items = live.map((p) => {
+    const areaKey = p.area || "hua-hin";
+    const name = txt(p.title, "th") || [TYPE_TH[p.type] || "บ้าน", AREA_TH[areaKey] || "หัวหิน", Number(p.bedrooms) ? p.bedrooms + " ห้องนอน" : "", p.status === "rent" ? "ให้เช่า" : "ขาย"].filter(Boolean).join(" ");
+    const meta = [txt(p.zone, "th"), Number(p.bedrooms) ? p.bedrooms + " ห้องนอน" : "", Number(p.bathrooms) ? p.bathrooms + " ห้องน้ำ" : ""].filter(Boolean).join(" · ");
+    return { p, name, meta, photos: byProp[p.id] || [], areaKey };
+  });
+  const hubs = {};
+  const add = (slug, h1, intro, it, min) => { (hubs[slug] = hubs[slug] || { slug, h1, intro, min, items: [] }).items.push(it); (it.hubs = it.hubs || []).push(slug); };
+  for (const it of items) {
+    const a = it.areaKey, at = AREA_TH[a] || "หัวหิน", ae = AREA_EN[a] || "Hua Hin", pt = PROVINCE_TH[a] || "";
+    const aslug = ae.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const rent = it.p.status === "rent";
+    it.hubs = it.hubs || [];
+    add(`${aslug}-${rent ? "for-rent" : "for-sale"}`, `${rent ? "บ้านให้เช่า" : "บ้านขาย"}${at} จ.${pt}`, `รวมบ้าน ${at} อ.${DISTRICT_TH[a] || at} จ.${pt} ที่ ${rent ? "ให้เช่า" : "ขาย"} ทั้งพูลวิลล่า บ้านเดี่ยว คอนโด และที่ดิน พร้อมรูป ราคา และทำเล`, it, 1);
+    const beds = Number(it.p.bedrooms) || 0;
+    if (beds) add(`${aslug}-${beds}-bedroom-${rent ? "for-rent" : "for-sale"}`, `${rent ? "บ้านเช่า" : "บ้านขาย"} ${beds} ห้องนอน ${at}`, `บ้าน ${beds} ห้องนอนใน${at} จ.${pt} คัดจากประกาศล่าสุด`, it, 2);
+    const tt = TYPE_TH[it.p.type];
+    if (tt) add(`${aslug}-${(TYPE_EN[it.p.type] || "property").replace(/[^a-z0-9]+/g, "-")}-${rent ? "for-rent" : "for-sale"}`, `${tt}${rent ? "ให้เช่า" : "ขาย"} ${at}`, `${tt}ใน${at} จ.${pt} ที่ ${rent ? "ให้เช่า" : "ขาย"} พร้อมรูปและราคา`, it, 2);
+    const zoneEn = txt(it.p.zone, "en").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (zoneEn && txt(it.p.zone, "th")) add(`${aslug}-${zoneEn}`, `บ้าน${txt(it.p.zone, "th")} ${at}`, `บ้านที่อยู่ ${txt(it.p.zone, "th")} ${at} จ.${pt}`, it, 2);
+  }
+  const adir = path.join(ROOT, "area");
+  fs.mkdirSync(adir, { recursive: true });
+  const hkeep = new Set();
+  for (const h of Object.values(hubs)) {
+    if (h.items.length < h.min) continue;
+    hkeep.add(h.slug + ".html");
+    fs.writeFileSync(path.join(adir, h.slug + ".html"), hubPage(h, h.items));
+    urls.push({ loc: SITE + "/area/" + h.slug + ".html", last: new Date().toISOString().slice(0, 10) });
+  }
+  for (const f of fs.readdirSync(adir)) if (f.endsWith(".html") && !hkeep.has(f)) fs.unlinkSync(path.join(adir, f));
+  // internal links: every house page links to the hubs it belongs to (only hubs that exist)
+  for (const it of items) {
+    const links = (it.hubs || []).filter((s) => hubs[s] && hubs[s].items.length >= hubs[s].min).map((s) => `<a class="btn o" href="/area/${s}.html">${esc(hubs[s].h1)}</a>`);
+    if (!links.length) continue;
+    const fp = path.join(ROOT, housePath(it.p));
+    fs.writeFileSync(fp, fs.readFileSync(fp, "utf8").replace("</main>", `<h2>ดูบ้านที่คล้ายกัน</h2><p>${links.join("")}</p>\n</main>`));
+  }
   const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
     urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.last}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`).join("\n") + `\n</urlset>\n`;
   fs.writeFileSync(path.join(ROOT, "sitemap-houses.xml"), sm);
