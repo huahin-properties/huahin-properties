@@ -4,8 +4,8 @@
 //     Do NOT edit VERSION by hand — run `node tools/bump-version.js` before every push that changes the site.
 //  2) APP LOOK — brand colour for the phone's address/status bar (theme-color) and the "install as an app" manifest, so the site can run full-screen when added to the home screen.
 (function () {
-  var VERSION = "v2026.12.29-30";
-  var BUILD = 148; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
+  var VERSION = "v2026.12.29-31";
+  var BUILD = 149; // running build number, +1 on every bump-version run; admins see it as e.g. "V75" on the new home page
   var SHOW = true;
   var THEME = "#7a1f2b";
   try { window.HH_VERSION = VERSION; window.HH_BUILD = BUILD; } catch (e) {}
@@ -128,6 +128,9 @@
   function adminOnlyBadge() {
     try {
       if (/[?&]nover=1(&|$)/.test(window.location.search)) return;
+      // ปุ่ม "ดูแบบ…" ต้องมีเสมอเมื่ออยู่ในโหมดจำลอง (คนนอก/คนทั่วไป) แม้ยังไม่ได้ล็อกอิน — ไม่งั้นกดดูแบบคนนอกแล้วหาทางกลับไม่ได้
+      // (โหมดนี้ตั้งได้จากปุ่มของแอดมินเท่านั้น คนทั่วไปไม่มีค่านี้จึงไม่เห็นปุ่ม)
+      if (visitorOn()) { addVisitorToggle(); setInterval(function () { if (visitorOn()) addVisitorToggle(); }, 1500); }
       import("./firebase-client.js").then(function (fb) {
         return fb.onAdminAuthReady().then(function () { if (fb.isAdminAuthed()) { if (!visitorOn()) addBadge(); addVisitorToggle(); } });
       }).catch(function () {});
