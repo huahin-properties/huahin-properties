@@ -188,54 +188,35 @@
     </div>
   </div>
 
-  <!-- ===== OWNER-DIRECT RESALE ===== -->
-  <a id="owner"></a>
-  <div style="background:#fbf6ef; padding:42px 20px 44px; border-bottom:4px solid #d9a441;">
-    <div style="max-width:940px; margin:0 auto;">
-      <h2 class="hn-sectitle" style="margin:0 0 12px; text-align:center; font-size:21px; font-weight:600; color:#8a1f2d;">{{ t.s2Title }}</h2>
-      <div style="text-align:center; margin-bottom:22px;"><span style="display:inline-block; background:#fbefd3; border:1px solid #e0b866; color:#6b4a14; border-radius:999px; padding:4px 16px; font-size:12px;">{{ t.s2Pill }}</span></div>
-      <div class="hn-g4" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;">
-        <sc-for list="{{ resales }}" as="r" hint-placeholder-count="4">
-          <a href="Search%20Results.dc.html" class="hn-card" style="display:block; background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(90,20,30,.1);">
-            <div style="position:relative; height:128px; overflow:hidden;"><img src="{{ r.img }}" width="276" height="133" alt="{{ r.alt }}" loading="lazy" decoding="async" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" />
-              <div style="position:absolute; top:8px; left:8px; background:{{ r.badgeBg }}; color:#fff; font-size:9.5px; font-weight:600; padding:3px 8px; border-radius:5px;">{{ r.badge }}</div>
-            </div>
-            <div style="padding:11px 12px 13px;">
-              <h3 style="margin:0 0 7px; font-size:13px; font-weight:600; color:#2a1c1c; line-height:1.35; min-height:36px;">{{ r.title }}</h3>
-              <div style="font-size:13px; font-weight:600; color:#2a1c1c; margin-bottom:7px;">{{ r.price }}</div>
-              <div style="display:flex; gap:12px; font-size:11px; color:#6a5a58;"><span>🛏 {{ r.f1 }}</span><span>{{ r.f2 }}</span></div>
-            </div>
-          </a>
-        </sc-for>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:24px;">
-        <a href="Search%20Results.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:9px 18px; font-size:12.5px; font-weight:500;">{{ t.s2B1 }}</a>
-        <a href="Owner%20Submission.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:9px 18px; font-size:12.5px; font-weight:500;">{{ t.s2B2 }}</a>
+  <!-- ===== LIVE LISTINGS (real approved houses from the system; shown the moment they are approved) ===== -->
+  <sc-for list="{{ liveSections }}" as="sec" hint-placeholder-count="0">
+    <a id="{{ sec.anchor }}"></a>
+    <div style="background:{{ sec.bg }}; padding:40px 20px 36px; border-bottom:4px solid #d9a441;">
+      <div style="max-width:940px; margin:0 auto;">
+        <h2 class="hn-sectitle" style="margin:0 0 22px; text-align:center; font-size:21px; font-weight:600; color:#8a1f2d;">{{ sec.title }}</h2>
+        <div class="hn-g4" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:20px;">
+          <sc-for list="{{ sec.cards }}" as="r" hint-placeholder-count="4">
+            <a href="{{ r.href }}" class="hn-card" style="display:block; background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(90,20,30,.1);">
+              <div style="position:relative; height:128px; overflow:hidden; background:#efe6dc;">
+                <sc-if value="{{ r.hasImg }}"><img src="{{ r.img }}" alt="{{ r.alt }}" loading="lazy" decoding="async" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" /></sc-if>
+                <div style="position:absolute; top:8px; left:8px; background:{{ r.badgeBg }}; color:#fff; font-size:9.5px; font-weight:600; padding:3px 8px; border-radius:5px;">{{ r.badge }}</div>
+              </div>
+              <div style="padding:11px 12px 13px;">
+                <h3 style="margin:0 0 7px; font-size:13px; font-weight:600; color:#2a1c1c; line-height:1.35; min-height:36px;">{{ r.title }}</h3>
+                <div style="font-size:13px; font-weight:600; color:#2a1c1c; margin-bottom:7px;">{{ r.price }}</div>
+                <div style="font-size:11px; color:#6a5a58;">{{ r.meta }}</div>
+              </div>
+            </a>
+          </sc-for>
+        </div>
       </div>
     </div>
-  </div>
-
-  <!-- ===== LAND ===== -->
-  <a id="land"></a>
-  <div style="background:#fff; padding:44px 20px 50px;">
-    <div style="max-width:940px; margin:0 auto;">
-      <h2 class="hn-sectitle" style="margin:0 0 24px; text-align:center; font-size:21px; font-weight:600; color:#8a1f2d;">{{ t.s3Title }}</h2>
-      <div class="hn-g3" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;">
-        <sc-for list="{{ lands }}" as="l" hint-placeholder-count="3">
-          <a href="Search%20Results.dc.html" class="hn-card" style="display:flex; background:#fff; border:1px solid #eadfd5; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(90,20,30,.08);">
-            <div style="width:36%; flex-shrink:0; position:relative; min-height:116px; overflow:hidden;"><img src="{{ l.img }}" width="140" height="142" alt="{{ l.alt }}" loading="lazy" decoding="async" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover;" /></div>
-            <div style="padding:12px 12px 12px 14px; flex:1; min-width:0;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-                <div style="font-size:14px; font-weight:600; color:#2a1c1c;">{{ l.size }}</div>
-                <div style="background:#f2c86a; color:#5b3d0b; font-size:10px; font-weight:600; padding:2px 8px; border-radius:999px;">{{ t.deed }}</div>
-              </div>
-              <div style="font-size:14.5px; font-weight:600; color:#2a1c1c; margin-bottom:6px;">{{ l.price }}</div>
-              <div style="font-size:11.5px; color:#6a5a58; margin-bottom:3px;">👤 {{ t.landOwner }}</div>
-              <div style="font-size:11.5px; color:#6a5a58;">📍 {{ l.loc }}</div>
-            </div>
-          </a>
-        </sc-for>
-      </div>
+  </sc-for>
+  <a id="owner"></a><a id="land"></a>
+  <div style="background:#fbf6ef; padding:26px 20px 30px; border-bottom:4px solid #d9a441;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
+      <a href="Search%20Results.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:9px 18px; font-size:12.5px; font-weight:500;">{{ t.s2B1 }}</a>
+      <a href="Owner%20Submission.dc.html" class="hn-btn" style="background:#7a1c29; color:#fff; border-radius:7px; padding:9px 18px; font-size:12.5px; font-weight:500;">{{ t.s2B2 }}</a>
     </div>
   </div>
 
@@ -280,10 +261,8 @@
         <div style="font-size:12.5px; line-height:1.55;">
           <div style="font-size:14px; font-weight:600; margin-bottom:10px;">{{ t.footContact }}</div>
           <div style="display:flex; flex-direction:column; gap:8px; color:#f3e3dc;">
-            <div>📞 {{ t.footLine1 }}</div>
             <div>💬 LINE: @huahin.properties</div>
             <div>✉️ {{ t.footEmail }} info@huahin.properties.com</div>
-            <div>👥 {{ t.footFb }}</div>
           </div>
         </div>
       </div>
@@ -341,7 +320,7 @@ const D = {
   navSub4: ["", "", "", "", "", "", "", ""],
   navSub5: ["", "", "", "", "", "", "", ""],
   navSub0: ["", "", "", "", "", "", "", ""],
-  lineBtn: ["LINE: @huahin.properties | โทร 08x-xxx-xxxx", "LINE: @huahin.properties | Tel 08x-xxx-xxxx", "LINE: @huahin.properties | Тел. 08x-xxx-xxxx", "LINE: @huahin.properties | 电话 08x-xxx-xxxx", "LINE: @huahin.properties | Tel. 08x-xxx-xxxx", "LINE: @huahin.properties | Tlf. 08x-xxx-xxxx", "LINE : @huahin.properties | Tél. 08x-xxx-xxxx", "LINE: @huahin.properties | Tel. 08x-xxx-xxxx"],
+  lineBtn: ["LINE: @huahin.properties", "LINE: @huahin.properties", "LINE: @huahin.properties", "LINE: @huahin.properties", "LINE: @huahin.properties", "LINE: @huahin.properties", "LINE : @huahin.properties", "LINE: @huahin.properties"],
   heroSub1: ["ศูนย์รวมข้อมูลโครงการบริหารงานขายอย่างเป็นทางการ & บ้านเจ้าของฝากขายโดยตรง", "Official project sales management & trusted owner-direct homes", "Официальные продажи проектов и надёжные дома напрямую от владельцев", "官方项目销售管理中心 & 业主直售房源", "Offizielle Projektverkäufe & vertrauenswürdige Häuser direkt vom Eigentümer", "Offisielt prosjektsalg og pålitelige boliger direkte fra eier", "Ventes officielles de projets et maisons de confiance en direct propriétaire", "Vendite ufficiali di progetti e case affidabili direttamente dal proprietario"],
   heroSub2: ["ครอบคลุมพื้นที่หัวหิน ปราณบุรี และชะอำ", "Official Project Sales Management & Trusted Owner-Direct Listings in Hua Hin", "Hua Hin: проекты и объекты от владельцев", "华欣官方项目销售与可信业主直售房源", "Hua Hin: Projekte & Direktangebote von Eigentümern", "Hua Hin: prosjekter og direkte eierannonser", "Hua Hin : projets officiels et annonces directes", "Hua Hin: progetti ufficiali e annunci diretti"],
   searchPh: ["พิมพ์สอบถาม AI หรือค้นหาบ้านที่คุณต้องการ (เช่น พูลวิลล่า หัวหิน 88, แปลง M36, ที่ดินเปล่า)...", "Ask our AI or search for the home you want (e.g. pool villa Hua Hin 88, plot M36, land)...", "Спросите ИИ или найдите дом (например: вилла с бассейном, Хуа Хин 88, участок M36)...", "向 AI 提问或搜索您想要的房子（例如：泳池别墅 华欣88、M36 地块、土地）...", "Fragen Sie die KI oder suchen Sie Ihr Haus (z. B. Poolvilla Hua Hin 88, Parzelle M36, Land)...", "Spør AI eller søk etter boligen du vil ha (f.eks. poolvilla Hua Hin 88, tomt M36)...", "Demandez à l'IA ou cherchez votre maison (ex. villa avec piscine Hua Hin 88, lot M36, terrain)...", "Chiedi all'IA o cerca la casa che desideri (es. villa con piscina Hua Hin 88, lotto M36, terreno)..."],
@@ -420,7 +399,7 @@ const D = {
   accGoAdmin: ["เข้าหลังบ้าน", "Open back office", "В админ-панель", "进入后台", "Zum Backoffice", "Åpne administrasjon", "Ouvrir le back-office", "Apri il back office"],
   accGoMember: ["ไปแดชบอร์ดของฉัน", "Go to my dashboard", "Мой кабинет", "进入我的面板", "Zu meinem Dashboard", "Gå til mitt dashbord", "Mon tableau de bord", "Vai alla mia dashboard"],
   accClose: ["ปิด", "Close", "Закрыть", "关闭", "Schließen", "Lukk", "Fermer", "Chiudi"],
-  copy: ["© 2020 huahin.properties สงวนลิขสิทธิ์ ศูนย์บริหารงานขายอย่างเป็นทางการและเครือข่ายบ้านเจ้าของขายเอง", "© 2020 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2020 huahin.properties. Все права защищены.", "© 2020 huahin.properties. 版权所有。", "© 2020 huahin.properties. Alle Rechte vorbehalten.", "© 2020 huahin.properties. Alle rettigheter forbeholdt.", "© 2020 huahin.properties. Tous droits réservés.", "© 2020 huahin.properties. Tutti i diritti riservati."],
+  copy: ["© 2026 huahin.properties สงวนลิขสิทธิ์ ศูนย์บริหารงานขายอย่างเป็นทางการและเครือข่ายบ้านเจ้าของขายเอง", "© 2026 huahin.properties. All rights reserved. Official Sales Management & Owner-Direct Network.", "© 2026 huahin.properties. Все права защищены.", "© 2026 huahin.properties. 版权所有。", "© 2026 huahin.properties. Alle Rechte vorbehalten.", "© 2026 huahin.properties. Alle rettigheter forbeholdt.", "© 2026 huahin.properties. Tous droits réservés.", "© 2026 huahin.properties. Tutti i diritti riservati."],
 };
 const FLAGS = {
   th: ["ไทย", "linear-gradient(180deg,#A51931 20%,#F4F5F8 20% 35%,#2D2A4A 35% 65%,#F4F5F8 65% 80%,#A51931 80%)"],
@@ -445,7 +424,7 @@ const LOCS = [
 
 const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 class Component extends DCLogic {
-  state = { hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { var m = localStorage.getItem("hh_visitor_preview"); return m === "1" || m === "member"; } catch (e) { return false; } })() };
+  state = { live: [], liveCovers: {}, hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { var m = localStorage.getItem("hh_visitor_preview"); return m === "1" || m === "member"; } catch (e) { return false; } })() };
 
   async componentDidMount() {
     try { this._seoTitle = document.title; } catch (e) {}
@@ -489,8 +468,58 @@ class Component extends DCLogic {
         if (sc && sc.hero && sc.hero.photoUrl) this.setState({ heroUrl: sc.hero.photoUrl });
         if (sc && sc.homeProjects) this.setState({ projDoc: sc.homeProjects });
       } catch (e) {}
+      try { await this.loadLive(fb); } catch (e) { console.warn("live listings failed:", e); }
     } catch (e) { console.warn("home-new init failed:", e); }
   }
+  // Real listings: every approved/live house in the system appears here the moment it is approved (re-read on every page load).
+  async loadLive(fb) {
+    const all = await fb.fetchCollection("properties");
+    const live = (all || []).filter((p) => {
+      if (!p || !p.id || p.isDraft) return false;
+      if (["sold", "rented", "reserved"].indexOf(p.status) >= 0) return false;
+      if (p.listingStatus) return p.listingStatus === "live";
+      return p.source !== "owner_submission";
+    }).sort((a, b) => (b.approvedAt || b.publishedAt || b.updatedAt || 0) - (a.approvedAt || a.publishedAt || a.updatedAt || 0)).slice(0, 48);
+    const covers = {};
+    await Promise.all(live.map(async (p) => {
+      try { const d = await fb.fetchDocById("propertyPhotos", p.id + "-0"); if (d && d.dataUrl) covers[p.id] = d.dataUrl; } catch (e) {}
+    }));
+    this.setState({ live, liveCovers: covers });
+  }
+
+  liveSections(T, i, th) {
+    const txt = (x) => { if (!x) return ""; if (typeof x === "string") return x; return x.th || x.en || Object.values(x).filter((v) => typeof v === "string")[0] || ""; };
+    const lg = th ? "th" : "en";
+    const money = (n) => { n = Number(n) || 0; if (!n) return th ? "สอบถามราคา" : "Price on request"; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " " + U_MB[i] : "฿" + n.toLocaleString("en-US"); };
+    const areaName = { "hua-hin": th ? "หัวหิน" : "Hua Hin", pranburi: th ? "ปราณบุรี" : "Pranburi", "cha-am": th ? "ชะอำ" : "Cha-am" };
+    const typeName = { villa: th ? "พูลวิลล่า" : "Pool villa", house: th ? "บ้านเดี่ยว" : "House", condo: th ? "คอนโด" : "Condo", land: th ? "ที่ดิน" : "Land", commercial: th ? "เชิงพาณิชย์" : "Commercial" };
+    const cards = (this.state.live || []).map((p) => {
+      const rent = p.status === "rent";
+      const cover = this.state.liveCovers[p.id] || (p.photos && p.photos[0] && (p.photos[0].url || p.photos[0].dataUrl)) || "";
+      const tn = typeName[p.type] || txt(p.type);
+      const title = txt(p.title) || [tn, rent ? (th ? "ให้เช่า" : "for rent") : (th ? "ขาย" : "for sale")].filter(Boolean).join(" ");
+      const area = areaName[p.area] || txt(p.area);
+      const zone = txt(p.zone);
+      const meta = [Number(p.bedrooms) ? "🛏 " + p.bedrooms + (th ? " นอน" : " bed") : "", Number(p.bathrooms) ? p.bathrooms + (th ? " น้ำ" : " bath") : "", [zone, area].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+      return {
+        p, href: "Property%20Details.dc.html?id=" + encodeURIComponent(p.id), img: cover, hasImg: !!cover, alt: title + " — Hua Hin",
+        badge: rent ? (th ? "ให้เช่า" : "For rent") : (th ? "ขาย" : "For sale"), badgeBg: rent ? "#c8902c" : "#7a1c29",
+        title, price: rent ? "฿" + (Number(p.price) || 0).toLocaleString("en-US") + (th ? "/เดือน" : "/mo") : money(p.price), meta,
+      };
+    });
+    const isLand = (c) => c.p.type === "land";
+    const isNew = (c) => !isLand(c) && (c.p.condition === "new" || c.p.condition === "brand_new" || c.p.isNewBuild === true);
+    const defs = [
+      ["new", th ? "บ้านใหม่ (มือ 1)" : "New homes", (c) => isNew(c), "#fff"],
+      ["owner", T.s2Title, (c) => !isLand(c) && !isNew(c), "#fbf6ef"],
+      ["land", T.s3Title, (c) => isLand(c), "#fff"],
+      ["huahin", th ? "บ้านโซนหัวหิน" : "Homes in Hua Hin", (c) => c.p.area === "hua-hin" && !isLand(c), "#fbf6ef"],
+      ["pranburi", th ? "บ้านโซนปราณบุรี" : "Homes in Pranburi", (c) => c.p.area === "pranburi" && !isLand(c), "#fff"],
+      ["chaam", th ? "บ้านโซนชะอำ" : "Homes in Cha-am", (c) => c.p.area === "cha-am" && !isLand(c), "#fbf6ef"],
+    ];
+    return defs.map(([anchor, title, f, bg]) => ({ anchor, title, bg, cards: cards.filter(f).slice(0, 8) })).filter((x) => x.cards.length);
+  }
+
   componentWillUnmount() { window.removeEventListener("langchange", this._onLang); }
 
   // Admin-only: the browser tab title carries the build number, unless "view as visitor" is on.
@@ -552,13 +581,7 @@ class Component extends DCLogic {
     const navHref = ["#top", "#projects", "#owner", "#land", "Agent%20Signup.dc.html", "Contact.dc.html"];
     const navItems = [0, 1, 2, 3, 4, 5].map((n) => ({ href: navHref[n], label: T["nav" + n], sub: T["navSub" + n] ? "(" + T["navSub" + n] + ")" : "", border: n === 0 ? "#d9a441" : "transparent" }));
     const photos = (n) => "url('home-new/" + n + ".jpg') center/cover";
-    const resales = [1, 2, 3, 4].map((n) => ({
-      img: "home-new/resale-" + n + ".jpg", alt: T["r" + n + "Title"] + " — Hua Hin",
-      badge: n === 1 || n === 3 ? T.r1Badge : n === 2 ? T.r2Badge : T.r4Badge,
-      badgeBg: n === 2 || n === 4 ? "#c8902c" : "#7a1c29",
-      title: T["r" + n + "Title"], price: T["r" + n + "Price"], f1: T["r" + n + "F1"], f2: T["r" + n + "F2"],
-    }));
-    const lands = [1, 2, 3].map((n) => ({ img: "home-new/land-" + n + ".jpg", alt: "Land for sale, " + LOCS[n - 1][1] + ", Hua Hin — " + T["landSize" + n] + " (Chanote title)", size: T["landSize" + n], price: LAND_PRICES[n - 1].toFixed(1) + " " + U_MB[i] + " " + T.landPer, loc: LOCS[n - 1][i] }));
+    const liveSections = this.liveSections(T, i, th);
     const agentBoxes = [["👥", "a1", "a1s", "Agent%20Signup.dc.html"], ["🖼", "a2", "a2s", "Agent%20Signup.dc.html"], ["🔄", "a3", "a3s", "Agent%20Signup.dc.html"]].map(([icon, a, s, href]) => ({ icon, title: T[a], sub: T[s], href }));
     const chips = [["chip1", "Search%20Results.dc.html?q=M36"], ["chip2", "Search%20Results.dc.html?q=Pyne"], ["chip3", "#owner"], ["chip4", "#land"]].map(([k, href]) => ({ label: T[k], href }));
     const heroImg = this.state.heroUrl || "home-new/proj-pyne.jpg";
@@ -582,7 +605,7 @@ class Component extends DCLogic {
       accEmailRef: (el) => { this._accEmail = el; }, accPassRef: (el) => { this._accPass = el; },
       onAccKey: (e) => { if (e && e.key === "Enter") this.doLogin(); },
       doLogin: () => this.doLogin(), doLogout: () => this.doLogout(),
-      projects: this.state.hp ? this.state.hp.buildProjects(this.state.projDoc, i) : [], t: T, navItems, resales, lands, agentBoxes, chips,
+      projects: this.state.hp ? this.state.hp.buildProjects(this.state.projDoc, i) : [], t: T, navItems, liveSections, agentBoxes, chips,
       heroBg: "url('" + heroImg + "') center/cover",
       rootClass: this.state.menuOpen ? "hn-menu-open" : "",
       toggleMenu: () => this.setState((s) => ({ menuOpen: !s.menuOpen })),
