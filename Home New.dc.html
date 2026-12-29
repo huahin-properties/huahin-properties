@@ -468,6 +468,7 @@ class Component extends DCLogic {
         if (sc && sc.hero && sc.hero.photoUrl) this.setState({ heroUrl: sc.hero.photoUrl });
         if (sc && sc.homeProjects) this.setState({ projDoc: sc.homeProjects });
       } catch (e) {}
+      try { this._seo = await import("./house-seo.mjs"); } catch (e) { console.warn("house-seo load failed", e); }
       try { await this.loadLive(fb); } catch (e) { console.warn("live listings failed:", e); }
     } catch (e) { console.warn("home-new init failed:", e); }
   }
@@ -488,6 +489,7 @@ class Component extends DCLogic {
   }
 
   liveSections(T, i, th) {
+    const housePath = (this._seo && this._seo.housePath) || ((x) => "Property%20Details.dc.html?id=" + encodeURIComponent(x.id));
     const txt = (x) => { if (!x) return ""; if (typeof x === "string") return x; return x.th || x.en || Object.values(x).filter((v) => typeof v === "string")[0] || ""; };
     const lg = th ? "th" : "en";
     const money = (n) => { n = Number(n) || 0; if (!n) return th ? "สอบถามราคา" : "Price on request"; return n >= 1e6 ? (Math.round(n / 1e5) / 10) + " " + U_MB[i] : "฿" + n.toLocaleString("en-US"); };
@@ -502,7 +504,7 @@ class Component extends DCLogic {
       const zone = txt(p.zone);
       const meta = [Number(p.bedrooms) ? "🛏 " + p.bedrooms + (th ? " นอน" : " bed") : "", Number(p.bathrooms) ? p.bathrooms + (th ? " น้ำ" : " bath") : "", [zone, area].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
       return {
-        p, href: "Property%20Details.dc.html?id=" + encodeURIComponent(p.id), img: cover, hasImg: !!cover, alt: title + " — Hua Hin",
+        p, href: housePath(p), img: cover, hasImg: !!cover, alt: title + " — Hua Hin",
         badge: rent ? (th ? "ให้เช่า" : "For rent") : (th ? "ขาย" : "For sale"), badgeBg: rent ? "#c8902c" : "#7a1c29",
         title, price: rent ? "฿" + (Number(p.price) || 0).toLocaleString("en-US") + (th ? "/เดือน" : "/mo") : money(p.price), meta,
       };

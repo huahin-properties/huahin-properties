@@ -624,6 +624,14 @@ class Component extends DCLogic {
     this._upsertMeta("name", "description", seoDesc);
     if (seoKeywords) this._upsertMeta("name", "keywords", seoKeywords);
     this._upsertLink("canonical", `${window.location.origin}${window.location.pathname}?id=${raw.id}`);
+    // Prefer the clean static SEO page as canonical — but only once it really exists (it is generated a few minutes after approval).
+    if (!this._seoChecked) {
+      this._seoChecked = true;
+      import("./house-seo.mjs").then((m) => {
+        const u = "/" + m.housePath(raw);
+        return fetch(u, { method: "HEAD" }).then((r) => { if (r.ok) { this._upsertLink("canonical", window.location.origin + u); this._upsertMeta("property", "og:url", window.location.origin + u); } });
+      }).catch(() => {});
+    }
     this._upsertMeta("property", "og:title", seoTitle);
     this._upsertMeta("property", "og:description", seoDesc);
     this._upsertMeta("property", "og:image", ogImage);
