@@ -99,9 +99,10 @@
       <div style="display:flex; align-items:center; gap:4px 10px; margin-bottom:6px; flex-wrap:wrap;">
         <div onClick="{{ onOpenInbox }}" style="position:relative; cursor:pointer; font-size:20px;">🔔<sc-if value="{{ hasUnreadLeads }}"><span style="position:absolute; top:-6px; right:-8px; background:oklch(55% 0.2 25); color:white; font-size:10px; font-weight:700; border-radius:100px; padding:1px 5px; min-width:16px; text-align:center;">{{ unreadLeadCount }}</span></sc-if></div>
       <div style="font-family:'Playfair Display',serif; font-size:clamp(14.5px,4vw,18px); color:oklch(20% 0.02 60); white-space:nowrap;">{{ dt.greeting }}{{ listerName }} <sc-if value="{{ showTrialActive }}"><span style="font-size:12px; font-weight:400; color:oklch(45% 0.1 250); vertical-align:middle;">🎁 {{ dt.trialActive }} — {{ trialDaysLeftLabel }}</span></sc-if></div>
-        <div style="font-size:10.5px; color:oklch(45% 0.02 60); min-width:0;">{{ tierShort }}</div>
+        <div style="font-size:10.5px; color:oklch(45% 0.02 60); min-width:0;"><sc-if value="{{ workCodeOnly }}"><b style="color:oklch(40% 0.13 25);">{{ workCodeOnly }}</b> · </sc-if>{{ pkgShort }}</div>
         <sc-if value="{{ showPremiumBadge }}"><div style="background:linear-gradient(135deg, oklch(55% 0.15 75), oklch(45% 0.15 40)); color:white; font-size:9.5px; font-weight:700; padding:2px 8px; border-radius:100px; white-space:nowrap;">⭐ {{ premiumBadgeLabel }}</div></sc-if>
       </div>
+      <sc-if value="{{ rolesShort }}"><div style="font-size:11.5px; color:oklch(40% 0.02 60); margin-bottom:6px;">{{ rolesShort }}</div></sc-if>
 
       <sc-if value="{{ showEdit }}" hint-placeholder-val="{{ false }}">
         <div onClick="{{ onBackToList }}" style="display:inline-flex; align-items:center; gap:8px; background:oklch(40% 0.13 25); color:white; padding:11px 20px; border-radius:100px; font-size:15px; font-weight:700; cursor:pointer; margin-bottom:18px; white-space:nowrap;" style-hover="background:oklch(33% 0.13 25);">← กลับไปหน้ารายการบ้าน</div>
@@ -2907,7 +2908,7 @@ class Component extends DCLogic {
     return {
       loaded: this.state.loaded, signedIn: this.state.signedIn, notSignedIn: this.state.loaded && !this.state.signedIn,
       listerName: (lister.displayName || lister.name) ? " " + (lister.displayName || lister.name) : "", listerEmail: lister.email || "",
-      tierLabel: tierLabelV, tierShort: String(tierLabelV).replace(/^👥 /, "").replace(/^ทีมงาน /, "").replace(/ — ไม่จำกัด/, ""),
+      tierLabel: tierLabelV, pkgShort: (() => { const r = this.state.adminRole; const base = r === "owner" ? "แพ็กเกจ 👑 เจ้าของระบบ" : r === "staff" ? "แพ็กเกจ 🛠 ทีมงาน" : this.isTeamMember() ? "แพ็กเกจ ทีมงาน" : ("แพ็กเกจ " + String(tierLabelV).replace(/ — ไม่จำกัด/, "")); return base; })(), rolesShort: (() => { try { const m = this.teamMe(); if (!m) return ""; return window.HH_TEAM.activeRoles(m, this.state.team.roles).filter((r) => r.work !== false).map((r) => (r.icon ? r.icon + " " : "") + (r.short || r.label)).join("  ·  "); } catch (e) { return ""; } })(), tierShort: String(tierLabelV).replace(/^👥 /, "").replace(/^ทีมงาน /, "").replace(/ — ไม่จำกัด/, ""),
       showPremiumBadge: !!(lister.tier === "level4" || lister.vipTier),
       premiumBadgeLabel: lister.vipTier ? "VIP" : "พรีเมียม",
       isListTab: this.state.dashTab === "list",
