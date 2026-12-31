@@ -20,7 +20,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-  <title>หน้าทำงานของฉัน — huahin.properties</title>
+  <title>ห้องทำงานของฉัน — huahin.properties</title>
   <meta name="robots" content="noindex, nofollow">
   <style>
     body { margin: 0; background: oklch(97% 0.01 80); font-family: 'Work Sans', sans-serif; }
@@ -34,7 +34,7 @@
     <div style="display:flex; align-items:center; gap:9px;">
       <img src="logo.png" style="height:32px; width:32px; border-radius:50%; object-fit:contain;" />
       <span style="font-family:'Playfair Display',serif; font-size:19px; color:white;">huahin . properties</span>
-      <span style="color:oklch(70% 0.02 70); font-size:14px;">| {{ dt.workspaceTitle }}</span>
+      <span style="color:oklch(70% 0.02 70); font-size:14px;">| {{ dt.workspaceTitle }}{{ workCodeSuffix }}</span>
     </div>
     <div style="display:flex; align-items:center; gap:16px;">
       <dc-import name="LanguageSwitcher" lang="{{ lang }}" options="{{ langOptions }}" on-select="{{ onSelectLang }}" compact="{{ true }}" hint-size="70px,36px"></dc-import>
@@ -1210,7 +1210,7 @@ const LD_LANG_OPTIONS = [
   { code: "de", label: "Deutsch" }, { code: "no", label: "Norsk" }, { code: "fr", label: "Français" }, { code: "it", label: "Italiano" },
 ];
 const DASH_I18N = {
-  th: { logout: "ออกจากระบบ", workspaceTitle: "หน้าทำงานของฉัน", greeting: "สวัสดีคุณ", trialActive: "กำลังทดลองใช้ฟรี",
+  th: { logout: "ออกจากระบบ", workspaceTitle: "ห้องทำงานของฉัน", greeting: "สวัสดีคุณ", trialActive: "กำลังทดลองใช้ฟรี",
     tabSettings: "ตั้งค่าระบบ", tabList: "รายการบ้าน", tabCollections: "คอลเลกชัน", tabAppt: "นัดหมาย",
     hintSettings: "เติมข้อมูลตรงนี้ครั้งเดียว ระบบจะดึงไปใช้ซ้ำอัตโนมัติทุกประกาศ — ให้เว็บไซต์และโปรไฟล์ของคุณดูมืออาชีพตั้งแต่วินาทีแรกที่ลูกค้าเห็น",
     hintList: "ไม่ต้องนั่งเขียนเอง — เพิ่มบ้านแล้วปล่อยให้ AI ร่างประกาศขายให้ครบ 8 ภาษาในไม่กี่วินาที พร้อมโพสต์ได้ทันที",
@@ -2910,6 +2910,7 @@ class Component extends DCLogic {
       showProfileChecklist: this.state.signedIn && !!lister.id && this.state.adminRole !== "staff",
       isStaffOnlyAccount: this.state.adminRole === "staff",
       isOwnerAccount: this.state.adminRole === "owner",
+      workCodeSuffix: (() => { try { const m = this.teamMe(); if (m && m.code) return " (" + m.code + ")"; } catch (e) {} return this.state.adminRole === "owner" ? " (HPT-001)" : ""; })(),
       profileCompletePct: this.profileCompleteness(lister, tier2Plus).pct,
       profileMissingText: this.profileCompleteness(lister, tier2Plus).missing.join(" · "),
       agentCodeLabel: this.isTeamMember() ? `รหัสทีมงาน: ${this.teamMe().code}` : (lister.agentCode ? `รหัส Agent: ${lister.agentCode}` : ""),

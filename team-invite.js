@@ -132,7 +132,7 @@
 
   function openAdmin(fb, lang) {
     var s = shell(), box = s.box;
-    var mine = el("a", BTN + " background:#2a211a; color:white; text-decoration:none; display:block; text-align:center; margin-bottom:14px;", "\uD83D\uDC64 เข้าหน้าทำงานของฉัน (ทีมงาน HPT-001)");
+    var mine = el("a", BTN + " background:#2a211a; color:white; text-decoration:none; display:block; text-align:center; margin-bottom:14px;", "\uD83D\uDC64 เข้าห้องทำงานของฉัน (HPT-001)");
     mine.href = "Lister Dashboard.dc.html";
     box.appendChild(mine);
     box.appendChild(el("div", "font-size:18px; font-weight:700; margin-bottom:4px;", "🎟 ลิงก์เชิญสมัครทีมงาน"));

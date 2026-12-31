@@ -10,6 +10,7 @@
 <helmet>
   <script src="./version-badge.js"></script>
   <script src="./team-invite.js"></script>
+  <script src="./team-roles.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
@@ -387,6 +388,7 @@ const D = {
   qAppT: ["ตรวจสอบประกาศ (ตาราง) — ใหม่", "Listing review (table) — new", "Проверка объявлений (таблица)", "房源审核（表格）", "Inserate prüfen (Tabelle)", "Gjennomgang av annonser (tabell)", "Revue des annonces (tableau)", "Revisione annunci (tabella)"],
   qApp: ["อนุมัติประกาศ", "Listing approvals", "Одобрение объявлений", "房源审核", "Inserate freigeben", "Godkjenn annonser", "Validation des annonces", "Approvazione annunci"],
   qTeam: ["ทีมงานของเรา — รหัส ตำแหน่ง และลิงก์เชิญสมัคร", "Our team — codes, roles & invite links", "Наша команда — коды, роли и приглашения", "我们的团队 — 编号、职位与邀请链接", "Unser Team — Codes, Rollen & Einladungen", "Vårt team — koder, roller og invitasjoner", "Notre équipe — codes, rôles et invitations", "Il nostro team — codici, ruoli e inviti"],
+  qWork: ["ห้องทำงานของฉัน", "My workspace", "Моё рабочее место", "我的工作室", "Mein Arbeitsraum", "Mitt arbeidsrom", "Mon espace de travail", "La mia stanza di lavoro"],
   qMineAdm: ["หน้าทำงานของฉัน (HPT-001) — ลงบ้านและประกาศของฉัน", "My workspace (HPT-001) — my listings", "Моё рабочее место (HPT-001) — мои объявления", "我的工作区 (HPT-001) — 我的房源", "Mein Arbeitsbereich (HPT-001) — meine Inserate", "Mitt arbeidsområde (HPT-001) — mine annonser", "Mon espace de travail (HPT-001) — mes annonces", "Il mio spazio di lavoro (HPT-001) — i miei annunci"],
   qMine: ["ประกาศของฉัน", "My listings", "Мои объявления", "我的房源", "Meine Inserate", "Mine annonser", "Mes annonces", "I miei annunci"],
   qBill: ["แพ็กเกจและการชำระเงิน", "Plan & billing", "Тариф и оплата", "套餐与付款", "Tarif & Zahlung", "Abonnement og betaling", "Forfait et facturation", "Piano e pagamenti"],
@@ -439,7 +441,7 @@ const LOCS = [
 
 const freshKey = async () => { try { const r = await fetch("version-badge.js?t=" + Date.now(), { cache: "no-store" }); const m = (await r.text()).match(/var BUILD = (\d+);/); return m ? m[1] : String(Date.now()); } catch (e) { return String(Date.now()); } };
 class Component extends DCLogic {
-  state = { live: [], liveCovers: {}, hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { var m = localStorage.getItem("hh_visitor_preview"); return m === "1" || m === "member"; } catch (e) { return false; } })() };
+  state = { live: [], liveCovers: {}, hp: null, projDoc: null, lang: "th", menuOpen: false, heroUrl: "", langOpen: false, adminVer: "", isAdmin: false, acctEmail: "", acctRole: "", teamCode: "", accOpen: false, accBusy: false, accErr: "", asVisitor: (() => { try { var m = localStorage.getItem("hh_visitor_preview"); return m === "1" || m === "member"; } catch (e) { return false; } })() };
 
   async componentDidMount() {
     try { this._seoTitle = document.title; } catch (e) {}
@@ -453,7 +455,7 @@ class Component extends DCLogic {
       const fb = await import("./firebase-client.js");
       this._fb = fb;
       try { await fb.onAdminAuthReady(); } catch (e) {}
-      try { const u = fb.getCurrentAuthUser(); if (u) this.setState({ acctEmail: u.email || "", acctRole: fb.isAdminAuthed() ? "admin" : "member" }); } catch (e) {}
+      try { const u = fb.getCurrentAuthUser(); if (u) { this.setState({ acctEmail: u.email || "", acctRole: fb.isAdminAuthed() ? "admin" : "member" }); this.loadTeamCode(fb); } } catch (e) {}
       try {
         if (fb.isAdminAuthed()) {
           // short admin-only build label, e.g. "V76" = running build number. Read straight from the live
@@ -569,6 +571,7 @@ class Component extends DCLogic {
       const u = fb.getCurrentAuthUser();
       const admin = fb.isAdminAuthed();
       this.setState({ accBusy: false, acctEmail: (u && u.email) || email, acctRole: admin ? "admin" : "member", isAdmin: admin ? true : this.state.isAdmin });
+      this.loadTeamCode(fb, admin);
       if (admin) { try { localStorage.setItem("hh_site_bypass", "1"); } catch (e) {} }
     } catch (e) {
       this.setState({ accBusy: false, accErr: D.accErr[i] });
@@ -577,8 +580,21 @@ class Component extends DCLogic {
   doLogout() {
     try { this._fb.logoutAdmin(); } catch (e) {}
     try { localStorage.removeItem("hhWelcomeSeenDate"); localStorage.removeItem("hh_site_bypass"); localStorage.removeItem("hh_visitor_preview"); } catch (e) {}
-    this.setState({ acctEmail: "", acctRole: "", accOpen: false });
+    this.setState({ acctEmail: "", acctRole: "", teamCode: "", accOpen: false });
     setTimeout(() => { window.location.reload(); }, 400);
+  }
+
+  // รหัสทีมงานของคนที่ล็อกอิน (เช่น HPT-002) ไว้แสดงในชื่อเมนู "ห้องทำงานของฉัน (HPT-xxx)"
+  async loadTeamCode(fb, adminKnown) {
+    try {
+      for (let i = 0; i < 20 && !window.HH_TEAM; i++) await new Promise((r) => setTimeout(r, 100));
+      if (!window.HH_TEAM || !fb.currentAuthUid) return;
+      const uid = fb.currentAuthUid();
+      const t = await window.HH_TEAM.load(fb);
+      const m = uid ? window.HH_TEAM.memberOf(t.members, uid) : null;
+      const isAdm = adminKnown != null ? adminKnown : fb.isAdminAuthed();
+      this.setState({ teamCode: m ? m.code : (isAdm ? "HPT-001" : "") });
+    } catch (e) {}
   }
 
   async pickLang(l) {
@@ -626,9 +642,9 @@ class Component extends DCLogic {
       accTitle: loggedIn ? T.accAs + ": " + this.state.acctEmail : T.accIn,
       menuAccLabel: loggedIn ? "👤 " + T.accOut : "👤 " + T.accMenuIn,
       quick: (isAdminRole
-        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["🏢", "qProj", "Home%20Projects.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["🏠", "qMineAdm", "Lister%20Dashboard.dc.html"], ["🆔", "qTeam", "Agent%20Approvals.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["🟢", "qAppD", "Approved.dc.html"], ["📋", "qAppT", "Approvals.dc.html"], ["📞", "qLeads", "Leads.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"], ["🧹", "qReset", "Reset%20Test%20Data.dc.html"]]
-        : [["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["💳", "qBill", "Lister%20Billing.dc.html"]]
-      ).map(([icon, k, href]) => ({ icon, label: T[k], href })),
+        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["🏢", "qProj", "Home%20Projects.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["🆔", "qTeam", "Agent%20Approvals.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["🟢", "qAppD", "Approved.dc.html"], ["📋", "qAppT", "Approvals.dc.html"], ["📞", "qLeads", "Leads.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"], ["🧹", "qReset", "Reset%20Test%20Data.dc.html"]]
+        : [["🏠", "qMine", "Lister%20Dashboard.dc.html"]]
+      ).map(([icon, k, href]) => ({ icon, label: k === "qMine" ? T.qWork + (this.state.teamCode ? " (" + this.state.teamCode + ")" : "") : T[k], href })),
       dashHref: isAdminRole ? "Admin%20Dashboard.dc.html" : "Lister%20Dashboard.dc.html",
       dashLabel: isAdminRole ? T.accGoAdmin : T.accGoMember,
       openAcc: () => this.setState({ accOpen: true, accErr: "", menuOpen: false }),
