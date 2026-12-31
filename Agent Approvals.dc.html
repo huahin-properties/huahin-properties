@@ -38,12 +38,15 @@
   </div>
 
   <div style="max-width:1000px; margin:0 auto; padding:clamp(20px,4vw,40px);">
-    <div style="font-family:'Playfair Display',serif; font-size:24px; color:oklch(20% 0.02 60); margin-bottom:6px;">รายชื่อผู้สมัคร Agent / เจ้าของบ้าน</div>
-    <div style="font-size:14px; color:oklch(50% 0.02 60); margin-bottom:24px;">อนุมัติแล้วเขาจะ login เข้าใช้งานได้ทันที — ปฏิเสธจะบล็อกไม่ให้เข้าระบบ</div>
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+      <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(20% 0.02 60);">รายชื่อทีมงาน / ผู้สมัคร</div>
+      <div onClick="{{ onToggleHelp }}" title="คำอธิบาย" style="width:22px; height:22px; border-radius:50%; background:oklch(22% 0.02 60); color:white; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; user-select:none;">i</div>
+    </div>
+    <sc-if value="{{ showHelp }}"><div style="font-size:13.5px; color:oklch(45% 0.02 60); margin-bottom:12px; line-height:1.55;">อนุมัติแล้วเขาจะ login เข้าใช้งานได้ทันที — ปฏิเสธจะบล็อกไม่ให้เข้าระบบ</div></sc-if>
 
     <div style="background:white; border:1px solid oklch(88% 0.02 250); border-radius:10px; padding:16px 18px; margin-bottom:22px;">
-      <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:4px;">👥 ทีมงานของเรา — หน้าที่ (สร้างเพิ่มได้)</div>
-      <div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:12px; line-height:1.55;">ทุกคนสมัครก่อน แล้วคุณติ๊กหน้าที่ให้แต่ละคนด้านล่าง (ได้หลายหน้าที่) · ทุกคนที่เข้าระบบเป็นทีมงานและมีรหัสทันที (HPT-001 คือคุณ) · คุณอนุมัติ "ตำแหน่ง" ให้แต่ละคนทีหลัง ใช้รหัสเดียวทุกตำแหน่ง · คนหนึ่งเป็นได้หลายหน้าที่พร้อมกัน (เจ้าของทรัพย์ ผู้นำทรัพย์ ผู้ปิดการขาย ฯลฯ) · "เจ้าของทรัพย์" ไม่รับส่วนแบ่งและไม่นับเป็นทีมงาน แต่เก็บไว้ในทะเบียนเพื่อให้ติดต่อเจ้าของโดยตรงได้ แม้เอเจนต์ออกจากทีมไปแล้ว</div>
+      <div style="font-size:14px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:8px;">👥 หน้าที่ของทีมงาน</div>
+      <sc-if value="{{ showHelp }}"><div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:12px; line-height:1.55;">ทุกคนสมัครก่อน แล้วคุณติ๊กหน้าที่ให้แต่ละคนด้านล่าง (ได้หลายหน้าที่) · ทุกคนที่เข้าระบบเป็นทีมงานและมีรหัสทันที (HPT-001 คือคุณ) · คุณอนุมัติ "ตำแหน่ง" ให้แต่ละคนทีหลัง ใช้รหัสเดียวทุกตำแหน่ง · คนหนึ่งเป็นได้หลายหน้าที่พร้อมกัน (เจ้าของทรัพย์ ผู้นำทรัพย์ ผู้ปิดการขาย ฯลฯ) · "เจ้าของทรัพย์" ไม่รับส่วนแบ่งและไม่นับเป็นทีมงาน แต่เก็บไว้ในทะเบียนเพื่อให้ติดต่อเจ้าของโดยตรงได้ แม้เอเจนต์ออกจากทีมไปแล้ว</div></sc-if>
       <sc-if value="{{ teamErr }}"><div style="font-size:12.5px; color:oklch(45% 0.17 30); background:oklch(96% 0.03 30); border-radius:6px; padding:8px 10px; margin-bottom:10px;">{{ teamErr }}</div></sc-if>
       <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
         <sc-for list="{{ roleList }}" as="ro" hint-placeholder-count="4">
@@ -138,7 +141,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "", copiedId: "" };
+  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "", copiedId: "", showHelp: false };
 
   async componentDidMount() {
     const fb = await import("./firebase-client.js");
@@ -401,6 +404,7 @@ class Component extends DCLogic {
       roleList, teamErr: this.state.teamErr, newRoleName: this.state.newRoleName, onNewRoleName: (e) => this.setState({ newRoleName: e.target.value }), onAddRole: () => this.addRole(),
       onLogout: () => { this._fb.logoutAdmin(); window.location.href = "Admin Login.dc.html"; },
       countRoleAll, countOwner, countAgent,
+      showHelp: this.state.showHelp, onToggleHelp: () => this.setState({ showHelp: !this.state.showHelp }),
       tagValue: this.state.tagFilter, onTagSel: (e) => this.setState({ tagFilter: e.target.value }),
       roleValue: this.state.roleFilter, onRoleSel: (e) => this.setState({ roleFilter: e.target.value }),
       roleOpts: [{ id: "all", text: "ดูรวม (" + countRoleAll + ")" }, { id: "owner", text: "👤 เจ้าของบ้าน (" + countOwner + ")" }, { id: "agent", text: "🧑‍💼 Agent (" + countAgent + ")" }].map((o) => ({ ...o, sel: this.state.roleFilter === o.id })),
