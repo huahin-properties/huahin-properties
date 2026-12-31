@@ -1155,7 +1155,7 @@ class Component extends DCLogic {
     add("วัตถุประสงค์", g("purpose")); add("รูปแบบการซื้อ", [g("ownership"), g("finance")].filter(Boolean).join(" · "));
     add("ช่วงเวลา", g("timeline")); add("ลูกค้าอยู่", g("residence"));
     const sm = clean(g("aiSummary")); if (sm) { out.push("สรุปล่าสุด:"); sm.split("\n").map((z) => z.trim()).filter(Boolean).forEach((z) => out.push(/^[•\-]/.test(z) ? z : "• " + z)); }
-    const hist = (l.callHistory || []).slice(-3).map((h) => clean(h.text)).filter(Boolean); if (hist.length) { out.push("บันทึกการคุยล่าสุด:"); hist.forEach((z) => out.push("• " + z)); }
+    const hist = (l.callHistory || []).slice(-3).map((h) => clean(String(h.text || "").split(/—\s*ข้อความแชทเดิม/)[0]).replace(/\d{1,2}\/\d{1,2}\/\d{2,4}\s+\d{1,2}:\d{2}[^\n]*/g, "").trim().slice(0, 220)).filter(Boolean); if (hist.length) { out.push("บันทึกการคุยล่าสุด:"); hist.forEach((z) => out.push("• " + z)); }
     return out;
   }
   openSendTeam(l) {
