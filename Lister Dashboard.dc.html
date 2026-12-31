@@ -186,6 +186,13 @@
                     </label>
                     <sc-if value="{{ ps_profilePhotoUrl }}"><div style="{{ psPhotoThumbStyle }}"></div></sc-if>
                   </div>
+                </div>
+
+            <div>
+              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">📝 {{ st.bioSectionLabel }}</div>
+              <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:8px; line-height:1.6;">{{ st.bioHint }}</div>
+              <textarea rows="3" value="{{ ps_bioText }}" onChange="{{ onPsBioText }}" placeholder="ตัวอย่าง: สวัสดีค่ะ ฉันชื่อปิ่ม ตัวแทนอสังหาริมทรัพย์มืออาชีพในหัวหินมา 8 ปี ถนัดพูลวิลล่าและคอนโดโซนเขาเต่า-หัวหินใต้ เคยดูแลลูกค้าต่างชาติมามากกว่า 50 ครอบครัว พร้อมช่วยตั้งแต่หาบ้าน เจรจาราคา ไปจนถึงจดทะเบียนโอนกรรมสิทธิ์ให้ครบจบในที่เดียว" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:10px 12px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>
+            </div>
 
 <sc-if value="{{ showProfileChecklist }}">
         <div style="margin-top:8px;">
@@ -201,7 +208,7 @@
 
             <div style="border:1px solid oklch(86% 0.005 70); border-radius:8px; background:oklch(93% 0.004 70);">
               <div onClick="{{ onToggleAdv }}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 14px; cursor:pointer; user-select:none;">
-                <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">🌐 พื้นที่มินิเว็บไซต์ <span style="font-weight:400; font-size:11.5px; color:oklch(50% 0.01 70);">สำหรับสมาชิกแบบเสียเงิน · ข้อความแนะนำตัว · ภาพปก · สีธีม · โซเชียล · AI</span></div>
+                <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">🌐 พื้นที่มินิเว็บไซต์ <span style="font-weight:400; font-size:11.5px; color:oklch(50% 0.01 70);">สำหรับสมาชิกแบบเสียเงิน · ภาพปก · สีธีม · โซเชียล · AI</span></div>
                 <div style="font-size:12px; color:oklch(45% 0.02 60); white-space:nowrap;">{{ advArrow }}</div>
               </div>
               <sc-if value="{{ showPeekSwitch }}"><div onClick="{{ onTogglePeek }}" style="padding:0 14px 10px; font-size:11.5px; color:oklch(40% 0.13 25); cursor:pointer; text-decoration:underline;">{{ peekLabel }}</div></sc-if>
@@ -210,9 +217,6 @@
               <sc-if value="{{ showAdv }}">
                 <div style="padding:4px 14px 16px; display:flex; flex-direction:column; gap:20px; border-top:1px solid oklch(92% 0.01 70);">
             <div style="display:flex; gap:24px; flex-wrap:wrap-reverse; align-items:flex-start;">
-              <div style="flex:1; min-width:280px; display:flex; flex-direction:column; gap:16px;">
-                </div>
-              </div>
 
               <div style="width:280px; flex-shrink:0;">
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;"><div style="font-size:11px; color:oklch(50% 0.02 60); text-transform:uppercase; letter-spacing:0.03em;">👁️ {{ st.livePreview }}</div><div onClick="{{ onOpenMySite }}" style="border:1px solid oklch(85% 0.02 70); background:white; border-radius:100px; padding:5px 12px; font-size:12px; font-weight:600; color:oklch(35% 0.02 60); cursor:pointer; white-space:nowrap;">🌐 {{ dt.mySite }} ↗</div></div>
@@ -236,11 +240,6 @@
               </div>
             </div>
 
-            <div>
-              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">📝 {{ st.bioSectionLabel }}</div>
-              <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:8px; line-height:1.6;">{{ st.bioHint }}</div>
-              <textarea rows="3" value="{{ ps_bioText }}" onChange="{{ onPsBioText }}" placeholder="ตัวอย่าง: สวัสดีค่ะ ฉันชื่อปิ่ม ตัวแทนอสังหาริมทรัพย์มืออาชีพในหัวหินมา 8 ปี ถนัดพูลวิลล่าและคอนโดโซนเขาเต่า-หัวหินใต้ เคยดูแลลูกค้าต่างชาติมามากกว่า 50 ครอบครัว พร้อมช่วยตั้งแต่หาบ้าน เจรจาราคา ไปจนถึงจดทะเบียนโอนกรรมสิทธิ์ให้ครบจบในที่เดียว" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:10px 12px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>
-            </div>
 
                 <div>
                   <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">{{ st.coverPhotoLabel }}</div>
@@ -3306,6 +3305,7 @@ class Component extends DCLogic {
       showProfileSettings: this.state.showProfileSettings,
       profileSettingsToggleLabel: this.state.showProfileSettings ? dt.hideToggle : dt.editToggle,
       onToggleProfileSettings: () => this.setState((s) => ({ showProfileSettings: !s.showProfileSettings })),
+      ps_profilePhotoUrl: this.state.ps_profilePhotoUrl, ps_coverPhotoUrl: this.state.ps_coverPhotoUrl,
       ps_displayName: this.state.ps_displayName, onPsDisplayName: (e) => this.setState({ ps_displayName: e.target.value }),
       ps_phone: this.state.ps_phone, onPsPhone: (e) => this.setState({ ps_phone: e.target.value }),
       ps_email: this.state.ps_email,
@@ -3329,8 +3329,8 @@ class Component extends DCLogic {
       socialLockNote: !canSocial
         ? (isTrial ? "🔒 " + st.socialLockTrial : "🔒 " + st.socialLockFree)
         : (socialLimit < 4 ? `ใส่ลิงก์ได้ ${socialLimit} ช่องทางตามแพ็กเกจปัจจุบัน — แพ็กเกจ 3 ใส่ได้ครบ 4 ช่องทาง` : ""),
-      psPhotoThumbStyle: { width: "56px", height: "56px", borderRadius: "8px", background: `url('${this.state.ps_profilePhotoUrl}') center/cover`, border: "1px solid oklch(88% 0.01 70)", flexShrink: 0 },
-      psCoverThumbStyle: { width: "90px", height: "56px", borderRadius: "8px", background: `url('${this.state.ps_coverPhotoUrl}') center/cover`, border: "1px solid oklch(88% 0.01 70)", flexShrink: 0 },
+      psPhotoThumbStyle: `width:56px; height:56px; border-radius:8px; background:url("${String(this.state.ps_profilePhotoUrl).replace(/"/g, "%22")}") center/cover; border:1px solid oklch(88% 0.01 70); flex-shrink:0;`,
+      psCoverThumbStyle: `width:90px; height:56px; border-radius:8px; background:url("${String(this.state.ps_coverPhotoUrl).replace(/"/g, "%22")}") center/cover; border:1px solid oklch(88% 0.01 70); flex-shrink:0;`,
       selectedThemeChipStyle: { width: "32px", height: "32px", borderRadius: "8px", background: this.state.ps_themeColor || "transparent", border: this.state.ps_themeColor ? "1px solid oklch(85% 0.01 70)" : "1px dashed oklch(80% 0.01 70)" },
       ps_themeColorHex: this.state.ps_themeColor || "#7A2E22",
       onPsThemeColorPicker: (e) => { if (tier3) this.setState({ ps_themeColor: e.target.value }); },
