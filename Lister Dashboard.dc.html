@@ -52,10 +52,10 @@
   </div>
   <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex; gap:0; border-bottom:1px solid oklch(90% 0.01 70); background:white; padding:0 clamp(8px,3vw,40px);">
-        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetSettingsTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ settingsTabColor }}; border-bottom:2px solid {{ settingsTabColor }}; margin-bottom:-1px; white-space:nowrap;">⚙️ {{ dt.tabSettings }}</div></sc-if>
-        <div onClick="{{ onSetListTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ listTabColor }}; border-bottom:2px solid {{ listTabColor }}; margin-bottom:-1px; white-space:nowrap;">📋 {{ dt.tabList }}</div>
-        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetCollectionsTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ collectionsTabColor }}; border-bottom:2px solid {{ collectionsTabColor }}; margin-bottom:-1px; white-space:nowrap;">📁 {{ dt.tabCollections }}</div></sc-if>
-        <div onClick="{{ onSetApptTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ apptTabColor }}; border-bottom:2px solid {{ apptTabColor }}; margin-bottom:-1px; white-space:nowrap;">📅 {{ dt.tabAppt }}</div>
+        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetTodayTab }}" style="flex:1; min-width:0; text-align:center; padding:11px 2px; font-size:clamp(11px,3.2vw,14px); font-weight:700; cursor:pointer; color:{{ todayTabColor }}; border-bottom:3px solid {{ todayTabColor }}; margin-bottom:-1px; white-space:nowrap;">🏠 วันนี้</div></sc-if>
+        <div onClick="{{ onSetListTab }}" style="flex:1; min-width:0; text-align:center; padding:11px 2px; font-size:clamp(11px,3.2vw,14px); font-weight:700; cursor:pointer; color:{{ listTabColor }}; border-bottom:3px solid {{ listTabColor }}; margin-bottom:-1px; white-space:nowrap;">📋 บ้านของฉัน</div>
+        <div onClick="{{ onSetApptTab }}" style="flex:1; min-width:0; text-align:center; padding:11px 2px; font-size:clamp(11px,3.2vw,14px); font-weight:700; cursor:pointer; color:{{ apptTabColor }}; border-bottom:3px solid {{ apptTabColor }}; margin-bottom:-1px; white-space:nowrap;">📅 นัดหมาย</div>
+        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetSettingsTab }}" style="flex:1; min-width:0; text-align:center; padding:11px 2px; font-size:clamp(11px,3.2vw,14px); font-weight:700; cursor:pointer; color:{{ settingsTabColor }}; border-bottom:3px solid {{ settingsTabColor }}; margin-bottom:-1px; white-space:nowrap;">⚙️ ตั้งค่า</div></sc-if>
       </div>
   </sc-if>
 
@@ -133,6 +133,46 @@
         </div>
       </sc-if>
 
+
+      <sc-if value="{{ isTodayTab }}">
+        <div style="margin:6px 0 14px;">
+          <div style="font-family:'Playfair Display',serif; font-size:clamp(20px,5.6vw,26px); color:oklch(20% 0.02 60);">สวัสดีคุณ{{ listerName }}</div>
+          <div style="font-size:14px; color:oklch(45% 0.02 60); margin-top:2px;">{{ todayLabel }}</div>
+        </div>
+
+        <div onClick="{{ onNewProperty }}" style="background:oklch(40% 0.13 25); color:white; text-align:center; padding:18px 14px; border-radius:14px; font-size:19px; font-weight:700; cursor:pointer; margin-bottom:16px;">➕ เพิ่มบ้านใหม่<div style="font-size:12.5px; font-weight:400; margin-top:3px; opacity:0.9;">ไปเจอบ้านมา ถ่ายรูปแล้วเพิ่มเข้าระบบได้เลย</div></div>
+
+        <div style="background:white; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
+          <div style="font-size:16px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:10px;">📅 นัดวันนี้ ({{ todayApptCount }})</div>
+          <sc-if value="{{ hasNoTodayAppts }}"><div style="font-size:15px; color:oklch(50% 0.02 60); line-height:1.6;">วันนี้ยังไม่มีนัด — ไปหาบ้านเพิ่มได้เลยค่ะ</div></sc-if>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <sc-for list="{{ todayAppts }}" as="a" hint-placeholder-count="0">
+              <div style="border:1px solid oklch(90% 0.01 70); border-radius:10px; padding:12px 14px; background:{{ a.bg }};">
+                <div style="font-size:18px; font-weight:700; color:oklch(25% 0.02 60);">{{ a.timeLabel }} <span style="font-size:14px; font-weight:500; color:oklch(45% 0.02 60);">· {{ a.propertyId }}</span></div>
+                <div style="font-size:15px; color:oklch(35% 0.02 60); margin-top:3px;">{{ a.customerName }}</div>
+                <sc-if value="{{ a.hasNote }}"><div style="font-size:13px; color:oklch(50% 0.02 60); margin-top:2px;">{{ a.note }}</div></sc-if>
+                <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+                  <sc-if value="{{ a.hasPhone }}"><a href="{{ a.telHref }}" style="background:oklch(45% 0.13 145); color:white; padding:10px 18px; border-radius:100px; font-size:15px; font-weight:700; text-decoration:none;">📞 โทร {{ a.customerPhone }}</a></sc-if>
+                  <sc-if value="{{ a.isUpcoming }}"><div onClick="{{ a.onMarkDone }}" style="border:1px solid oklch(80% 0.02 145); color:oklch(40% 0.13 145); padding:10px 18px; border-radius:100px; font-size:15px; font-weight:700; cursor:pointer;">✓ เสร็จแล้ว</div></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{ hasUpcomingAppts }}">
+          <div style="background:white; border-radius:12px; padding:16px 18px; margin-bottom:14px;">
+            <div style="font-size:16px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:10px;">🗓️ ที่กำลังจะมาถึง ({{ upcomingApptCount }})</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <sc-for list="{{ upcomingAppts }}" as="a" hint-placeholder-count="0">
+                <div style="font-size:15px; color:oklch(30% 0.02 60); padding:8px 0; border-top:1px solid oklch(94% 0.01 70);"><b>{{ a.whenLabel }}</b> · {{ a.propertyId }} · {{ a.customerName }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <div onClick="{{ onSetApptTab }}" style="text-align:center; font-size:14px; color:oklch(40% 0.13 25); text-decoration:underline; cursor:pointer; padding:8px;">ดูนัดหมายทั้งหมด →</div>
+      </sc-if>
 
       <sc-if value="{{ isSettingsTab }}">
 
@@ -340,6 +380,7 @@
       </sc-if>
 
       <sc-if value="{{ isCollectionsTab }}">
+        <div onClick="{{ onSetListTab }}" style="font-size:13px; color:oklch(40% 0.13 25); text-decoration:underline; cursor:pointer; margin-bottom:8px;">← กลับบ้านของฉัน</div>
 
       <sc-if value="{{ showList }}">
       <div style="background:white; border-radius:8px; padding:20px 22px; margin-bottom:22px;">
@@ -511,6 +552,7 @@
 
 
       <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetCollectionsTab }}" style="font-size:13px; color:oklch(40% 0.13 25); text-decoration:underline; cursor:pointer; margin-bottom:8px;">📁 คอลเลกชัน (รวมบ้านส่งลิงก์ให้ลูกค้า) →</div></sc-if>
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px;">
           <div style="font-size:13px; font-weight:600; color:oklch(25% 0.02 60); white-space:nowrap;">บ้านของฉัน ({{ propCount }})</div>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -1478,7 +1520,7 @@ const SEO_TAGS = [
 class Component extends DCLogic {
   state = {
     lang: (() => { try { return localStorage.getItem("hh_lang") || localStorage.getItem("hhDashLang") || "th"; } catch (e) { return "th"; } })(),
-    loaded: false, signedIn: false, lister: null, properties: [], view: "list", dashTab: "settings", showDevBar: false,
+    loaded: false, signedIn: false, lister: null, properties: [], view: "list", dashTab: "today", showDevBar: false,
     editingId: null, f_type: "", f_area: "", f_subdistrict: "", f_zone: "", f_status: "sale",
     f_price: "", f_bedrooms: "", f_bathrooms: "", f_poolSize: "", f_parking: "", f_livingArea: "", f_landSize: "", f_mapsLink: "", f_mapDisplay: "area",
     f_titleDeed: "", f_kitchenTypes: [], f_purchaseOptions: [], kitchenMenuOpen: false, purchaseMenuOpen: false, collectionMenuOpen: false,
@@ -2815,6 +2857,12 @@ class Component extends DCLogic {
       onMarkDone: () => this.markApptDone(a.id),
       onDelete: () => this.deleteApptNow(a.id),
     }));
+    const _now = new Date(); const _d0 = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate()).getTime(); const _d1 = _d0 + 86400000; const _d8 = _d0 + 8 * 86400000;
+    const _rawAppts = (this.state.appointments || []).slice().sort((a, b) => (a.when || 0) - (b.when || 0));
+    const _toRow = (a) => { const r = apptRowsAll.find((x) => x.id === a.id) || {}; return { ...r, timeLabel: a.when ? new Date(a.when).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น." : "-", telHref: "tel:" + String(a.customerPhone || "").replace(/[^0-9+]/g, "") }; };
+    const _today = _rawAppts.filter((a) => a.when >= _d0 && a.when < _d1).map(_toRow);
+    const _up = _rawAppts.filter((a) => a.when >= _d1 && a.when < _d8 && a.status !== "done").slice(0, 5).map(_toRow);
+    const todayVals = { todayLabel: _now.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" }), todayAppts: _today, todayApptCount: _today.length, hasNoTodayAppts: _today.length === 0, upcomingAppts: _up, upcomingApptCount: _up.length, hasUpcomingAppts: _up.length > 0 };
     const dt2 = DASH_I18N[this.state.lang] || DASH_I18N.th;
     const tierLabels = { ...dt2.tiers, silver: "🥈 VIP", gold: "🥇 VIP", diamond: "💎 VIP" };
     const lister = this.state.lister || {};
@@ -2930,6 +2978,9 @@ class Component extends DCLogic {
       tierLabel: tierLabelV, pkgShort: (() => { const r = this.state.adminRole; const base = r === "owner" ? "แพ็กเกจ 👑 เจ้าของระบบ" : r === "staff" ? "แพ็กเกจ 🛠 ทีมงาน" : this.isTeamMember() ? "แพ็กเกจ ทีมงาน" : ("แพ็กเกจ " + String(tierLabelV).replace(/ — ไม่จำกัด/, "")); return base; })(), rolesShort: (() => { try { const m = this.teamMe(); if (!m) return ""; return window.HH_TEAM.activeRoles(m, this.state.team.roles).filter((r) => r.work !== false).map((r) => (r.icon ? r.icon + " " : "") + (r.short || r.label)).join("  ·  "); } catch (e) { return ""; } })(), tierShort: String(tierLabelV).replace(/^👥 /, "").replace(/^ทีมงาน /, "").replace(/ — ไม่จำกัด/, ""),
       showPremiumBadge: !!(lister.tier === "level4" || lister.vipTier),
       premiumBadgeLabel: lister.vipTier ? "VIP" : "พรีเมียม",
+      isTodayTab: this.state.dashTab === "today",
+      onSetTodayTab: () => this.setState({ dashTab: "today" }),
+      todayTabColor: this.state.dashTab === "today" ? "oklch(40% 0.13 25)" : "oklch(70% 0.01 70)",
       isListTab: this.state.dashTab === "list",
       isSettingsTab: this.state.dashTab === "settings",
       isCollectionsTab: this.state.dashTab === "collections",
@@ -2943,7 +2994,7 @@ class Component extends DCLogic {
       onSetSettingsTab: () => this.setState({ dashTab: "settings" }),
       onSetCollectionsTab: () => this.setState({ dashTab: "collections" }),
       onSetApptTab: () => this.setState({ dashTab: "appt" }),
-      listTabColor: this.state.dashTab === "list" ? "oklch(40% 0.13 25)" : "oklch(70% 0.01 70)",
+      listTabColor: (this.state.dashTab === "list" || this.state.dashTab === "collections") ? "oklch(40% 0.13 25)" : "oklch(70% 0.01 70)",
       settingsTabColor: this.state.dashTab === "settings" ? "oklch(40% 0.13 25)" : "oklch(70% 0.01 70)",
       collectionsTabColor: this.state.dashTab === "collections" ? "oklch(40% 0.13 25)" : "oklch(70% 0.01 70)",
       apptTabColor: this.state.dashTab === "appt" ? "oklch(40% 0.13 25)" : "oklch(70% 0.01 70)",
@@ -3009,6 +3060,7 @@ class Component extends DCLogic {
       onSaveAppt: () => this.saveAppointmentNow(),
       hasNoAppts: (this.state.appointments || []).length === 0,
       apptRows: apptRowsAll,
+      ...todayVals,
       customerApptRows: apptRowsAll.filter((a) => a.isFromCustomer),
       ownApptRows: apptRowsAll.filter((a) => !a.isFromCustomer),
       customerApptCount: apptRowsAll.filter((a) => a.isFromCustomer).length,
