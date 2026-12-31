@@ -96,6 +96,7 @@
     </sc-if>
 
     <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ isSettingsTab }}">
       <div style="display:flex; align-items:center; gap:4px 10px; margin-bottom:6px; flex-wrap:wrap;">
         <div onClick="{{ onOpenInbox }}" style="position:relative; cursor:pointer; font-size:20px;">🔔<sc-if value="{{ hasUnreadLeads }}"><span style="position:absolute; top:-6px; right:-8px; background:oklch(55% 0.2 25); color:white; font-size:10px; font-weight:700; border-radius:100px; padding:1px 5px; min-width:16px; text-align:center;">{{ unreadLeadCount }}</span></sc-if></div>
       <div style="font-family:'Playfair Display',serif; font-size:clamp(14.5px,4vw,18px); color:oklch(20% 0.02 60); white-space:nowrap;">{{ dt.greeting }}{{ listerName }} <sc-if value="{{ showTrialActive }}"><span style="font-size:12px; font-weight:400; color:oklch(45% 0.1 250); vertical-align:middle;">🎁 {{ dt.trialActive }} — {{ trialDaysLeftLabel }}</span></sc-if></div>
@@ -103,6 +104,7 @@
         <sc-if value="{{ showPremiumBadge }}"><div style="background:linear-gradient(135deg, oklch(55% 0.15 75), oklch(45% 0.15 40)); color:white; font-size:9.5px; font-weight:700; padding:2px 8px; border-radius:100px; white-space:nowrap;">⭐ {{ premiumBadgeLabel }}</div></sc-if>
       </div>
       <sc-if value="{{ rolesShort }}"><div style="font-size:11.5px; color:oklch(40% 0.02 60); margin-bottom:6px;">{{ rolesShort }}</div></sc-if>
+      </sc-if>
 
       <sc-if value="{{ showEdit }}" hint-placeholder-val="{{ false }}">
         <div onClick="{{ onBackToList }}" style="display:inline-flex; align-items:center; gap:8px; background:oklch(40% 0.13 25); color:white; padding:11px 20px; border-radius:100px; font-size:15px; font-weight:700; cursor:pointer; margin-bottom:18px; white-space:nowrap;" style-hover="background:oklch(33% 0.13 25);">← กลับไปหน้ารายการบ้าน</div>
@@ -131,9 +133,6 @@
         </div>
       </sc-if>
 
-      <sc-if value="{{ isListTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintList }}</div></sc-if>
-      <sc-if value="{{ isCollectionsTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintCollections }}</div></sc-if>
-      <sc-if value="{{ isApptTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintAppt }}</div></sc-if>
 
       <sc-if value="{{ isSettingsTab }}">
 
@@ -510,20 +509,11 @@
         <div style="background:oklch(97% 0.02 250); border:1px solid oklch(88% 0.04 250); border-radius:8px; padding:14px 22px; margin-bottom:22px; font-size:12.5px; color:oklch(40% 0.06 60); line-height:1.6;">{{ trialUpsellViewsLabel }}<br/>แพ็กเกจ 1 ใช้งานต่อได้ทุกฟีเจอร์พื้นฐาน แต่ป้ายแนะนำและตำแหน่งหน้าแรกที่คุณใช้อยู่ตอนนี้เป็นสิทธิ์ของแพ็กเกจ 3 เท่านั้น — <a href="Lister Billing.dc.html">ดูแพ็กเกจ</a></div>
       </sc-if>
 
-      <sc-if value="{{ showFirstTimeCta }}">
-        <div style="background:white; border-radius:8px; padding:16px 20px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
-          <div>
-            <div style="font-family:'Playfair Display',serif; font-size:16px; color:oklch(20% 0.02 60);">เริ่มต้นเลย — ลงประกาศแรกของคุณ</div>
-            <div style="font-size:12px; color:oklch(50% 0.02 60);">เพิ่มบ้านแรก แล้วให้ AI ช่วยร่างโพสต์ขายให้อัตโนมัติ</div>
-          </div>
-          <div onClick="{{ onNewProperty }}" style="display:inline-block; background:oklch(22% 0.02 60); color:white; padding:10px 22px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer; white-space:nowrap;">+ เพิ่มบ้านใหม่</div>
-        </div>
-      </sc-if>
 
       <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
-          <div style="font-size:15px; font-weight:600; color:oklch(25% 0.02 60);">บ้านของฉัน ({{ propCount }})</div>
-          <div style="display:flex; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px;">
+          <div style="font-size:13px; font-weight:600; color:oklch(25% 0.02 60); white-space:nowrap;">บ้านของฉัน ({{ propCount }})</div>
+          <div style="display:flex; align-items:center; gap:8px;">
             <div style="display:flex; border:1px solid oklch(88% 0.01 70); border-radius:6px; overflow:hidden;">
               <div onClick="{{ onSetListLayout }}" style="padding:8px 12px; font-size:12px; cursor:pointer; background:{{ listBtnBg }}; color:{{ listBtnColor }};">☰ รายการ</div>
               <div onClick="{{ onSetGridLayout }}" style="padding:8px 12px; font-size:12px; cursor:pointer; background:{{ gridBtnBg }}; color:{{ gridBtnColor }};">⊞ การ์ด</div>
@@ -2985,8 +2975,8 @@ class Component extends DCLogic {
       quotaNearNoteMsg: `ใกล้เต็มโควตาแล้ว (${propCountNow}/${tierLimitNow} รายการ)`,
       upgradeTopBarStyle: "display:inline-block; background:oklch(40% 0.13 25); color:white; padding:9px 18px; border-radius:100px; font-size:clamp(11.5px,3vw,14px); font-weight:700; text-decoration:none; white-space:nowrap;",
       newPropertyBtnStyle: quotaFull
-        ? "background:oklch(90% 0.01 70); color:oklch(55% 0.02 60); padding:9px 18px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;"
-        : "background:oklch(22% 0.02 60); color:white; padding:9px 18px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;",
+        ? "background:oklch(90% 0.01 70); color:oklch(55% 0.02 60); padding:8px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;"
+        : "background:oklch(22% 0.02 60); color:white; padding:8px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap;",
       showTrialActive: !!trial && !trial.ended && !(this.state.adminRole === "owner" || this.state.adminRole === "staff"),
       // ช่วงนี้ยังไม่มีแพ็กเกจ/ระบบจ่ายเงิน — ซ่อนปุ่ม "เลือก Package" ด้านบนไว้ก่อน (หน้า Lister Billing ยังอยู่ ไม่ได้ลบ)
       isTeamAccount: true,
