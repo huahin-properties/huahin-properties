@@ -120,7 +120,7 @@
     s.box.appendChild(el("div", "font-size:19px; font-weight:700; text-align:center; margin-bottom:8px;", t.locked));
     s.box.appendChild(el("div", "font-size:14px; line-height:1.6; text-align:center; color:#5a4a3e; margin-bottom:16px;", t.sub));
     var row = el("div", "display:flex; gap:10px; justify-content:center; flex-wrap:wrap;");
-    var a = el("a", BTN + " background:#7a1f2b; color:white; text-decoration:none; display:inline-block;", t.contact); a.href = "Contact.dc.html";
+    var a = el("a", BTN + " background:#7a1f2b; color:white; text-decoration:none; display:inline-block;", t.contact); a.href = "Contact.dc.html"; a.textContent = "\uD83D\uDCAC " + t.contact;
     var c = el("div", BTN + " background:#eee6dc; color:#2a211a;", t.close); c.onclick = function () { s.back.remove(); };
     row.appendChild(a); row.appendChild(c); s.box.appendChild(row);
   }
@@ -205,7 +205,10 @@
     import("./firebase-client.js").then(function (fb) {
       var ready = fb.onAdminAuthReady ? fb.onAdminAuthReady() : Promise.resolve();
       return Promise.resolve(ready).then(function () { return fb.fetchAdminRole(); }).then(function (role) {
-        if (role === "owner") openAdmin(fb, lang); else openPublic(lang);
+        // โหมด "ดูแบบคนทั่วไป" (ปุ่มลอยของแอดมิน) ต้องเห็นเหมือนคนนอกจริง ๆ
+        var previewing = false;
+        try { var vm = localStorage.getItem("hh_visitor_preview"); previewing = (vm === "1" || vm === "member"); } catch (e) {}
+        if (role === "owner" && !previewing) openAdmin(fb, lang); else openPublic(lang);
       });
     }).catch(function () { openPublic(lang); });
   }
