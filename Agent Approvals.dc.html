@@ -127,6 +127,9 @@
             <sc-if value="{{ r.showReject }}">
               <div onClick="{{ r.onReject }}" style="background:oklch(95% 0.02 30); color:oklch(45% 0.15 30); padding:8px 16px; border-radius:6px; font-size:13px; cursor:pointer; white-space:nowrap;">✕ ปฏิเสธ</div>
             </sc-if>
+            <sc-if value="{{ r.showDelete }}">
+              <div onClick="{{ r.onDelete }}" style="{{ r.delStyle }}">{{ r.delLabel }}</div>
+            </sc-if>
             <sc-if value="{{ r.showReinstate }}">
               <div onClick="{{ r.onReinstate }}" style="background:oklch(93% 0.02 60); color:oklch(35% 0.02 60); padding:8px 16px; border-radius:6px; font-size:13px; cursor:pointer; white-space:nowrap;">↺ คืนสถานะ</div>
             </sc-if>
@@ -143,7 +146,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "" };
+  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "" };
 
   async componentDidMount() {
     const fb = await import("./firebase-client.js");
@@ -278,6 +281,20 @@ class Component extends DCLogic {
     this.mutateRoles((roles) => { if (roles.some((r) => r.label === name)) throw new Error("มีหน้าที่ชื่อนี้อยู่แล้ว"); roles.push({ id: window.HH_TEAM.newRoleId(roles), label: name, short: name, icon: "🏷", canSubmit: false, inSplit: true }); return roles; }).then((ok) => { if (ok) this.setState({ newRoleName: "" }); });
   }
 
+  // ลบรายชื่อผู้สมัคร (เอกสาร listers + แถวในทะเบียนทีมงาน) — ไม่ลบบัญชีล็อกอินของ Firebase
+  async deleteLister(l) {
+    try {
+      const fb = this._fb, T = window.HH_TEAM;
+      const t = await this.freshTeam();
+      const mem = T.memberOf(t.members, l.id);
+      let me = ""; try { me = fb.currentAuthUid() || ""; } catch (e) {}
+      if ((mem && mem.code === "HPT-001") || l.id === me) { this.setState({ delListerId: "", teamErr: "ลบบัญชีของคุณเอง (HPT-001) ไม่ได้" }); return; }
+      await fb.deleteDocById("listers", l.id);
+      if (mem) await T.saveRoster(fb, t.members.filter((m) => m.uid !== l.id));
+      const left = (await T.load(fb));
+      this.setState((s) => ({ listers: s.listers.filter((x) => x.id !== l.id), members: left.members, delListerId: "", teamErr: "" }));
+    } catch (e) { this.setState({ delListerId: "" }); this.teamFail(e); }
+  }
   async setStatus(id, status) {
     this.setState((s) => ({ listers: s.listers.map((l) => (l.id === id ? { ...l, status } : l)) }));
     try { await this._fb.updateDocFields("listers", id, { status }); } catch (e) { console.warn("setStatus failed:", e); }
@@ -315,6 +332,7 @@ class Component extends DCLogic {
       .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
       .map((l) => {
         const st = statusMap[l.status] || statusMap.pending;
+        const isProt = (() => { try { const m = window.HH_TEAM.memberOf(this.state.members || [], l.id); return (m && m.code === "HPT-001") || (this._fb && this._fb.currentAuthUid && this._fb.currentAuthUid() === l.id); } catch (e) { return true; } })();
         return {
           initial: (l.name || "?").trim().charAt(0).toUpperCase(),
           avatarBg: l.role === "agent" ? "oklch(45% 0.1 250)" : "oklch(45% 0.12 25)",
@@ -334,6 +352,10 @@ class Component extends DCLogic {
               chips: roles.map((ro) => { const on = !!(mem && mem.roles.indexOf(ro.id) >= 0); return { text: (on ? "✅ " : "⬜ ") + ro.icon + " " + ro.short, onToggle: () => this.toggleMemberRole(l, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
             };
           })(),
+          showDelete: !isProt,
+          delLabel: this.state.delListerId === l.id ? "ยืนยันลบถาวร? (กดอีกครั้ง)" : "🗑 ลบรายชื่อ",
+          delStyle: "padding:8px 14px; border-radius:6px; font-size:13px; cursor:pointer; white-space:nowrap; border:1px solid oklch(70% 0.1 25); " + (this.state.delListerId === l.id ? "background:oklch(45% 0.18 25); color:white;" : "background:white; color:oklch(45% 0.15 30);"),
+          onDelete: () => { if (this.state.delListerId === l.id) this.deleteLister(l); else this.setState({ delListerId: l.id }); },
           showApprove: l.status === "pending",
           showReject: l.status === "pending",
           showReinstate: l.status === "rejected",
