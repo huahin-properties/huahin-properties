@@ -235,6 +235,9 @@
                 <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">⚙️ ตั้งค่าเพิ่มเติม <span style="font-weight:400; font-size:11.5px; color:oklch(55% 0.02 60);">ภาพปก · สีธีม · ลิงก์โซเชียล · บุคลิก AI</span></div>
                 <div style="font-size:12px; color:oklch(45% 0.02 60); white-space:nowrap;">{{ advArrow }}</div>
               </div>
+              <sc-if value="{{ showPeekSwitch }}"><div onClick="{{ onTogglePeek }}" style="padding:0 14px 10px; font-size:11.5px; color:oklch(40% 0.13 25); cursor:pointer; text-decoration:underline;">{{ peekLabel }}</div></sc-if>
+              <div style="display:none;">
+              </div>
               <sc-if value="{{ showAdv }}">
                 <div style="padding:4px 14px 16px; display:flex; flex-direction:column; gap:20px; border-top:1px solid oklch(92% 0.01 70);">
                 <div>
@@ -2449,6 +2452,7 @@ class Component extends DCLogic {
     if (this.state.ps_newPassword !== this.state.ps_confirmPassword) {
       this.setState({ ps_pwMsg: "รหัสผ่านทั้งสองช่องไม่ตรงกัน" }); return;
     }
+    if (this.state.viewAs) { this.setState({ ps_pwMsg: "🎭 จำลอง: ไม่ได้เปลี่ยนรหัสผ่านจริง (รหัสของเธอเธอต้องตั้งเอง)", ps_newPassword: "", ps_confirmPassword: "" }); return; }
     this.setState({ ps_pwSaving: true, ps_pwMsg: "" });
     try {
       await this._fb.updateAdminPassword(this.state.ps_newPassword);
@@ -2916,7 +2920,7 @@ class Component extends DCLogic {
     const ctaState = propCountNow === 0 ? 1 : (quotaFull ? 4 : (quotaNear ? 3 : 2));
 
     // โซน "ตั้งค่าเพิ่มเติม": เปิดได้เฉพาะแอดมิน (รวมตอนดูและทำแทน) หรือคนที่มีแพ็กเกจจ่ายเงินที่ยังใช้งานอยู่
-    const canOpenAdv = (() => { try { return !!this.state.viewAs || this.state.adminRole === "owner" || this.state.adminRole === "staff" || !!this._fb.hasActivePaidPackage(lister); } catch (e) { return false; } })();
+    const canOpenAdv = (() => { try { return (!!this.state.viewAs && !!this.state.adminPeek) || (!this.state.viewAs && (this.state.adminRole === "owner" || this.state.adminRole === "staff")) || !!this._fb.hasActivePaidPackage(lister); } catch (e) { return false; } })();
     const tierLabelV = (this.state.adminRole === "owner" || this.state.adminRole === "staff") ? (this.state.adminRole === "owner" ? "👑 บัญชีเจ้าของระบบ — ไม่จำกัด" : "🛠 บัญชีทีมงาน — ไม่จำกัด") : this.isTeamMember() ? ("👥 ทีมงาน " + this.teamMe().code + " · " + window.HH_TEAM.activeRoles(this.teamMe(), this.state.team.roles).map((r) => r.short).join(" / ") + " — ไม่จำกัด") : (tierLabels[lister.tier] || tierLabels[lister.vipTier] || (lister.tier ? lister.tier : "ยังไม่ได้เลือกแพ็กเกจ"));
     return {
       loaded: this.state.loaded, signedIn: this.state.signedIn, notSignedIn: this.state.loaded && !this.state.signedIn,
@@ -2944,7 +2948,7 @@ class Component extends DCLogic {
       showProfileChecklist: this.state.signedIn && !!lister.id && this.state.adminRole !== "staff",
       isStaffOnlyAccount: this.state.adminRole === "staff",
       isOwnerAccount: this.state.adminRole === "owner",
-      showPwBox: !this.state.viewAs,
+      showPwBox: true,
       showViewAs: !!this.state.viewAs, viewAsName: this.state.viewAs ? this.state.viewAs.name : "", onExitViewAs: () => { window.location.href = "Agent Approvals.dc.html"; },
       workCodeOnly: (() => { try { const m = this.teamMe(); if (m && m.code) return m.code; } catch (e) {} return this.state.adminRole === "owner" ? "HPT-001" : ""; })(),
       workCodeSuffix: (() => { try { const m = this.teamMe(); if (m && m.code) return " (" + m.code + ")"; } catch (e) {} return this.state.adminRole === "owner" ? " (HPT-001)" : ""; })(),
@@ -3295,6 +3299,7 @@ class Component extends DCLogic {
         : "padding:8px 12px; font-size:13px; color:oklch(35% 0.02 60); cursor:pointer; border-left:1px solid oklch(88% 0.01 70);",
       onShareMySite: () => isTrial ? window.alert("ฟีเจอร์แชร์เว็บไซต์ใช้งานได้ตั้งแต่แพ็กเกจ 1 ขึ้นไป — อัปเกรดแพ็กเกจเพื่อใช้งาน") : this.shareMySite(),
       advArrow: canOpenAdv ? (this.state.advOpen ? "▲ พับ" : "▼ ขยาย") : "🔒 เปิดได้เมื่อมีแพ็กเกจ", showAdv: canOpenAdv && this.state.advOpen,
+      showPeekSwitch: !!this.state.viewAs, peekLabel: this.state.adminPeek ? "🔒 กลับไปมุมมองเหมือนเธอ (ล็อก)" : "🔓 แอดมินแอบดูส่วนนี้ (เธอเองจะไม่เห็น)", onTogglePeek: () => this.setState({ adminPeek: !this.state.adminPeek, advOpen: !this.state.adminPeek }),
       onToggleAdv: () => { if (canOpenAdv) this.setState({ advOpen: !this.state.advOpen }); },
       showProfileSettings: this.state.showProfileSettings,
       profileSettingsToggleLabel: this.state.showProfileSettings ? dt.hideToggle : dt.editToggle,
