@@ -177,6 +177,28 @@
               </sc-if>
             </div>
 
+<sc-if value="{{ showProfileChecklist }}">
+        <div style="">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:10px; flex-wrap:wrap;">
+            <div style="font-size:13px; color:oklch(35% 0.02 60); font-weight:600;">{{ dt.profileCompleteness }} {{ profileCompletePct }}%</div>
+          </div>
+          <div style="background:oklch(93% 0.005 70); border-radius:100px; height:6px; overflow:hidden;">
+            <div style="background:oklch(45% 0.13 25); height:100%; width:{{ profileCompletePct }}%; border-radius:100px;"></div>
+          </div>
+          <sc-if value="{{ profileMissingText }}"><div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-top:6px;">{{ dt.missingPrefix }} {{ profileMissingText }}</div></sc-if>
+        </div>
+      </sc-if>
+
+            <div style="border:1px solid oklch(86% 0.005 70); border-radius:8px; background:oklch(93% 0.004 70);">
+              <div onClick="{{ onToggleAdv }}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 14px; cursor:pointer; user-select:none;">
+                <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">🌐 พื้นที่มินิเว็บไซต์ <span style="font-weight:400; font-size:11.5px; color:oklch(50% 0.01 70);">สำหรับสมาชิกแบบเสียเงิน · รูปโปรไฟล์ · ข้อความแนะนำตัว · ภาพปก · สีธีม · โซเชียล · AI</span></div>
+                <div style="font-size:12px; color:oklch(45% 0.02 60); white-space:nowrap;">{{ advArrow }}</div>
+              </div>
+              <sc-if value="{{ showPeekSwitch }}"><div onClick="{{ onTogglePeek }}" style="padding:0 14px 10px; font-size:11.5px; color:oklch(40% 0.13 25); cursor:pointer; text-decoration:underline;">{{ peekLabel }}</div></sc-if>
+              <div style="display:none;">
+              </div>
+              <sc-if value="{{ showAdv }}">
+                <div style="padding:4px 14px 16px; display:flex; flex-direction:column; gap:20px; border-top:1px solid oklch(92% 0.01 70);">
             <div style="display:flex; gap:24px; flex-wrap:wrap-reverse; align-items:flex-start;">
               <div style="flex:1; min-width:280px; display:flex; flex-direction:column; gap:16px;">
                 <div>
@@ -218,16 +240,7 @@
               <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:8px; line-height:1.6;">{{ st.bioHint }}</div>
               <textarea rows="3" value="{{ ps_bioText }}" onChange="{{ onPsBioText }}" placeholder="ตัวอย่าง: สวัสดีค่ะ ฉันชื่อปิ่ม ตัวแทนอสังหาริมทรัพย์มืออาชีพในหัวหินมา 8 ปี ถนัดพูลวิลล่าและคอนโดโซนเขาเต่า-หัวหินใต้ เคยดูแลลูกค้าต่างชาติมามากกว่า 50 ครอบครัว พร้อมช่วยตั้งแต่หาบ้าน เจรจาราคา ไปจนถึงจดทะเบียนโอนกรรมสิทธิ์ให้ครบจบในที่เดียว" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:10px 12px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>
             </div>
-            <div style="border:1px solid oklch(88% 0.01 70); border-radius:8px; background:oklch(98.5% 0.005 80);">
-              <div onClick="{{ onToggleAdv }}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 14px; cursor:pointer; user-select:none;">
-                <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">⚙️ ตั้งค่าเพิ่มเติม <span style="font-weight:400; font-size:11.5px; color:oklch(55% 0.02 60);">ภาพปก · สีธีม · ลิงก์โซเชียล · บุคลิก AI</span></div>
-                <div style="font-size:12px; color:oklch(45% 0.02 60); white-space:nowrap;">{{ advArrow }}</div>
-              </div>
-              <sc-if value="{{ showPeekSwitch }}"><div onClick="{{ onTogglePeek }}" style="padding:0 14px 10px; font-size:11.5px; color:oklch(40% 0.13 25); cursor:pointer; text-decoration:underline;">{{ peekLabel }}</div></sc-if>
-              <div style="display:none;">
-              </div>
-              <sc-if value="{{ showAdv }}">
-                <div style="padding:4px 14px 16px; display:flex; flex-direction:column; gap:20px; border-top:1px solid oklch(92% 0.01 70);">
+
                 <div>
                   <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">{{ st.coverPhotoLabel }}</div>
                   <div style="display:flex; align-items:center; gap:10px;">
@@ -290,17 +303,6 @@
               <div onClick="{{ onSaveProfileSettings }}" style="display:inline-block; background:oklch(40% 0.13 25); color:white; padding:10px 22px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">{{ ps_saveLabel }}</div>
               <sc-if value="{{ ps_saveMsg }}"><div style="font-size:12px; color:oklch(45% 0.13 145);">{{ ps_saveMsg }}</div></sc-if>
             </div>
-<sc-if value="{{ showProfileChecklist }}">
-        <div style="border-top:1px solid oklch(92% 0.01 70); padding-top:14px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:10px; flex-wrap:wrap;">
-            <div style="font-size:13px; color:oklch(35% 0.02 60); font-weight:600;">{{ dt.profileCompleteness }} {{ profileCompletePct }}%</div>
-          </div>
-          <div style="background:oklch(93% 0.005 70); border-radius:100px; height:6px; overflow:hidden;">
-            <div style="background:oklch(45% 0.13 25); height:100%; width:{{ profileCompletePct }}%; border-radius:100px;"></div>
-          </div>
-          <sc-if value="{{ profileMissingText }}"><div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-top:6px;">{{ dt.missingPrefix }} {{ profileMissingText }}</div></sc-if>
-        </div>
-      </sc-if>
           </div>
         </sc-if>
       </div>
@@ -3297,7 +3299,7 @@ class Component extends DCLogic {
         ? "padding:8px 12px; font-size:13px; color:oklch(70% 0.01 70); cursor:not-allowed; border-left:1px solid oklch(88% 0.01 70);"
         : "padding:8px 12px; font-size:13px; color:oklch(35% 0.02 60); cursor:pointer; border-left:1px solid oklch(88% 0.01 70);",
       onShareMySite: () => isTrial ? window.alert("ฟีเจอร์แชร์เว็บไซต์ใช้งานได้ตั้งแต่แพ็กเกจ 1 ขึ้นไป — อัปเกรดแพ็กเกจเพื่อใช้งาน") : this.shareMySite(),
-      advArrow: canOpenAdv ? (this.state.advOpen ? "▲ พับ" : "▼ ขยาย") : "🔒 เปิดได้เมื่อมีแพ็กเกจ", showAdv: canOpenAdv && this.state.advOpen,
+      advArrow: canOpenAdv ? (this.state.advOpen ? "▲ พับ" : "▼ ขยาย") : "🔒 ยังไม่เปิดให้บริการ", showAdv: canOpenAdv && this.state.advOpen,
       showPeekSwitch: false, peekLabel: this.state.adminPeek ? "🔒 กลับไปมุมมองเหมือนเธอ (ล็อก)" : "🔓 แอดมินแอบดูส่วนนี้ (เธอเองจะไม่เห็น)", onTogglePeek: () => this.setState({ adminPeek: !this.state.adminPeek, advOpen: !this.state.adminPeek }),
       onToggleAdv: () => { if (canOpenAdv) this.setState({ advOpen: !this.state.advOpen }); },
       showProfileSettings: this.state.showProfileSettings,
