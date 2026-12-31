@@ -142,11 +142,10 @@
       <sc-if value="{{ showList }}">
       <div style="background:white; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
         <div style="display:flex; align-items:center; justify-content:space-between;">
-          <div style="font-size:13px; font-weight:600; color:oklch(25% 0.02 60);">{{ dt.sectionSettingsTitle }}</div>
+          <div style="font-size:13px; font-weight:600; color:oklch(25% 0.02 60);">⚙️ ตั้งค่าโปรไฟล์</div>
         </div>
         <sc-if value="{{ showProfileSettings }}">
           <div style="margin-top:18px; display:flex; flex-direction:column; gap:20px;">
-            <div style="font-size:12px; color:oklch(50% 0.02 60); line-height:1.6;">{{ st.sectionDesc }}</div>
 
             <div style="display:flex; align-items:center; gap:16px;">
               <sc-if value="{{ ps_profilePhotoUrl }}"><div style="{{ psAvatarBigStyle }}"></div></sc-if>
@@ -200,7 +199,7 @@
 
             <div style="border:1px solid oklch(86% 0.005 70); border-radius:8px; background:oklch(93% 0.004 70);">
               <div onClick="{{ onToggleAdv }}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 14px; cursor:pointer; user-select:none;">
-                <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">🌐 พื้นที่มินิเว็บไซต์ <span style="font-weight:400; font-size:11.5px; color:oklch(50% 0.01 70);">สำหรับสมาชิกแบบเสียเงิน · ข้อความแนะนำตัว · ภาพปก · สีธีม · โซเชียล · AI</span></div>
+                <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">🌐 พื้นที่มินิเว็บไซต์ <span style="font-weight:400; font-size:11.5px; color:oklch(50% 0.01 70);">สำหรับสมาชิกแบบเสียเงิน · เว็บไซต์ · AI ผู้ช่วย · ข้อความแนะนำตัว · ภาพปก · สีธีม · โซเชียล · AI</span></div>
                 <div style="font-size:12px; color:oklch(45% 0.02 60); white-space:nowrap;">{{ advArrow }}</div>
               </div>
               <sc-if value="{{ showPeekSwitch }}"><div onClick="{{ onTogglePeek }}" style="padding:0 14px 10px; font-size:11.5px; color:oklch(40% 0.13 25); cursor:pointer; text-decoration:underline;">{{ peekLabel }}</div></sc-if>
@@ -208,6 +207,7 @@
               </div>
               <sc-if value="{{ showAdv }}">
                 <div style="padding:4px 14px 16px; display:flex; flex-direction:column; gap:20px; border-top:1px solid oklch(92% 0.01 70);">
+                <div style="font-size:12px; color:oklch(50% 0.02 60); line-height:1.6;">{{ st.sectionDesc }}</div>
             <div>
               <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">📝 {{ st.bioSectionLabel }}</div>
               <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:8px; line-height:1.6;">{{ st.bioHint }}</div>
