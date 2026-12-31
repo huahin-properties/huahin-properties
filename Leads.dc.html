@@ -9,6 +9,7 @@
 <x-dc>
 <helmet>
   <script src="./version-badge.js"></script>
+  <script src="./team-wanted.js"></script>
   <script src="./crm-pipelines.js"></script>
   <script src="./csv-export.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -250,6 +251,24 @@
 
       <div style="font-size:11.5px; color:oklch(45% 0.02 60); margin:2px 2px 6px;">{{ sumLine }}</div>
 
+      <sc-if value="{{ wsOpen }}">
+        <div onClick="{{ wsClose }}" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:90; display:flex; align-items:flex-end; justify-content:center;">
+          <div onClick="{{ wsStop }}" style="background:white; width:100%; max-width:520px; max-height:92vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:16px 16px 22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div style="font-size:16px; font-weight:700; color:oklch(25% 0.02 60);">📣 ส่งให้ทีมงานหาบ้านรายนี้</div><div onClick="{{ wsClose }}" style="font-size:22px; cursor:pointer; padding:0 4px;">✕</div></div>
+            <div style="font-size:12.5px; color:oklch(45% 0.02 60); margin-bottom:10px; line-height:1.5;">ระบบดึงจากข้อมูลลูกค้าให้แล้ว แก้ได้ก่อนส่ง · <b>ไม่ส่งชื่อ เบอร์ อีเมลลูกค้า</b> (ข้อความนี้เป็นสาธารณะ)</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <input value="{{ wsZone }}" onInput="{{ onWsZone }}" placeholder="📍 ทำเล / โซน" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;">
+              <div style="display:flex; gap:8px;"><input value="{{ wsBeds }}" onInput="{{ onWsBeds }}" placeholder="🛏 ห้องนอน" style="flex:1; min-width:0; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px;"><input value="{{ wsBudget }}" onInput="{{ onWsBudget }}" placeholder="💵 งบ" style="flex:1.4; min-width:0; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px;"></div>
+              <textarea value="{{ wsNote }}" onInput="{{ onWsNote }}" rows="3" placeholder="📝 รายละเอียดเพิ่มเติม" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+            <div style="display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;"><sc-for list="{{ wsPriOpts }}" as="o" hint-placeholder-count="0"><div onClick="{{ o.onPick }}" style="padding:9px 14px; border-radius:100px; font-size:14px; font-weight:700; cursor:pointer; border:2px solid {{ o.border }}; background:{{ o.bg }}; color:{{ o.color }};">{{ o.label }}</div></sc-for></div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;"><span style="font-size:14px;">💰 ค่านำทรัพย์ต่อหลัง ถ้าตรงสเปก</span><input type="number" value="{{ wsFee }}" onInput="{{ onWsFee }}" style="width:90px; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:8px 10px; font-size:15px;"><span style="font-size:14px;">บาท</span></div>
+            <div onClick="{{ onWsSend }}" style="background:oklch(40% 0.13 25); color:white; text-align:center; padding:14px; border-radius:12px; font-size:17px; font-weight:700; cursor:pointer;">{{ wsSendLabel }}</div>
+            <sc-if value="{{ wsMsg }}"><div style="font-size:13px; color:oklch(45% 0.17 27); margin-top:8px;">{{ wsMsg }}</div></sc-if>
+          </div>
+        </div>
+      </sc-if>
+
       <sc-if value="{{ hasOpen }}"><div id="lead-detail" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:oklch(22% 0.02 60); color:white; border-radius:8px 8px 0 0; padding:8px 12px; font-size:12.5px; font-weight:700;"><div>👤 รายละเอียด: {{ openName }}</div><div onClick="{{ onCloseOpen }}" style="background:rgba(255,255,255,.18); padding:4px 12px; border-radius:100px; cursor:pointer;">✖ ปิด</div></div></sc-if>
       <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:10px;">
         <sc-for list="{{ cardRows }}" as="r" hint-placeholder-count="1">
@@ -272,6 +291,7 @@
                 <sc-if value="{{ r.hasPref }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">📅 วันที่ขอเข้าชม: {{ r.prefLabel }}</div></sc-if>
                 <sc-if value="{{ r.hasProperty }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">สนใจบ้าน: {{ r.propertyLabel }}</div></sc-if>
                 <div style="font-size:11.5px; color:oklch(60% 0.02 60); margin-top:2px;">เข้ามาเมื่อ {{ r.dateLabel }}</div>
+                <div style="margin-top:8px;"><div onClick="{{ r.onSendTeam }}" style="display:inline-block; background:oklch(62% 0.17 55); color:white; padding:10px 18px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer;">{{ r.sendTeamLabel }}</div></div>
                 <sc-if value="{{ r.showMatch }}"><div style="margin-top:8px;">
                   <div style="font-size:12px; color:oklch(42% 0.02 60);">ลูกค้าต้องการ: <b>{{ r.wantLine }}</b></div>
                   <div onClick="{{ r.onOpenPop }}" style="display:inline-block; margin-top:6px; background:oklch(40% 0.13 25); color:white; padding:10px 18px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer;">🔗 แมตช์บ้านให้ลูกค้ารายนี้</div>
@@ -509,7 +529,7 @@ const STATUS_MAP = {
 
 class Component extends DCLogic {
   state = {
-    loaded: false, allowed: false, adminRole: null, showDevBar: false,
+    loaded: false, allowed: false, adminRole: null, showDevBar: false, ws: null,
     leads: [], dl: { open: false, set: "leads", scope: "all", type: "buy", from: "", to: "", off: {}, msg: "" }, typeFilter: "all", crmOpenId: "", crmDelId: "", crmMsg: null, filter: "all", openNoteId: "", openChatId: "", srcFilter: "all", drafts: {}, savingId: "",
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
@@ -1120,6 +1140,31 @@ class Component extends DCLogic {
 
   // ---------- popup + results (same flow for both sides) ----------
   leadBudgetNum(l) { const ts = this._ts; if (l.budgetMax > 0) return l.budgetMax; if (!ts) return 0; const a = ts.pullAmounts([l.budget, l.want, l.message].filter(Boolean).join(" ")).list; return a.length ? Math.max(...a) : 0; }
+  // ส่งความต้องการของลูกค้ารายนี้ถึงทีมงาน (ไม่ใส่ชื่อ/เบอร์/อีเมล — siteContent อ่านได้สาธารณะ)
+  openSendTeam(l) {
+    const intent = (this.wantLine(l).split(" · ")[0] || "").replace(/^ไม่ระบุ.*/, "");
+    const budget = l.budgetMax ? ("ไม่เกิน " + (Math.round(l.budgetMax / 1e5) / 10) + " ล้าน") : (l.budget || "");
+    const clean = (v) => String(v || "").replace(/[0-9+\-\s]{8,}/g, "").replace(/\S+@\S+/g, "").trim();
+    const note = [intent && ("ลูกค้า" + intent), l.purpose, l.ownership, l.residence && ("ลูกค้าอยู่ " + l.residence), l.finance, l.features].map(clean).filter(Boolean).join(" · ").slice(0, 380);
+    this.setState({ ws: { id: l.id, zone: String(l.zone || "").trim(), beds: l.beds ? String(l.beds) : "", budget, note, priority: "normal", fee: 800, busy: false, msg: "" } });
+  }
+  async sendTeamNow() {
+    const w = this.state.ws; if (!w || w.busy) return;
+    if (!w.zone && !w.note) { this.setState({ ws: { ...w, msg: "ลูกค้ารายนี้ยังไม่มีโซน/ข้อมูลความต้องการ — แก้ในช่องข้างบนก่อน" } }); return; }
+    this.setState({ ws: { ...w, busy: true, msg: "" } });
+    try {
+      const fb = this._fb, W = window.HH_WANTED;
+      const cur = await W.load(fb);
+      if (!cur.ok) throw new Error("load");
+      const items = cur.items.slice();
+      items.push({ id: "w" + Date.now(), zone: w.zone, ptype: "", beds: w.beds, budget: w.budget, note: w.note, priority: w.priority, fee: Number(w.fee) || 0, at: Date.now(), active: true });
+      await W.save(fb, items);
+      try { await fb.updateDocFields("leads", w.id, { sentToTeamAt: Date.now() }); } catch (e) {}
+      this.setState((s) => ({ ws: null, leads: s.leads.map((x) => x.id === w.id ? { ...x, sentToTeamAt: Date.now() } : x) }));
+      try { window.alert("✅ ส่งถึงทีมงานแล้ว — ทีมงานจะเห็นที่ 🔔 และหน้า \"วันนี้\""); } catch (e) {}
+    } catch (e) { console.warn(e); this.setState({ ws: { ...this.state.ws, busy: false, msg: "ส่งไม่สำเร็จ (ต้องล็อกอินเป็นเจ้าของ) ลองใหม่อีกครั้ง" } }); }
+  }
+
   openPopLead(l) {
     const t = [l.want, l.message, l.purpose, l.budget, l.zone].filter(Boolean).join(" ").replace(/ปล่อยเช่า|ให้เช่า/g, "");
     const intent = /เช่า|rent/i.test(t) ? "rent" : (/ซื้อ|ลงทุน|buy|invest|อยู่เอง/i.test(t) ? "buy" : "any");
@@ -1420,6 +1465,7 @@ class Component extends DCLogic {
         id: l.id,
         showMatch: !!this._ts && pool.length > 0,
         wantLine: this.wantLine(l), onOpenPop: () => this.openPopLead(l),
+        onSendTeam: (e9) => { try { e9.stopPropagation(); } catch (e10) {} this.openSendTeam(l); }, sendTeamLabel: l.sentToTeamAt ? "📣 ส่งให้ทีมงานแล้ว ✓ (ส่งอีกครั้ง)" : "📣 ส่งให้ทีมงานหาบ้านรายนี้",
         ...(() => {
           const mr = this.state.mres; const mine = !!(mr && mr.kind === "lead" && mr.id === l.id);
           const sel = l.shareCodes || []; const seen = {};
@@ -1569,6 +1615,11 @@ class Component extends DCLogic {
       cols: COLS.map((c) => ({ label: c[1] + (this.state.sortKey === c[0] ? (this.state.sortDir > 0 ? " ▲" : " ▼") : ""),
         style: "padding:8px; font-weight:700; font-size:11.5px; background:oklch(92% 0.025 75); color:oklch(30% 0.03 60); border-bottom:2px solid oklch(78% 0.03 70); border-right:1px solid oklch(86% 0.02 75); white-space:nowrap; cursor:pointer;" + (c[0] === "name" ? " position:sticky; left:0; z-index:6;" : ""),
         onClick: () => { if (c[0] === "act" || c[0] === "contact" || c[0] === "match") return; this.setState((s7) => (s7.sortKey === c[0] ? { sortDir: -s7.sortDir } : { sortKey: c[0], sortDir: 1 })); } })),
+      wsOpen: !!this.state.ws, wsClose: () => this.setState({ ws: null }), wsStop: (e) => { try { e.stopPropagation(); } catch (e2) {} },
+      wsZone: (this.state.ws || {}).zone || "", wsBeds: (this.state.ws || {}).beds || "", wsBudget: (this.state.ws || {}).budget || "", wsNote: (this.state.ws || {}).note || "", wsFee: (this.state.ws || {}).fee || "", wsMsg: (this.state.ws || {}).msg || "",
+      onWsZone: (e) => this.setState((s) => ({ ws: { ...s.ws, zone: e.target.value } })), onWsBeds: (e) => this.setState((s) => ({ ws: { ...s.ws, beds: e.target.value } })), onWsBudget: (e) => this.setState((s) => ({ ws: { ...s.ws, budget: e.target.value } })), onWsNote: (e) => this.setState((s) => ({ ws: { ...s.ws, note: e.target.value } })), onWsFee: (e) => this.setState((s) => ({ ws: { ...s.ws, fee: e.target.value } })),
+      wsPriOpts: window.HH_WANTED ? ["normal", "urgent", "critical"].map((id) => { const P = window.HH_WANTED.PRI[id], on = (this.state.ws || {}).priority === id; return { label: P.label, border: P.border, bg: on ? P.border : "white", color: on ? "white" : P.color, onPick: () => this.setState((s) => ({ ws: { ...s.ws, priority: id } })) }; }) : [],
+      onWsSend: () => this.sendTeamNow(), wsSendLabel: (this.state.ws || {}).busy ? "กำลังส่ง…" : "📣 ส่งถึงทีมงาน",
       hasOpen: !!this.state.openId && rows.some((r) => r.id === this.state.openId), openName: (rows.find((r) => r.id === this.state.openId) || {}).name || "", onCloseOpen: () => this.setState({ openId: "" }),
       cardRows: rows.filter((r) => r.id === this.state.openId),
       hasFollowDue: followDueCount > 0, followDueCount, searchRef: this.searchRef, priceHint, hasPriceHint: !!priceHint,
