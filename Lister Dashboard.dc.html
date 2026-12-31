@@ -141,13 +141,24 @@
       <!-- Sprint 01 Phase 4: Website Settings -->
       <sc-if value="{{ showList }}">
       <div style="background:white; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
-        <div onClick="{{ onToggleProfileSettings }}" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
           <div style="font-size:13px; font-weight:600; color:oklch(25% 0.02 60);">{{ dt.sectionSettingsTitle }} <span style="font-weight:400; color:oklch(50% 0.02 60); font-size:11px;">· {{ profileCompletePct }}%</span></div>
-          <div style="font-size:13px; color:oklch(50% 0.02 60);">{{ profileSettingsToggleLabel }}</div>
         </div>
         <sc-if value="{{ showProfileSettings }}">
           <div style="margin-top:18px; display:flex; flex-direction:column; gap:20px;">
             <div style="font-size:12px; color:oklch(50% 0.02 60); line-height:1.6;">{{ st.sectionDesc }}</div>
+
+            <div style="display:flex; align-items:center; gap:16px;">
+              <sc-if value="{{ ps_profilePhotoUrl }}"><div style="{{ psAvatarBigStyle }}"></div></sc-if>
+              <sc-if value="{{ !ps_profilePhotoUrl }}"><div style="width:84px; height:84px; border-radius:50%; background:oklch(93% 0.005 70); display:flex; align-items:center; justify-content:center; font-size:30px; flex-shrink:0;">👤</div></sc-if>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:12px; color:oklch(50% 0.02 60);">{{ st.profilePhotoLabel }}</div>
+                <label style="display:inline-flex; align-items:center; gap:8px; border:1px dashed oklch(80% 0.02 60); border-radius:6px; padding:9px 14px; cursor:pointer; font-size:13px; color:oklch(45% 0.02 60); align-self:flex-start;">
+                  <input type="file" accept="image/*" onChange="{{ onPsProfilePhoto }}" style="display:none;" />
+                  📷 {{ ps_profilePhotoLabel }}
+                </label>
+              </div>
+            </div>
 
             <div>
               <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">{{ st.displayNameLabel }}</div>
@@ -186,17 +197,6 @@
               </div>
               </sc-if>
             </div>
-
-                <div>
-                  <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">{{ st.profilePhotoLabel }}</div>
-                  <div style="display:flex; align-items:center; gap:10px;">
-                    <label style="display:inline-flex; align-items:center; gap:8px; border:1px dashed oklch(80% 0.02 60); border-radius:6px; padding:9px 14px; cursor:pointer; font-size:13px; color:oklch(45% 0.02 60);">
-                      <input type="file" accept="image/*" onChange="{{ onPsProfilePhoto }}" style="display:none;" />
-                      📷 {{ ps_profilePhotoLabel }}
-                    </label>
-                    <sc-if value="{{ ps_profilePhotoUrl }}"><div style="{{ psPhotoThumbStyle }}"></div></sc-if>
-                  </div>
-                </div>
 
             <div>
               <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">📝 {{ st.bioSectionLabel }}</div>
@@ -1511,7 +1511,7 @@ class Component extends DCLogic {
     colName: "", colMsg: "", colEditingId: "", colEditingName: "",
     showDeleteConfirm: false, deleteTargetId: "", deleting: false,
     showBuyerModal: false, buyerTargetId: "", buyer_name: "", buyer_phone: "", buyer_email: "", buyerMsg: "", buyerIsError: false, buyerSaving: false,
-    showProfileSettings: false, advOpen: false, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_lineId: "", ps_whatsapp: "", ps_email: "",
+    showProfileSettings: true, advOpen: false, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_lineId: "", ps_whatsapp: "", ps_email: "",
     ps_newPassword: "", ps_confirmPassword: "", ps_pwSaving: false, ps_pwMsg: "",
     ps_aiPersonaText: "", ps_themeColor: "", ps_bioText: "", ps_saving: false, ps_saveMsg: "",
     ps_fb: "", ps_tiktok: "", ps_youtube: "", ps_instagram: "",
@@ -3340,6 +3340,7 @@ class Component extends DCLogic {
       socialLockNote: !canSocial
         ? (isTrial ? "🔒 " + st.socialLockTrial : "🔒 " + st.socialLockFree)
         : (socialLimit < 4 ? `ใส่ลิงก์ได้ ${socialLimit} ช่องทางตามแพ็กเกจปัจจุบัน — แพ็กเกจ 3 ใส่ได้ครบ 4 ช่องทาง` : ""),
+      psAvatarBigStyle: `width:84px; height:84px; border-radius:50%; background:url("${String(this.state.ps_profilePhotoUrl).replace(/"/g, "%22")}") center/cover; border:3px solid white; box-shadow:0 0 0 1px oklch(85% 0.02 70); flex-shrink:0;`,
       psPhotoThumbStyle: `width:56px; height:56px; border-radius:8px; background:url("${String(this.state.ps_profilePhotoUrl).replace(/"/g, "%22")}") center/cover; border:1px solid oklch(88% 0.01 70); flex-shrink:0;`,
       psCoverThumbStyle: `width:90px; height:56px; border-radius:8px; background:url("${String(this.state.ps_coverPhotoUrl).replace(/"/g, "%22")}") center/cover; border:1px solid oklch(88% 0.01 70); flex-shrink:0;`,
       selectedThemeChipStyle: { width: "32px", height: "32px", borderRadius: "8px", background: this.state.ps_themeColor || "transparent", border: this.state.ps_themeColor ? "1px solid oklch(85% 0.01 70)" : "1px dashed oklch(80% 0.01 70)" },
