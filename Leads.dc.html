@@ -1152,7 +1152,7 @@ class Component extends DCLogic {
     const out = [];
     const add = (label, v) => { v = clean(v); if (v) out.push("• " + label + ": " + v); };
     add("งบยืดหยุ่น", isFinite(bf) && bf > 0 && bf > bm ? ("ขยับได้ไม่เกิน " + bf + " ล้านบาท") : "");
-    add("เงื่อนไขสำคัญ", g("keyNeeds")); add("สเปกบ้าน", [g("want").replace(/^(ซื้อ|เช่า)$/, ""), g("features")].filter(Boolean).join(" · "));
+    add("เงื่อนไขสำคัญ", g("keyNeeds")); { const seen = {}, zn = g("zone").toLowerCase(); const segs = [g("want"), g("features")].join(" · ").split(/\s*[·,]\s*/).map((z) => z.trim()).filter((z) => z && !/^(ซื้อ|เช่า)$/.test(z) && z.toLowerCase() !== zn && /\d/.test(z) === /\d/.test(z)).filter((z) => { const k = z.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; }); add("สเปกบ้าน", segs.join(" · ")); }
     add("วัตถุประสงค์", g("purpose")); add("รูปแบบการซื้อ", [g("ownership"), g("finance")].filter(Boolean).join(" · "));
     add("ช่วงเวลา", g("timeline")); add("ลูกค้าอยู่", g("residence"));
     const sm = clean(g("aiSummary")); if (sm) { out.push("สรุปล่าสุด:"); sm.split("\n").map((z) => z.trim()).filter(Boolean).forEach((z) => out.push(/^[•\-]/.test(z) ? z : "• " + z)); }
