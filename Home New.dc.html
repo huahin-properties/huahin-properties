@@ -9,6 +9,7 @@
 <x-dc>
 <helmet>
   <script src="./version-badge.js"></script>
+  <script src="./team-invite.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
@@ -93,7 +94,7 @@
       </a>
       <div class="hn-navwrap hn-nav" style="flex:1; min-width:0; justify-content:center; gap:16px; align-items:flex-start;">
         <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="6">
-          <a href="{{ n.href }}" style="text-align:center; color:#fff; line-height:1.2; padding:4px 0 6px; border-bottom:2px solid {{ n.border }};">
+          <a href="{{ n.href }}" onClick="{{ n.onClick }}" style="text-align:center; color:#fff; line-height:1.2; padding:4px 0 6px; border-bottom:2px solid {{ n.border }};">
             <div style="font-size:12.5px; font-weight:500; white-space:nowrap;">{{ n.label }}</div>
             <div style="font-size:10px; color:#e7c9bf; font-weight:300;">{{ n.sub }}</div>
           </a>
@@ -255,7 +256,7 @@
         </div>
         <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
           <a href="#land"><div style="font-weight:500;">{{ t.nav3 }}</div><div style="font-size:11px; color:#d9bfb6; font-weight:300;">{{ t.navSub3 }}</div></a>
-          <a href="Agent%20Signup.dc.html"><div style="font-weight:500;">{{ t.nav4 }}</div></a>
+          <a href="#team" onClick="{{ openTeamInvite }}"><div style="font-weight:500;">{{ t.nav4 }}</div></a>
           <a href="Contact.dc.html"><div style="font-weight:500;">{{ t.nav5 }}</div></a>
         </div>
         <div style="font-size:12.5px; line-height:1.55;">
@@ -286,7 +287,7 @@
             <input ref="{{ accPassRef }}" type="password" autocomplete="current-password" onKeyDown="{{ onAccKey }}" placeholder="{{ t.accPass }}" style="border:1px solid #d8cfc8; border-radius:10px; padding:12px 14px; font-family:inherit; font-size:15px; outline:none;" />
             <sc-if value="{{ accErr }}"><div style="color:#b3261e; font-size:13px;">{{ accErr }}</div></sc-if>
             <div class="hn-btn" onClick="{{ doLogin }}" style="background:#7a1c29; color:#fff; border-radius:10px; padding:13px; text-align:center; font-weight:600; font-size:15px;">{{ accBtn }}</div>
-            <a href="Agent%20Signup.dc.html" style="text-align:center; font-size:13.5px; color:#8a1f2d; text-decoration:underline; padding-top:4px;">{{ t.accSignup }}</a>
+            <a href="#team" onClick="{{ openTeamInvite }}" style="text-align:center; font-size:13.5px; color:#8a1f2d; text-decoration:underline; padding-top:4px;">{{ t.accSignup }}</a>
           </div>
         </sc-if>
         <sc-if value="{{ acctIn }}">
@@ -312,7 +313,7 @@ const D = {
   nav1: ["โครงการทางการ", "Official Projects", "Проекты", "官方项目", "Offizielle Projekte", "Offisielle prosjekter", "Projets officiels", "Progetti ufficiali"],
   nav2: ["บ้านมือสองเจ้าของขายเอง", "Owner-Direct Homes", "Дома от владельцев", "业主直售二手房", "Häuser direkt vom Eigentümer", "Bruktboliger direkte fra eier", "Maisons en direct propriétaire", "Case dirette dal proprietario"],
   nav3: ["ที่ดินเปล่า", "Land", "Земля", "土地", "Grundstücke", "Tomter", "Terrains", "Terreni"],
-  nav4: ["ลงทะเบียนเอเจนท์", "Agent Desk", "Агентам", "经纪人专区", "Agenten-Desk", "Meglerdesk", "Espace agents", "Area agenti"],
+  nav4: ["สมัครทีมงาน", "Join our team", "Вступить в команду", "加入团队", "Team beitreten", "Bli med i teamet", "Rejoindre l'équipe", "Unisciti al team"],
   nav5: ["ติดต่อเรา", "Contact", "Контакты", "联系我们", "Kontakt", "Kontakt", "Contact", "Contatti"],
   navSub1: ["", "", "", "", "", "", "", ""],
   navSub2: ["", "", "", "", "", "", "", ""],
@@ -388,7 +389,7 @@ const D = {
   qMine: ["ประกาศของฉัน", "My listings", "Мои объявления", "我的房源", "Meine Inserate", "Mine annonser", "Mes annonces", "I miei annunci"],
   qBill: ["แพ็กเกจและการชำระเงิน", "Plan & billing", "Тариф и оплата", "套餐与付款", "Tarif & Zahlung", "Abonnement og betaling", "Forfait et facturation", "Piano e pagamenti"],
   accOut: ["ออกจากระบบ", "Log out", "Выйти", "退出登录", "Abmelden", "Logg ut", "Se déconnecter", "Esci"],
-  accSignup: ["สมัครสมาชิก", "Sign up", "Регистрация", "注册", "Registrieren", "Registrer deg", "S'inscrire", "Registrati"],
+  accSignup: ["สมัครทีมงาน", "Join our team", "Вступить в команду", "加入团队", "Team beitreten", "Bli med i teamet", "Rejoindre l'équipe", "Unisciti al team"],
   footEmail: ["อีเมล:", "Email:", "Эл. почта:", "邮箱:", "E-Mail:", "E-post:", "E-mail :", "E-mail:"],
   accEmail: ["อีเมล", "Email", "Эл. почта", "邮箱", "E-Mail", "E-post", "E-mail", "Email"],
   accPass: ["รหัสผ่าน", "Password", "Пароль", "密码", "Passwort", "Passord", "Mot de passe", "Password"],
@@ -601,8 +602,9 @@ class Component extends DCLogic {
     const isAdminRole = this.state.acctRole === "admin";
     const roleLabel = isAdminRole ? T.accAdmin : T.accMember;
     const hash = (typeof window !== "undefined" && window.location.hash) || "";
-    const navHref = ["#top", "#projects", "#owner", "#land", "Agent%20Signup.dc.html", "Contact.dc.html"];
-    const navItems = [0, 1, 2, 3, 4, 5].map((n) => ({ href: navHref[n], label: T["nav" + n], sub: T["navSub" + n] ? "(" + T["navSub" + n] + ")" : "", border: n === 0 ? "#d9a441" : "transparent" }));
+    const navHref = ["#top", "#projects", "#owner", "#land", "#team", "Contact.dc.html"];
+    const openTeamInvite = (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ menuOpen: false }); if (window.HH_INVITE) window.HH_INVITE.open(LG[i]); };
+    const navItems = [0, 1, 2, 3, 4, 5].map((n) => ({ href: navHref[n], label: T["nav" + n], sub: T["navSub" + n] ? "(" + T["navSub" + n] + ")" : "", border: n === 0 ? "#d9a441" : "transparent", onClick: n === 4 ? openTeamInvite : () => {} }));
     const photos = (n) => "url('home-new/" + n + ".jpg') center/cover";
     const liveSections = this.liveSections(T, i, th);
     const agentBoxes = [["👥", "a1", "a1s", "Agent%20Signup.dc.html"], ["🖼", "a2", "a2s", "Agent%20Signup.dc.html"], ["🔄", "a3", "a3s", "Agent%20Signup.dc.html"]].map(([icon, a, s, href]) => ({ icon, title: T[a], sub: T[s], href }));
@@ -628,7 +630,7 @@ class Component extends DCLogic {
       accEmailRef: (el) => { this._accEmail = el; }, accPassRef: (el) => { this._accPass = el; },
       onAccKey: (e) => { if (e && e.key === "Enter") this.doLogin(); },
       doLogin: () => this.doLogin(), doLogout: () => this.doLogout(),
-      projects: this.state.hp ? this.state.hp.buildProjects(this.state.projDoc, i) : [], t: T, navItems, liveSections, agentBoxes, chips,
+      openTeamInvite, projects: this.state.hp ? this.state.hp.buildProjects(this.state.projDoc, i) : [], t: T, navItems, liveSections, agentBoxes, chips,
       heroBg: "url('" + heroImg + "') center/cover",
       rootClass: this.state.menuOpen ? "hn-menu-open" : "",
       toggleMenu: () => this.setState((s) => ({ menuOpen: !s.menuOpen })),
