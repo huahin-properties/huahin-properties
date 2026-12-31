@@ -10,6 +10,7 @@
 <helmet>
   <script src="./version-badge.js"></script>
   <script src="./team-roles.js"></script>
+  <script src="./team-invite.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -59,6 +60,11 @@
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <input value="{{ newRoleName }}" onChange="{{ onNewRoleName }}" placeholder="ชื่อหน้าที่ใหม่ เช่น ช่างภาพ" style="flex:1; min-width:180px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 12px; font-size:13px; font-family:inherit;" />
         <div onClick="{{ onAddRole }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">➕ เพิ่มหน้าที่</div>
+      </div>
+      <div style="border-top:1px solid oklch(93% 0.01 70); margin-top:16px; padding-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div onClick="{{ onOpenInvite }}" style="background:oklch(40% 0.13 25); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">🎟 สร้างลิงก์เชิญสมัครทีมงาน (24 ชม. · 1 คน)</div>
+        <sc-if value="{{ ownerNotBound }}"><div onClick="{{ onBindOwner }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">🔗 ผูก HPT-001 กับบัญชีแอดมินที่ล็อกอินอยู่</div></sc-if>
+        <sc-if value="{{ ownerBound }}"><div style="font-size:12.5px; color:oklch(38% 0.1 150);">✅ HPT-001 ผูกกับบัญชีแอดมินนี้แล้ว</div></sc-if>
       </div>
       <div style="border-top:1px solid oklch(93% 0.01 70); margin-top:16px; padding-top:14px;">
         <div style="font-size:13.5px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:4px;">🙋 เพิ่มทีมงานโดยไม่ต้องสมัคร (เช่น ตัวคุณเอง หรือคนที่ไม่ใช้ระบบ)</div>
@@ -166,12 +172,31 @@ class Component extends DCLogic {
       members = T.seedOwner(members, { uid: mine ? mine.id : "m-owner", name: mine ? (mine.name || mine.displayName || "") : "" });
       seedAt = Date.now(); changed = true;
     }
-    if (seedAt) { const next = T.autoAssign(members, listers, seedAt, ownerEmail); if (next.length !== members.length) { members = next; changed = true; } }
+    if (seedAt) { const inv = await window.HH_INVITE.load(this._fb);
+      const next = T.autoAssign(members, listers, seedAt, ownerEmail, inv.invites); if (next.length !== members.length) { members = next; changed = true; } }
     this.setState({ roles: t.roles, members, seedAt, teamErr: "", teamLoaded: true });
     if (changed) {
       try { await T.saveRoster(this._fb, members, seedAt); }
       catch (e) { this.teamFail(e); }
     }
+  }
+
+  // ผูก HPT-001 กับบัญชีแอดมินที่ล็อกอินอยู่ → บัญชีเดียวเป็นทั้งแอดมินและทีมงาน HPT-001
+  async bindOwner() {
+    try {
+      const T = window.HH_TEAM, t = await this.freshTeam();
+      const uid = this._fb.currentAuthUid();
+      if (!uid) { this.setState({ teamErr: "ยังไม่ได้ล็อกอิน — ล็อกอินแอดมินใหม่อีกครั้ง" }); return; }
+      const me = t.members.find((m) => m.code === "HPT-001");
+      if (!me) { this.setState({ teamErr: "ยังไม่พบ HPT-001 — รีเฟรชหน้านี้ก่อน" }); return; }
+      if (t.members.some((m) => m.uid === uid && m.code !== "HPT-001")) { this.setState({ teamErr: "บัญชีนี้ผูกกับรหัสอื่นอยู่แล้ว" }); return; }
+      const email = this._fb.currentAuthEmail();
+      const old = await this._fb.fetchDocById("listers", uid);
+      if (!old) await this._fb.setDoc("listers", uid, { name: me.name || "", role: "lister", phone: "", email, status: "approved", createdAt: Date.now() });
+      const next = t.members.map((m) => (m.code === "HPT-001" ? Object.assign({}, m, { uid, roles: m.roles.slice() }) : m));
+      await T.saveRoster(this._fb, next);
+      this.setState({ roles: t.roles, members: next, teamErr: "" });
+    } catch (e) { this.teamFail(e); }
   }
 
   async giveCode(lister) {
@@ -340,6 +365,9 @@ class Component extends DCLogic {
     const tagPills = [{ id: "all", text: "ทุกคน (" + everyoneN + ")" }, ...rolesAll.map((ro) => ({ id: ro.id, text: ro.icon + " " + ro.short + " (" + cntTag(ro.id) + ")" })), { id: "none", text: "ยังไม่มีหน้าที่ (" + cntTag("none") + ")" }]
       .map((x) => ({ text: x.text, style: pillS(this.state.tagFilter === x.id), onClick: () => this.setState({ tagFilter: x.id }) }));
     return {
+      onBindOwner: () => this.bindOwner(), onOpenInvite: () => window.HH_INVITE && window.HH_INVITE.open("th"),
+      ownerBound: !!(this.state.members || []).find((m) => m.code === "HPT-001" && String(m.uid).indexOf("m-") !== 0),
+      ownerNotBound: !(this.state.members || []).find((m) => m.code === "HPT-001" && String(m.uid).indexOf("m-") !== 0),
       tagPills, manualRows, newManualName: this.state.newManualName, onNewManualName: (e) => this.setState({ newManualName: e.target.value }), onAddManual: () => this.addManual(),
       roleList, teamErr: this.state.teamErr, newRoleName: this.state.newRoleName, onNewRoleName: (e) => this.setState({ newRoleName: e.target.value }), onAddRole: () => this.addRole(),
       onLogout: () => { this._fb.logoutAdmin(); window.location.href = "Admin Login.dc.html"; },

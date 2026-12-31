@@ -10,6 +10,7 @@
 <x-dc>
 <helmet>
   <script src="./version-badge.js"></script>
+  <script src="./team-invite.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -152,7 +153,7 @@
           <div onClick="{{ onLogout }}" style="font-size:13px; font-weight:600; color:oklch(45% 0.15 25); cursor:pointer; white-space:nowrap;">ออกจากระบบ</div>
         </sc-if>
         <sc-if value="{{ showSignupBtn }}" hint-placeholder-val="{{ true }}">
-          <a href="Agent Signup.dc.html" title="{{ t.signup_free }}" style="font-size:13px; font-weight:600; text-decoration:none; color:white; background:oklch(62% 0.19 45); padding:6px 12px; border-radius:100px; white-space:nowrap;">{{ t.signup_free }}</a>
+          <a onClick="{{ onTeamInvite }}" title="{{ t.team_signup }}" style="cursor:pointer; font-size:13px; font-weight:600; text-decoration:none; color:white; background:oklch(62% 0.19 45); padding:6px 12px; border-radius:100px; white-space:nowrap;">{{ t.team_signup }}</a>
         </sc-if>
         <a href="Admin Login.dc.html" style="font-size:13px; color:oklch(40% 0.02 60); text-decoration:none;">{{ t.nav_admin }}</a>
       </div>
@@ -183,7 +184,7 @@
         <a href="Contact.dc.html" style="text-decoration:none; color:inherit;">{{ t.nav_contact }}</a>
         <div onClick="{{ onShareFromMenu }}" style="color:oklch(50% 0.02 60); font-size:15px; font-family:'Work Sans',sans-serif; cursor:pointer;">🔗 {{ t.share_site }}</div>
         <a href="{{ personHref }}" style="text-decoration:none; color:oklch(50% 0.02 60); font-size:15px; font-family:'Work Sans',sans-serif;">👤 {{ t.login_signup }}</a>
-        <a href="Agent Signup.dc.html" style="text-decoration:none; color:white; background:oklch(62% 0.19 45); padding:8px 16px; border-radius:100px; font-size:14px; font-weight:600; font-family:'Work Sans',sans-serif;">Sign up Free</a>
+        <a onClick="{{ onTeamInvite }}" style="cursor:pointer; text-decoration:none; color:white; background:oklch(62% 0.19 45); padding:8px 16px; border-radius:100px; font-size:14px; font-weight:600; font-family:'Work Sans',sans-serif;">{{ t.team_signup }}</a>
         <a href="Admin Login.dc.html" style="text-decoration:none; color:oklch(50% 0.02 60); font-size:15px; font-family:'Work Sans',sans-serif;">{{ t.nav_admin }}</a>
       </div>
     </div>
@@ -271,7 +272,7 @@
     <a href="{{ rentHref }}" style="flex:1; text-align:center; border:1.5px solid oklch(60% 0.02 60); color:oklch(25% 0.02 60); padding:8px 2px; border-radius:8px; font-size:{{ ctaFontSize }}; text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ t.cta_rent }}</a>
     <a href="Owner Submission.dc.html" style="flex:1; text-align:center; background:oklch(40% 0.13 25); border:1.5px solid oklch(40% 0.13 25); color:white; padding:8px 2px; border-radius:8px; font-size:{{ ctaFontSize }}; text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ t.cta_list }}</a>
     <a href="Contact.dc.html" style="flex:1; text-align:center; border:1.5px solid oklch(60% 0.02 60); color:oklch(25% 0.02 60); padding:8px 2px; border-radius:8px; font-size:{{ ctaFontSize }}; text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ t.cta_contact }}</a>
-    <a href="Agent Signup.dc.html" style="flex:1; text-align:center; background:oklch(62% 0.19 45); color:white; padding:8px 2px; border-radius:8px; font-size:{{ ctaFontSize }}; text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;">{{ t.signup_free }}</a>
+    <a onClick="{{ onTeamInvite }}" style="cursor:pointer; flex:1; text-align:center; background:oklch(62% 0.19 45); color:white; padding:8px 2px; border-radius:8px; font-size:{{ ctaFontSize }}; text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600;">{{ t.team_signup }}</a>
   </div>
 
   <!-- ============ QUICK DISCOVERY CATEGORIES ============ -->
@@ -506,7 +507,7 @@
     <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
       <a href="{{ buyHref }}" style="text-decoration:none; border:1.5px solid oklch(80% 0.02 70 / 0.6); color:oklch(97% 0.01 80); padding:11px 22px; border-radius:100px; font-size:14px;">{{ t.cta_find }}</a>
       <a href="Owner Submission.dc.html" style="text-decoration:none; background:oklch(97% 0.01 80); color:oklch(24% 0.06 30); padding:11px 22px; border-radius:100px; font-size:14px; font-weight:600;">{{ t.cta_list }}</a>
-      <a href="Agent Signup.dc.html" style="text-decoration:none; border:1.5px solid oklch(80% 0.02 70 / 0.6); color:oklch(97% 0.01 80); padding:11px 22px; border-radius:100px; font-size:14px;">{{ t.signup_free }}</a>
+      <a onClick="{{ onTeamInvite }}" style="cursor:pointer; text-decoration:none; border:1.5px solid oklch(80% 0.02 70 / 0.6); color:oklch(97% 0.01 80); padding:11px 22px; border-radius:100px; font-size:14px;">{{ t.team_signup }}</a>
     </div>
   </div>
 
@@ -1059,7 +1060,7 @@ class Component extends DCLogic {
     const sc = this.state.siteContent || {};
     const homeStrings = {
       en: { my_favorites_title: "My Favorites", my_favorites_view: "View saved properties", collections_title: "Curated Collections", collections_sub: "Handpicked selections for every kind of buyer",
-        quick_actions_title: "Get Started", signup_free: "Sign up Free",
+        quick_actions_title: "Get Started", signup_free: "Sign up Free", team_signup: "Join our team",
         projects_title: "Featured Projects", projects_sub: "New developments and off-plan projects across Hua Hin", projects_empty: "No active project launches right now — check back soon, or ask our team about upcoming developments.",
         map_title: "Explore on the Map", map_desc: "See where every listing sits relative to the beach, town centre and key landmarks. Full interactive map view is coming soon — for now, browse all listings with area filters.", map_cta: "Browse Listings", map_placeholder: "Interactive map — coming soon",
         news_title: "News & Updates", news_sub: "Local market insights and platform updates", news_empty: "No news posted yet — this section will feature Hua Hin market updates and platform announcements.",
@@ -1069,7 +1070,7 @@ class Component extends DCLogic {
         talk_admin_title: "Admin Support", talk_admin_desc: "Ask our team about your account, package, listings, or how to use the platform", talk_admin_who: "You're talking to: huahin.properties team",
         contact_us_title: "Talk to Us", contact_us_sub: "Reach our team directly through any channel below", contact_us_form: "Contact Form", ai_chat_title: "AI Property Assistant", ai_chat_desc: "Ask in your own words — search, compare, or get answers instantly.", admin_chat_title: "Chat with our Team", admin_chat_desc: "Talk to huahin.properties directly for support or general questions.", member_chat_hint: "Viewing a specific listing? You can message that property's agent directly from its details page." },
       th: {
-        quick_actions_title: "เริ่มต้นใช้งาน", signup_free: "สมัครฟรี",
+        quick_actions_title: "เริ่มต้นใช้งาน", signup_free: "สมัครฟรี", team_signup: "สมัครทีมงาน",
         projects_title: "โครงการแนะนำ", projects_sub: "โครงการใหม่และพรีเซลทั่วหัวหิน", projects_empty: "ขณะนี้ยังไม่มีโครงการเปิดตัวใหม่ — กลับมาดูอีกครั้งเร็วๆ นี้ หรือสอบถามทีมงานเกี่ยวกับโครงการที่กำลังจะมา",
         map_title: "สำรวจบนแผนที่", map_desc: "ดูตำแหน่งของแต่ละประกาศเทียบกับชายหาด ตัวเมือง และจุดสำคัญต่างๆ แผนที่แบบอินเทอร์แอกทีฟเต็มรูปแบบกำลังจะมาเร็วๆ นี้ — ระหว่างนี้เลือกดูประกาศทั้งหมดพร้อมตัวกรองพื้นที่ได้เลย", map_cta: "ดูรายการบ้าน", map_placeholder: "แผนที่อินเทอร์แอกทีฟ — เร็วๆ นี้",
         news_title: "ข่าวสารและอัปเดต", news_sub: "ข้อมูลตลาดหัวหินและความเคลื่อนไหวของแพลตฟอร์ม", news_empty: "ยังไม่มีข่าวสารในขณะนี้ — ส่วนนี้จะแสดงอัปเดตตลาดหัวหินและประกาศจากแพลตฟอร์ม",
@@ -1080,7 +1081,7 @@ class Component extends DCLogic {
         talk_admin_title: "Admin Support", talk_admin_desc: "สอบถามเรื่องบัญชี แพ็กเกจ การลงประกาศ หรือการใช้งานระบบกับทีมงาน", talk_admin_who: "กำลังคุยกับ: ทีมงาน huahin.properties",
         my_favorites_title: "รายการโปรดของฉัน", my_favorites_view: "ดูบ้านที่บันทึกไว้", my_favorites_collection: "สร้าง Collection จากรายการโปรด", my_favorites_desc: "บันทึกบ้านที่คุณสนใจ กลับมาดูภายหลัง เปรียบเทียบบ้าน หรือนำไปสร้าง Collection เพื่อส่งให้ลูกค้า", my_favorites_empty: "คุณยังไม่มีบ้านที่บันทึกไว้ กดไอคอน ♥ บนประกาศใดก็ได้เพื่อเพิ่มที่นี่", collections_title: "ชุดบ้านคัดสรร", collections_sub: "คัดสรรไว้สำหรับผู้ซื้อทุกไลฟ์สไตล์", ai_chat_title: "AI ผู้ช่วยค้นหาบ้าน", ai_chat_desc: "พิมพ์คำถามด้วยภาษาของคุณเอง ค้นหา เปรียบเทียบ หรือขอคำตอบได้ทันที", admin_chat_title: "คุยกับทีมงาน", admin_chat_desc: "ติดต่อ huahin.properties โดยตรงเพื่อขอความช่วยเหลือหรือสอบถามทั่วไป", member_chat_hint: "ดูประกาศเฉพาะรายการอยู่ใช่ไหม? คุณสามารถส่งข้อความถึงตัวแทนของบ้านนั้นได้โดยตรงจากหน้ารายละเอียด" },
       zh: { my_favorites_title: "我的收藏", my_favorites_view: "查看已保存的房源", my_favorites_collection: "根据收藏创建合集", my_favorites_desc: "保存您感兴趣的房源，方便日后查看、比较，或整理成合集发给客户", my_favorites_empty: "您还没有收藏任何房源 — 点击任意房源上的 ♥ 图标即可添加", collections_title: "精选合集", collections_sub: "为每一类买家精心挑选",
-        quick_actions_title: "开始使用", signup_free: "免费注册",
+        quick_actions_title: "开始使用", signup_free: "免费注册", team_signup: "加入团队",
         projects_title: "推荐项目", projects_sub: "华欣地区的新开发及预售项目", projects_empty: "目前没有新项目发布 — 请稍后再查看，或联系我们的团队了解即将推出的项目。",
         map_title: "在地图上探索", map_desc: "查看每个房源相对于海滩、市中心和主要地标的位置。完整的互动地图即将上线 — 现在可先使用区域筛选浏览所有房源。", map_cta: "浏览房源", map_placeholder: "互动地图 — 即将上线",
         news_title: "新闻与动态", news_sub: "华欣本地市场资讯与平台更新", news_empty: "暂无新闻发布 — 此处将显示华欣市场动态与平台公告。",
@@ -1090,7 +1091,7 @@ class Component extends DCLogic {
         talk_admin_title: "管理员支持", talk_admin_desc: "如有账户、套餐、房源发布或平台使用方面的问题，可联系我们的团队", talk_admin_who: "正在与：huahin.properties 团队对话",
         contact_us_title: "联系我们", contact_us_sub: "通过以下任意渠道直接联系我们的团队", contact_us_form: "联系表单", ai_chat_title: "AI 房产助手", ai_chat_desc: "用您自己的话提问 — 即时搜索、比较或获取答案。", admin_chat_title: "与我们的团队聊天", admin_chat_desc: "直接联系 huahin.properties 获取支持或一般咨询。", member_chat_hint: "正在查看某个具体房源？您可以直接从详情页向该房源的经纪人发送消息。" },
       ru: { my_favorites_title: "Мои избранные", my_favorites_view: "Смотреть сохранённые объекты", my_favorites_collection: "Создать подборку из избранного", my_favorites_desc: "Сохраняйте интересующие объекты, сравнивайте их позже или создавайте подборки для клиентов", my_favorites_empty: "У вас пока нет сохранённых объектов — нажмите ♥ на любом объявлении, чтобы добавить его сюда", collections_title: "Подобранные коллекции", collections_sub: "Подборки для покупателей любого типа",
-        quick_actions_title: "Начать", signup_free: "Зарегистрироваться бесплатно",
+        quick_actions_title: "Начать", signup_free: "Зарегистрироваться бесплатно", team_signup: "Вступить в команду",
         projects_title: "Рекомендуемые проекты", projects_sub: "Новые и предпродажные проекты в Хуа Хине", projects_empty: "Сейчас активных запусков проектов нет — заходите позже или спросите нашу команду о будущих проектах.",
         map_title: "Исследовать на карте", map_desc: "Смотрите, где расположен каждый объект относительно пляжа, центра города и ключевых мест. Полноценная интерактивная карта скоро появится — пока используйте фильтры по районам.", map_cta: "Смотреть объекты", map_placeholder: "Интерактивная карта — скоро",
         news_title: "Новости и обновления", news_sub: "Новости рынка Хуа Хина и обновления платформы", news_empty: "Новостей пока нет — здесь будут появляться обновления рынка и объявления платформы.",
@@ -1100,7 +1101,7 @@ class Component extends DCLogic {
         talk_admin_title: "Поддержка администратора", talk_admin_desc: "Обратитесь к нашей команде по вопросам аккаунта, тарифа, объявлений или использования платформы", talk_admin_who: "Вы общаетесь с: командой huahin.properties",
         contact_us_title: "Связаться с нами", contact_us_sub: "Свяжитесь с нашей командой напрямую через любой канал ниже", contact_us_form: "Форма обратной связи", ai_chat_title: "AI-помощник по недвижимости", ai_chat_desc: "Спросите своими словами — ищите, сравнивайте или получайте ответы мгновенно.", admin_chat_title: "Чат с нашей командой", admin_chat_desc: "Свяжитесь с huahin.properties напрямую для поддержки или общих вопросов.", member_chat_hint: "Смотрите конкретный объект? Вы можете написать агенту этого объекта прямо со страницы деталей." },
       de: { my_favorites_title: "Meine Favoriten", my_favorites_view: "Gespeicherte Objekte ansehen", my_favorites_collection: "Sammlung aus Favoriten erstellen", my_favorites_desc: "Speichern Sie interessante Objekte, vergleichen Sie sie später oder erstellen Sie Sammlungen für Kunden", my_favorites_empty: "Sie haben noch keine gespeicherten Objekte — klicken Sie auf ♥ bei einem Angebot, um es hier hinzuzufügen", collections_title: "Kuratierte Sammlungen", collections_sub: "Handverlesene Auswahl für jeden Käufertyp",
-        quick_actions_title: "Erste Schritte", signup_free: "Kostenlos registrieren",
+        quick_actions_title: "Erste Schritte", signup_free: "Kostenlos registrieren", team_signup: "Team beitreten",
         projects_title: "Empfohlene Projekte", projects_sub: "Neue und Off-Plan-Projekte in ganz Hua Hin", projects_empty: "Derzeit keine aktiven Projektstarts — schauen Sie später wieder vorbei oder fragen Sie unser Team nach kommenden Projekten.",
         map_title: "Auf der Karte erkunden", map_desc: "Sehen Sie, wo sich jedes Objekt im Verhältnis zum Strand, Stadtzentrum und wichtigen Sehenswürdigkeiten befindet. Die vollständige interaktive Karte kommt bald — nutzen Sie inzwischen die Gebietsfilter.", map_cta: "Angebote durchsuchen", map_placeholder: "Interaktive Karte — demnächst",
         news_title: "Neuigkeiten & Updates", news_sub: "Lokale Marktinformationen und Plattform-Updates", news_empty: "Noch keine Neuigkeiten — hier erscheinen bald Marktupdates aus Hua Hin und Plattformankündigungen.",
@@ -1110,7 +1111,7 @@ class Component extends DCLogic {
         talk_admin_title: "Admin-Support", talk_admin_desc: "Fragen Sie unser Team zu Konto, Paket, Angeboten oder Nutzung der Plattform", talk_admin_who: "Sie sprechen mit: huahin.properties Team",
         contact_us_title: "Kontaktieren Sie uns", contact_us_sub: "Erreichen Sie unser Team direkt über einen der folgenden Kanäle", contact_us_form: "Kontaktformular", ai_chat_title: "KI-Immobilienassistent", ai_chat_desc: "Fragen Sie in Ihren eigenen Worten — suchen, vergleichen oder sofort Antworten erhalten.", admin_chat_title: "Chat mit unserem Team", admin_chat_desc: "Kontaktieren Sie huahin.properties direkt für Support oder allgemeine Fragen.", member_chat_hint: "Sehen Sie sich ein bestimmtes Angebot an? Sie können den Makler dieses Objekts direkt von der Detailseite aus kontaktieren." },
       no: { my_favorites_title: "Mine favoritter", my_favorites_view: "Se lagrede eiendommer", my_favorites_collection: "Lag samling fra favoritter", my_favorites_desc: "Lagre eiendommer du er interessert i, se dem senere, sammenlign eller lag en samling til kunder", my_favorites_empty: "Du har ingen lagrede eiendommer ennå — klikk ♥ på en annonse for å legge den til her", collections_title: "Kuraterte samlinger", collections_sub: "Håndplukket for hver type kjøper",
-        quick_actions_title: "Kom i gang", signup_free: "Registrer deg gratis",
+        quick_actions_title: "Kom i gang", signup_free: "Registrer deg gratis", team_signup: "Bli med i teamet",
         projects_title: "Utvalgte prosjekter", projects_sub: "Nye og forhåndssalgsprosjekter i hele Hua Hin", projects_empty: "Ingen aktive prosjektlanseringer akkurat nå — kom tilbake senere, eller spør teamet vårt om kommende prosjekter.",
         map_title: "Utforsk på kartet", map_desc: "Se hvor hver eiendom ligger i forhold til stranden, sentrum og viktige landemerker. Full interaktiv kartvisning kommer snart — bla gjennom alle annonser med områdefiltre i mellomtiden.", map_cta: "Se annonser", map_placeholder: "Interaktivt kart — kommer snart",
         news_title: "Nyheter og oppdateringer", news_sub: "Lokal markedsinnsikt og plattformoppdateringer", news_empty: "Ingen nyheter publisert ennå — denne delen vil vise markedsoppdateringer fra Hua Hin og plattformkunngjøringer.",
@@ -1120,7 +1121,7 @@ class Component extends DCLogic {
         talk_admin_title: "Admin-support", talk_admin_desc: "Spør teamet vårt om konto, pakke, annonser eller hvordan du bruker plattformen", talk_admin_who: "Du snakker med: huahin.properties-teamet",
         contact_us_title: "Ta kontakt", contact_us_sub: "Nå teamet vårt direkte via en av kanalene nedenfor", contact_us_form: "Kontaktformular", ai_chat_title: "AI-eiendomsassistent", ai_chat_desc: "Spør med dine egne ord — søk, sammenlign eller få svar umiddelbart.", admin_chat_title: "Chat med teamet vårt", admin_chat_desc: "Ta direkte kontakt med huahin.properties for support eller generelle spørsmål.", member_chat_hint: "Ser du på en spesifikk annonse? Du kan sende melding direkte til den eiendommens agent fra detaljsiden." },
       fr: { my_favorites_title: "Mes favoris", my_favorites_view: "Voir les biens enregistrés", my_favorites_collection: "Créer une collection à partir des favoris", my_favorites_desc: "Enregistrez les biens qui vous intéressent, consultez-les plus tard, comparez-les ou créez une collection pour vos clients", my_favorites_empty: "Vous n'avez encore aucun bien enregistré — cliquez sur ♥ sur une annonce pour l'ajouter ici", collections_title: "Collections sélectionnées", collections_sub: "Sélections pour chaque type d'acheteur",
-        quick_actions_title: "Commencer", signup_free: "Inscription gratuite",
+        quick_actions_title: "Commencer", signup_free: "Inscription gratuite", team_signup: "Rejoindre l'équipe",
         projects_title: "Projets en vedette", projects_sub: "Nouveaux projets et pré-ventes à Hua Hin", projects_empty: "Aucun lancement de projet actif pour le moment — revenez bientôt, ou demandez à notre équipe les prochains projets.",
         map_title: "Explorer sur la carte", map_desc: "Découvrez où se situe chaque bien par rapport à la plage, au centre-ville et aux points d'intérêt. La carte interactive complète arrive bientôt — pour l'instant, parcourez les annonces avec les filtres de zone.", map_cta: "Parcourir les annonces", map_placeholder: "Carte interactive — bientôt disponible",
         news_title: "Actualités et mises à jour", news_sub: "Informations locales sur le marché et mises à jour de la plateforme", news_empty: "Aucune actualité publiée pour le moment — cette section affichera bientôt les actualités du marché de Hua Hin et les annonces de la plateforme.",
@@ -1130,7 +1131,7 @@ class Component extends DCLogic {
         talk_admin_title: "Support administratif", talk_admin_desc: "Demandez à notre équipe des informations sur votre compte, votre forfait, vos annonces ou l'utilisation de la plateforme", talk_admin_who: "Vous parlez à : l'équipe huahin.properties",
         contact_us_title: "Contactez-nous", contact_us_sub: "Contactez directement notre équipe via l'un des canaux ci-dessous", contact_us_form: "Formulaire de contact", ai_chat_title: "Assistant IA immobilier", ai_chat_desc: "Posez vos questions avec vos propres mots — recherchez, comparez ou obtenez des réponses instantanément.", admin_chat_title: "Discuter avec notre équipe", admin_chat_desc: "Contactez directement huahin.properties pour une assistance ou des questions générales.", member_chat_hint: "Vous consultez une annonce spécifique ? Vous pouvez envoyer un message directement à l'agent de ce bien depuis sa page de détails." },
       it: { my_favorites_title: "I miei preferiti", my_favorites_view: "Vedi immobili salvati", my_favorites_collection: "Crea una collezione dai preferiti", my_favorites_desc: "Salva gli immobili che ti interessano, consultali in seguito, confrontali o crea una collezione per i tuoi clienti", my_favorites_empty: "Non hai ancora immobili salvati — clicca su ♥ su un annuncio per aggiungerlo qui", collections_title: "Collezioni selezionate", collections_sub: "Selezioni curate per ogni tipo di acquirente",
-        quick_actions_title: "Inizia", signup_free: "Registrati gratis",
+        quick_actions_title: "Inizia", signup_free: "Registrati gratis", team_signup: "Unisciti al team",
         projects_title: "Progetti in evidenza", projects_sub: "Nuovi progetti e prevendite in tutta Hua Hin", projects_empty: "Nessun lancio di progetto attivo al momento — torna a controllare presto, oppure chiedi al nostro team dei prossimi progetti.",
         map_title: "Esplora sulla mappa", map_desc: "Scopri dove si trova ogni immobile rispetto alla spiaggia, al centro città e ai punti di interesse. La mappa interattiva completa arriverà presto — per ora sfoglia tutti gli annunci con i filtri per zona.", map_cta: "Sfoglia annunci", map_placeholder: "Mappa interattiva — prossimamente",
         news_title: "Notizie e aggiornamenti", news_sub: "Approfondimenti sul mercato locale e aggiornamenti della piattaforma", news_empty: "Nessuna notizia pubblicata ancora — questa sezione mostrerà presto gli aggiornamenti del mercato di Hua Hin e gli annunci della piattaforma.",
@@ -1221,6 +1222,7 @@ class Component extends DCLogic {
         if (tab) tab.click();
       },
       onShareOpen: () => this.shareSite(),
+      onTeamInvite: () => { this.setState({ mobileMenuOpen: false }); if (window.HH_INVITE) window.HH_INVITE.open(this.state.lang); },
       onShareFromMenu: () => { this.setState({ mobileMenuOpen: false }); this.shareSite(); },
       onShareClose: () => this.setState({ shareModalOpen: false }),
       shareModalOpen: this.state.shareModalOpen,

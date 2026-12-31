@@ -9,6 +9,7 @@
 <x-dc>
 <helmet>
   <script src="./version-badge.js"></script>
+  <script src="./team-invite.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script>
@@ -107,6 +108,7 @@
     </div>
 
 
+    <sc-if value="{{ showQuickAuth }}">
     <div style="background:white; border:1px solid oklch(91% 0.01 70); border-radius:8px; padding:20px clamp(24px,4vw,36px); margin-bottom:16px;">
       <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:14px;">{{ t.quickAuth }}</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:6px;">
@@ -123,6 +125,15 @@
       <sc-if value="{{ socialError }}"><div style="font-size:12.5px; color:oklch(50% 0.18 30); margin-top:10px;">{{ socialError }}</div></sc-if>
     </div>
     <div style="text-align:center; font-size:12px; color:oklch(60% 0.02 60); margin-bottom:16px;">{{ t.orDivider }}</div>
+    </sc-if>
+    <sc-if value="{{ showInviteLock }}">
+      <div style="background:white; border:1px solid oklch(91% 0.01 70); border-radius:8px; padding:28px clamp(24px,4vw,36px); margin-bottom:16px; text-align:center;">
+        <div style="font-size:34px; margin-bottom:6px;">🔒</div>
+        <div style="font-family:'Playfair Display',serif; font-size:21px; color:oklch(20% 0.02 60); margin-bottom:8px;">{{ inviteLockTitle }}</div>
+        <div style="font-size:14px; line-height:1.6; color:oklch(45% 0.02 60); margin-bottom:16px;">{{ inviteLockBody }}</div>
+        <a href="Contact.dc.html" style="display:inline-block; background:oklch(40% 0.13 25); color:white; text-decoration:none; padding:10px 20px; border-radius:100px; font-size:14px; font-weight:600;">Contact</a>
+      </div>
+    </sc-if>
 
     <sc-if value="{{ showSignupForm }}" hint-placeholder-val="{{ true }}">
       <div style="background:white; border:1px solid oklch(91% 0.01 70); border-radius:8px; padding:clamp(24px,4vw,36px); margin-bottom:16px;">
@@ -223,7 +234,7 @@ const SIGNUP_I18N = {
 };
 
 class Component extends DCLogic {
-  state = { showDevBar: false, tab: "signup", name: "", phone: "", email: "", password: "", submitted: false, submitting: false, error: "", loginEmail: "", loginPassword: "", loginBusy: false, loginError: "", packageChoice: null, lang: "th", foundingLimit: 0, foundingCount: 0, foundingNote: "", phoneOtp: "", otpCode: "", otpSent: false, socialBusy: false, socialError: "", needManualEmail: false, manualEmail: "", manualEmailError: "", pendingSocialUid: null, showSignupPassword: false, showLoginPassword: false,
+  state = { inviteChecked: false, inviteOk: false, inviteReason: "none", showDevBar: false, tab: "signup", name: "", phone: "", email: "", password: "", submitted: false, submitting: false, error: "", loginEmail: "", loginPassword: "", loginBusy: false, loginError: "", packageChoice: null, lang: "th", foundingLimit: 0, foundingCount: 0, foundingNote: "", phoneOtp: "", otpCode: "", otpSent: false, socialBusy: false, socialError: "", needManualEmail: false, manualEmail: "", manualEmailError: "", pendingSocialUid: null, showSignupPassword: false, showLoginPassword: false,
     // True the instant this page loads back from a Google/Facebook redirect —
     // read synchronously (before any await) so the very first render already
     // shows the loading overlay instead of flashing the login/signup form.
@@ -258,6 +269,13 @@ class Component extends DCLogic {
       const params = new URLSearchParams(window.location.search);
       if (params.get("tab") === "login") this.setState({ tab: "login" });
     } catch (e) {}
+    // ลิงก์เชิญสมัครทีมงาน (?invite=…) — เก็บไว้ในเครื่องเพราะ Google/Facebook ล็อกอินแบบ redirect จะทำพารามิเตอร์หาย
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const tk = params.get("invite");
+      if (tk) { localStorage.setItem("hh_invite", tk); window.history.replaceState({}, "", window.location.pathname + (params.get("tab") ? "?tab=" + params.get("tab") : "")); }
+    } catch (e) {}
+    this.refreshInvite();
     // Returning from a Stripe Checkout payment (functions/index.js's default
     // success_url) — the user just picked a paid package, so send them to
     // their own site overview like every other "picked a package" path,
@@ -393,9 +411,37 @@ class Component extends DCLogic {
     window.location.href = (doc && (doc.tier || doc.vipTier)) ? `Agent Profile.dc.html?id=${doc.id}` : "Lister Dashboard.dc.html";
   }
 
+  // ตรวจลิงก์เชิญที่เก็บไว้ → { ok, reason, hash, invite }
+  async checkInvite() {
+    let tk = "";
+    try { tk = localStorage.getItem("hh_invite") || ""; } catch (e) {}
+    for (let i = 0; i < 20 && !window.HH_INVITE; i++) await new Promise((r) => setTimeout(r, 100));
+    if (!window.HH_INVITE) return { ok: false, reason: "error" };
+    const fbMod = this._fb || (await import("./firebase-client.js"));
+    return window.HH_INVITE.check(tk, fbMod);
+  }
+
+  async refreshInvite() {
+    try {
+      const r = await this.checkInvite();
+      this.setState({ inviteChecked: true, inviteOk: !!r.ok, inviteReason: r.reason || "none" });
+    } catch (e) { this.setState({ inviteChecked: true, inviteOk: false, inviteReason: "error" }); }
+  }
+
   async completeSocialSignIn(uid, fb) {
     try {
       const doc = await fb.fetchMyListerDoc();
+      let inv = null;
+      if (!doc) {
+        // สร้างบัญชีทีมงานใหม่ได้เฉพาะคนที่มีลิงก์เชิญที่ใช้ได้
+        inv = await this.checkInvite();
+        if (!inv.ok) {
+          try { fb.logoutAdmin(); } catch (e) {}
+          this.setState({ socialBusy: false, redirectPending: false, inviteChecked: true, inviteOk: false, inviteReason: inv.reason, socialError: "ยังไม่มีบัญชีนี้ในระบบ — การสมัครทีมงานต้องใช้ลิงก์เชิญ (" + window.HH_INVITE.reasonText(inv.reason) + ")" });
+          return;
+        }
+        this._inviteHash = inv.hash;
+      }
       const authEmail = fb.currentAuthEmail();
       // Facebook (and some OIDC providers like LINE) don't always share a
       // verified email — without one, account-linking-by-email can't work
@@ -414,7 +460,9 @@ class Component extends DCLogic {
         await fb.setDoc("listers", uid, {
           name: "", role: "lister", phone: "", email: authEmail,
           status: "approved", createdAt: Date.now(), foundingAgent: isFounding,
+          inviteHash: this._inviteHash || "",
         });
+        try { localStorage.removeItem("hh_invite"); } catch (e) {}
       }
       this.goToWorkspaceOrPackages(doc);
     } catch (e) {
@@ -433,7 +481,9 @@ class Component extends DCLogic {
       await fb.setDoc("listers", uid, {
         name: "", role: "lister", phone: "", email,
         status: "approved", createdAt: Date.now(), foundingAgent: isFounding,
+        inviteHash: this._inviteHash || "",
       });
+      try { localStorage.removeItem("hh_invite"); } catch (e) {}
       this.setState({ needManualEmail: false });
       this.goToWorkspaceOrPackages(null);
     } catch (e) {
@@ -491,6 +541,9 @@ class Component extends DCLogic {
     this.setState({ submitting: true, error: "" });
     try {
       const fb = await import("./firebase-client.js");
+      this._fb = this._fb || fb;
+      const inv = await this.checkInvite();
+      if (!inv.ok) { this.setState({ submitting: false, inviteChecked: true, inviteOk: false, inviteReason: inv.reason, error: window.HH_INVITE.reasonText(inv.reason) }); return; }
       const uid = await fb.createListerAccount(email, password);
       const isFounding = this.state.foundingLimit > 0 && this.state.foundingCount < this.state.foundingLimit;
       await fb.setDoc("listers", uid, {
@@ -502,7 +555,9 @@ class Component extends DCLogic {
         // up right after signup instead of silently landing on "basic".
         status: "approved", createdAt: Date.now(),
         foundingAgent: isFounding,
+        inviteHash: inv.hash,
       });
+      try { localStorage.removeItem("hh_invite"); } catch (e) {}
       this.setState({ submitted: true, submitting: false });
       // ช่วงนี้ยังไม่มีแพ็กเกจ: สมัครเสร็จไปหน้าทำงานของฉัน (จะขึ้นข้อความรอเจ้าของระบบอนุมัติหน้าที่)
       setTimeout(() => { window.location.href = "Lister Dashboard.dc.html"; }, 1400);
@@ -524,7 +579,11 @@ class Component extends DCLogic {
       email: this.state.email, onEmail: (e) => this.setState({ email: e.target.value }),
       password: this.state.password, onPassword: (e) => this.setState({ password: e.target.value }),
       submitted: this.state.submitted,
-      showSignupForm: this.state.tab === "signup" && !this.state.submitted,
+      showSignupForm: this.state.tab === "signup" && !this.state.submitted && this.state.inviteOk,
+      showInviteLock: this.state.tab === "signup" && !this.state.submitted && this.state.inviteChecked && !this.state.inviteOk,
+      inviteLockTitle: (window.HH_INVITE ? window.HH_INVITE.text(this.state.lang).locked : "ต้องได้รับลิงก์เชิญเท่านั้น"),
+      inviteLockBody: (window.HH_INVITE && this.state.inviteReason !== "none") ? window.HH_INVITE.reasonText(this.state.inviteReason) : (window.HH_INVITE ? window.HH_INVITE.text(this.state.lang).sub : ""),
+      showQuickAuth: this.state.tab === "login" || this.state.inviteOk,
       showLoginForm: this.state.tab === "login",
       onTabSignup: () => this.setState({ tab: "signup" }),
       onTabLogin: () => this.setState({ tab: "login" }),

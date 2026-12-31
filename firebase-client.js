@@ -918,6 +918,11 @@ export function isAdminAuthed() {
 // fallback for older lister docs that were saved with email: "" (a bug in
 // the social sign-in path that hardcoded an empty string instead of
 // reading the real email off the Google/Facebook account).
+export function currentAuthUid() {
+  const a = authApp();
+  return (a && a.currentUser && a.currentUser.uid) || "";
+}
+
 export function currentAuthEmail() {
   const a = authApp();
   return (a && a.currentUser && a.currentUser.email) || "";

@@ -87,7 +87,7 @@
     return list;
   }
   // คนที่สมัครหลังวันตั้งต้น ได้รหัสถัดไปอัตโนมัติ (เรียงตามเวลาสมัคร) — คนเก่าก่อนตั้งต้นไม่ถูกให้รหัสเอง
-  function autoAssign(members, listers, seedAt, ownerEmail) {
+  function autoAssign(members, listers, seedAt, ownerEmail, invites) {
     var list = members, oe = String(ownerEmail || "").toLowerCase();
     listers.slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }).forEach(function (l) {
       if (!seedAt || (l.createdAt || 0) < seedAt) return;
@@ -95,6 +95,9 @@
       var em = String(l.email || "").toLowerCase();
       if (oe && em === oe) return;
       list = ensureMember(list, l.id, l.name || l.displayName || "");
+      // สมัครด้วยลิงก์เชิญที่ตั้งตำแหน่งไว้ → ใส่ตำแหน่งให้ทันที
+      var inv = l.inviteHash && (invites || []).filter(function (i) { return i.h === l.inviteHash; })[0];
+      if (inv && Array.isArray(inv.roles)) inv.roles.forEach(function (rid) { list = setRole(list, l.id, l.name || "", rid, true); });
     });
     return list;
   }
