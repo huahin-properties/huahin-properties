@@ -1170,6 +1170,21 @@
             </div>
           </sc-if>
 
+          <div style="margin-bottom:20px; padding:14px; background:oklch(97% 0.015 250); border:2px solid oklch(55% 0.1 250); border-radius:8px;">
+            <div style="font-size:14px; font-weight:700; color:oklch(35% 0.1 250); margin-bottom:2px;">👤 ผู้มีสิทธิ์ขาย <span style="color:oklch(50% 0.2 27);">(จำเป็น — ส่งตรวจไม่ได้ถ้าไม่กรอก)</span></div>
+            <div style="font-size:12px; color:oklch(45% 0.02 60); margin-bottom:10px; line-height:1.5;">เจ้าของ / ฝ่ายขายโครงการ / ผู้ได้รับมอบสิทธิ์ขาย — เฉพาะแอดมินเห็น ไม่ขึ้นเว็บสาธารณะ แอดมินจะโทรเช็คข้อมูลก่อนอนุมัติ</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <select onChange="{{ onSrType }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; background:white;"><sc-for list="{{ srTypeOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.label }}</option></sc-for></select>
+              <input value="{{ sr_name }}" onInput="{{ onSrName }}" placeholder="ชื่อผู้มีสิทธิ์ขาย *" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;">
+              <input value="{{ sr_phone }}" onInput="{{ onSrPhone }}" placeholder="เบอร์โทร *" inputmode="tel" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;">
+              <input value="{{ sr_line }}" onInput="{{ onSrLine }}" placeholder="LINE ID (ถ้ามี)" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;">
+              <input value="{{ sr_project }}" onInput="{{ onSrProject }}" placeholder="ชื่อโครงการ หรือชื่อทรัพย์" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;">
+              <div style="display:flex; align-items:center; gap:8px;"><input value="{{ sr_pct }}" onInput="{{ onSrPct }}" type="number" inputmode="decimal" placeholder="ค่าคอม" style="width:100px; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px;"><span style="font-size:14px; color:oklch(35% 0.02 60);">% ค่าตอบแทนที่ผู้มีสิทธิ์ขายให้</span></div>
+              <input value="{{ sr_note }}" onInput="{{ onSrNote }}" placeholder="หมายเหตุ เช่น ฝากขายเฉพาะ/ไม่เฉพาะ" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;">
+            </div>
+            <sc-if value="{{ hasSrCode }}"><div style="font-size:12.5px; color:oklch(40% 0.13 145); margin-top:8px; font-weight:600;">✅ ตรวจแล้ว · หมายเลข {{ srCode }}</div></sc-if>
+          </div>
+
           <div style="margin-bottom:20px; padding:14px; background:oklch(97% 0.012 80); border:2px solid oklch(45% 0.15 25); border-radius:8px;">
             <div style="font-size:13px; font-weight:700; color:oklch(35% 0.14 25); margin-bottom:4px;">⚠️ ชื่อประกาศ + ข้อความประกาศ · จำเป็นต้องมี ไม่กรอกจะบันทึกไม่ได้</div>
             <div style="font-size:11.5px; color:oklch(45% 0.02 60); margin-bottom:10px;">กดปุ่มเดียว AI จะร่างทั้งชื่อประกาศและข้อความประกาศให้จากข้อมูลที่กรอกไว้ทั้งหมด พร้อมคีย์เวิร์ด SEO — ตรวจทานแล้วแก้ไขได้ทั้งสองช่องก่อนบันทึก (กดใหม่จะเขียนทับทั้งสองช่อง)</div>
@@ -1607,7 +1622,7 @@ class Component extends DCLogic {
     // C4.3 Phase 2A-3 — canonical concepts added so staff/lister can record
     // them too. Ids come from functions/property-options.js; labels from data.js.
     f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
-    f_title: "", prevTab: "", popToast: "", wantedFold: {}, wantedPopId: "", wantedLinkId: "", wantedFeeKeep: 0, wanted: [], wantedSeenTick: 0, showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
+    f_title: "", sr_type: "owner", sr_name: "", sr_phone: "", sr_line: "", sr_project: "", sr_pct: "", sr_note: "", srCode: "", prevTab: "", popToast: "", wantedFold: {}, wantedPopId: "", wantedLinkId: "", wantedFeeKeep: 0, wanted: [], wantedSeenTick: 0, showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
     f_condition: "", f_yearBuilt: "", f_floor: "", f_commonFee: "", f_foreignQuota: "",
     f_landShape: "", f_roadWidth: "", f_landCondition: "", f_utilities: "", f_zoningColor: "",
     f_floors: "", f_electricalPhase: "", f_internalNotes: "", f_landRai: "", f_landNgan: "", f_landWah: "",
@@ -1857,6 +1872,11 @@ class Component extends DCLogic {
   }
 
   async submitListing(p) {
+    let sr = null; try { sr = await this._fb.fetchSellerRights(p.id); } catch (e) {}
+    if (!sr || !String(sr.name || "").trim() || !String(sr.phone || "").trim()) {
+      this.setState({ quotaMsg: "ส่งตรวจไม่ได้ — ยังไม่มีข้อมูลผู้มีสิทธิ์ขาย (ชื่อ + เบอร์) กด ✏️ แก้ไข แล้วกรอกช่อง \"ผู้มีสิทธิ์ขาย\" ก่อน", popToast: "ส่งตรวจไม่ได้ — กรอกข้อมูลผู้มีสิทธิ์ขาย (ชื่อ + เบอร์) ในรายการนั้นก่อน" });
+      return;
+    }
     const merged = { ...p }; delete merged.coverUrl;
     try {
       await this._fb.submitForApproval(p.id, merged, { staffPending: this.state.adminRole === "staff" });
@@ -1889,17 +1909,19 @@ class Component extends DCLogic {
     const isLand = st.f_type === "land";
     const desc = String((st.f_description || "") + (st.f_aiDraft || "")).trim().length >= 40;
     const items = [
-      { w: 30, ok: Math.min(photos, 5) / 5, miss: photos >= 5 ? "" : "รูปอีก " + (5 - photos) + " ใบ (ครบ 5 ใบ)" },
-      { w: 8, ok: st.f_type ? 1 : 0, miss: "ประเภทบ้าน" },
-      { w: 6, ok: st.f_area ? 1 : 0, miss: "เขต/อำเภอ" },
-      { w: 8, ok: String(st.f_zone || "").trim() ? 1 : 0, miss: "ชื่อทำเล/ซอย" },
-      { w: 10, ok: Number(st.f_price) > 0 ? 1 : 0, miss: "ราคา" },
-      { w: 10, ok: String(st.f_mapsLink || "").trim() ? 1 : 0, miss: "ลิงก์แผนที่" },
-      { w: 8, ok: (Number(st.f_livingArea) > 0 || Number(st.f_landSize) > 0 || Number(st.f_landRai) > 0 || Number(st.f_landNgan) > 0 || Number(st.f_landWah) > 0) ? 1 : 0, miss: "ขนาดพื้นที่" },
-      { w: 8, ok: desc ? 1 : 0, miss: "คำบรรยายบ้าน (อย่างน้อย 40 ตัวอักษร)" },
-      { w: 4, ok: String(st.f_title || "").trim() ? 1 : 0, miss: "ชื่อประกาศ" },
+      { w: 25, ok: Math.min(photos, 5) / 5, miss: photos >= 5 ? "" : "รูปอีก " + (5 - photos) + " ใบ (ครบ 5 ใบ)" },
+      { w: 6, ok: st.f_type ? 1 : 0, miss: "ประเภททรัพย์" },
+      { w: 4, ok: st.f_area ? 1 : 0, miss: "เขต/อำเภอ" },
+      { w: 6, ok: String(st.f_zone || "").trim() ? 1 : 0, miss: "ชื่อทำเล/ซอย" },
+      { w: 8, ok: Number(st.f_price) > 0 ? 1 : 0, miss: "ราคา" },
+      { w: 8, ok: String(st.f_mapsLink || "").trim() ? 1 : 0, miss: "ลิงก์แผนที่" },
+      { w: 6, ok: (Number(st.f_livingArea) > 0 || Number(st.f_landSize) > 0 || Number(st.f_landRai) > 0 || Number(st.f_landNgan) > 0 || Number(st.f_landWah) > 0) ? 1 : 0, miss: "ขนาดพื้นที่" },
+      { w: 6, ok: desc ? 1 : 0, miss: "คำบรรยาย (อย่างน้อย 40 ตัวอักษร)" },
+      { w: 3, ok: String(st.f_title || "").trim() ? 1 : 0, miss: "ชื่อประกาศ" },
+      { w: 12, ok: (String(st.sr_name || "").trim() && String(st.sr_phone || "").trim()) ? 1 : 0, miss: "ผู้มีสิทธิ์ขาย (ชื่อ+เบอร์)" },
+      { w: 10, ok: Number(st.sr_pct) > 0 ? 1 : 0, miss: "ค่าคอม % ของผู้มีสิทธิ์ขาย" },
     ];
-    if (!isLand) items.push({ w: 8, ok: (st.f_bedrooms && st.f_bathrooms) ? 1 : 0, miss: "ห้องนอน/ห้องน้ำ" });
+    if (!isLand) items.push({ w: 6, ok: (st.f_bedrooms && st.f_bathrooms) ? 1 : 0, miss: "ห้องนอน/ห้องน้ำ" });
     const tot = items.reduce((a, x) => a + x.w, 0), got = items.reduce((a, x) => a + x.w * x.ok, 0);
     const pct = Math.round(got / tot * 100);
     const linked = WT ? WT.sorted(st.wanted || []).find((w) => w.id === st.wantedLinkId) || null : null;
@@ -1925,7 +1947,7 @@ class Component extends DCLogic {
       // answered on the user's behalf — type/area/subdistrict/condition are
       // real property answers and were being pre-filled. Sale-vs-rent, the
       // public map mode and the owner map zoom stay defaulted on purpose.
-      dashTab: "list", prevTab: wid ? (this.state.dashTab !== "list" ? this.state.dashTab : "") : "", wantedPopId: "", view: "edit", editingId: null, wantedLinkId: wid, wantedFeeKeep: 0, f_type: "", f_area: "", f_subdistrict: "", f_zone: "",
+      sr_type: "owner", sr_name: "", sr_phone: "", sr_line: "", sr_project: "", sr_pct: "", sr_note: "", srCode: "", dashTab: "list", prevTab: wid ? (this.state.dashTab !== "list" ? this.state.dashTab : "") : "", wantedPopId: "", view: "edit", editingId: null, wantedLinkId: wid, wantedFeeKeep: 0, f_type: "", f_area: "", f_subdistrict: "", f_zone: "",
       f_status: "sale", f_price: "", f_bedrooms: "", f_bathrooms: "", f_poolSize: "", f_parking: "", f_livingArea: "",
       f_landSize: "", f_mapsLink: "", f_mapDisplay: "area", f_titleDeed: "", f_kitchenTypes: [], f_purchaseOptions: [],
       f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
@@ -1957,6 +1979,8 @@ class Component extends DCLogic {
 
   async startEdit(p) {
     this.pushViewHistory();
+    this.setState({ sr_type: "owner", sr_name: "", sr_phone: "", sr_line: "", sr_project: "", sr_pct: "", sr_note: "", srCode: "" });
+    this._fb.fetchSellerRights(p.id).then((r) => { if (r) this.setState({ sr_type: r.sellerType || "owner", sr_name: r.name || "", sr_phone: r.phone || "", sr_line: r.line || "", sr_project: r.project || "", sr_pct: r.commissionPct != null ? String(r.commissionPct) : "", sr_note: r.note || "", srCode: r.ownerCode || "" }); }).catch(() => {});
     this.setState({
       view: "edit", editingId: p.id, f_type: p.type || "villa", f_area: p.area || "hua-hin",
       f_subdistrict: p.subdistrict || this.subdistrictsFor(p.area || "hua-hin")[0] || "",
@@ -2365,6 +2389,8 @@ class Component extends DCLogic {
     try {
       await this._fb.setDoc("properties", id, payload);
       await Promise.all(allPhotoUrls.map((url, i) => this._fb.savePhoto(id, i, url)));
+      try { await this._fb.saveSellerRights(id, this.state.lister.id, { sellerType: this.state.sr_type, name: this.state.sr_name, phone: this.state.sr_phone, line: this.state.sr_line, project: this.state.sr_project, commissionPct: this.state.sr_pct, note: this.state.sr_note }); }
+      catch (e) { console.warn("saveSellerRights failed:", e); this.setState({ popToast: "⚠️ บันทึกทรัพย์แล้ว แต่บันทึกข้อมูลผู้มีสิทธิ์ขายไม่สำเร็จ (กฎความปลอดภัยใหม่ยังไม่ประกาศใช้?) — ลองกด ✏️ แก้ไข แล้วบันทึกอีกครั้ง" }); }
       for (let i = allPhotoUrls.length; i < 20; i++) {
         try { await this._fb.deleteDocById("propertyPhotos", `${id}-${i}`); } catch (e) {}
       }
@@ -3184,6 +3210,9 @@ class Component extends DCLogic {
       apptRows: apptRowsAll,
       ...todayVals,
       ...wantedVals,
+      sr_name: this.state.sr_name, sr_phone: this.state.sr_phone, sr_line: this.state.sr_line, sr_project: this.state.sr_project, sr_pct: this.state.sr_pct, sr_note: this.state.sr_note, srCode: this.state.srCode, hasSrCode: !!this.state.srCode,
+      onSrName: (e) => this.setState({ sr_name: e.target.value }), onSrPhone: (e) => this.setState({ sr_phone: e.target.value }), onSrLine: (e) => this.setState({ sr_line: e.target.value }), onSrProject: (e) => this.setState({ sr_project: e.target.value }), onSrPct: (e) => this.setState({ sr_pct: e.target.value }), onSrNote: (e) => this.setState({ sr_note: e.target.value }),
+      srTypeOpts: [["owner", "เจ้าของ"], ["project_sales", "ฝ่ายขายโครงการ"], ["delegate", "ผู้รับมอบสิทธิ์ขาย"]].map((x) => ({ v: x[0], label: x[1], sel: this.state.sr_type === x[0] })), onSrType: (e) => this.setState({ sr_type: e.target.value }),
       editPopup: this.state.view === "edit" && !!this.state.wantedLinkId,
       showEditBack: this.state.view === "edit" && !this.state.wantedLinkId,
       editWrapStyle: (this.state.view === "edit" && !!this.state.wantedLinkId) ? "position:fixed; top:3vh; left:0; right:0; bottom:0; z-index:70; overflow-y:auto; background:white; border-radius:18px 18px 0 0; padding:14px 16px 28px; box-shadow:0 -6px 30px rgba(0,0,0,0.35); max-width:640px; margin:0 auto;" : "background:white; border-radius:8px; padding:clamp(20px,4vw,30px);",
@@ -3196,7 +3225,7 @@ class Component extends DCLogic {
           hasWantedPop: true,
           pop: { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, badge: P.badge, bg: P.bg, border: P.border },
           popTicks: [0, 25, 50, 75, 100].map((pc) => ({ pct: pc, money: Math.round(w.fee * pc / 100 / 10) * 10 })),
-          popChecklist: [["📷 รูปบ้านอย่างน้อย 5 ใบ", 30], ["💵 ราคา", 10], ["📍 ลิงก์แผนที่ (หมุด)", 10], ["🏠 ประเภทบ้าน", 8], ["🏷 ชื่อทำเล/ซอย", 8], ["📐 ขนาดพื้นที่", 8], ["📝 คำบรรยายบ้าน (อย่างน้อย 40 ตัวอักษร)", 8], ["🛏 ห้องนอน/ห้องน้ำ", 8], ["🗺 เขต/อำเภอ", 6], ["🔖 ชื่อประกาศ", 4]].map((x) => ({ label: x[0], pts: x[1] })),
+          popChecklist: [["📷 รูปอย่างน้อย 5 ใบ", 25], ["👤 ผู้มีสิทธิ์ขาย (ชื่อ+เบอร์)", 12], ["💼 ค่าคอม % ของผู้มีสิทธิ์ขาย", 10], ["💵 ราคา", 8], ["📍 ลิงก์แผนที่ (หมุด)", 8], ["🏠 ประเภททรัพย์", 6], ["🏷 ชื่อทำเล/ซอย", 6], ["📐 ขนาดพื้นที่", 6], ["📝 คำบรรยาย (40 ตัวอักษรขึ้นไป)", 6], ["🛏 ห้องนอน/ห้องน้ำ", 6], ["🗺 เขต/อำเภอ", 4], ["🔖 ชื่อประกาศ", 3]].map((x) => ({ label: x[0], pts: x[1] })),
           popMine: (this.state.properties || []).filter((p) => p.wantedId === w.id).map((p) => ({ title: (p.title && typeof p.title === "object" ? (p.title.th || p.title.en) : p.title) || p.id, meta: (p.isDraft ? "📝 ฉบับร่าง" : (p.listingStatus === "pending" ? "⏳ รอตรวจ" : "ส่งแล้ว")) + " · ครบ " + (Number(p.completenessPct) || 0) + "% · ≈" + (Number(p.feeEstimate) || 0) + " บาท", onEdit: () => { this.setState({ wantedPopId: "", prevTab: this.state.dashTab !== "list" ? this.state.dashTab : "", dashTab: "list" }); this.startEdit(p); } })),
           hasPopMine: (this.state.properties || []).some((p) => p.wantedId === w.id), popMineCount: (this.state.properties || []).filter((p) => p.wantedId === w.id).length,
           onClosePop: () => this.setState({ wantedPopId: "" }), stopPop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },

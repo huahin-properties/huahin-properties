@@ -423,6 +423,27 @@ service cloud.firestore {
     match /owners/{id} { allow read: if isAdmin(); allow write: if isAdmin(); }
     match /tenants/{id} { allow read: if isAdmin(); allow write: if isAdmin(); }
 
+    // SELLER RIGHTS ("ผู้มีสิทธิ์ขาย", 31 Dec 2026, owner-approved rule change): contact + commission info of the
+    // person/project that has the right to sell a property — one doc per property, doc id = property id.
+    // PRIVATE: only the admin team and the lister who submitted that property may read it; never public.
+    // A lister may create/edit it only for a property they own, and may NOT touch the admin-only keys
+    // (ownerCode / verified* / commissionConfirmed / importerCode) — those are written by the approval flow (admin) only.
+    match /sellerRights/{id} {
+      function srAdminKeys() { return ["ownerCode", "verified", "verifiedAt", "verifiedBy", "commissionConfirmed", "importerCode"]; }
+      function srOwnsProperty() {
+        return request.auth != null &&
+          exists(/databases/$(database)/documents/properties/$(id)) &&
+          get(/databases/$(database)/documents/properties/$(id)).data.listerId == request.auth.uid;
+      }
+      allow read: if isAdmin() || (request.auth != null && resource.data.listerId == request.auth.uid);
+      allow create: if isAdmin() || (srOwnsProperty() && request.resource.data.listerId == request.auth.uid
+                       && !request.resource.data.keys().hasAny(srAdminKeys()));
+      allow update: if isAdmin() || (request.auth != null && resource.data.listerId == request.auth.uid
+                       && request.resource.data.listerId == request.auth.uid
+                       && !request.resource.data.diff(resource.data).affectedKeys().hasAny(srAdminKeys()));
+      allow delete: if isOwner();
+    }
+
     // Admin credentials doc (legacy fallback login) and site settings —
     // never publicly readable; the values include a legacy plaintext
     // password fallback.

@@ -2665,3 +2665,53 @@ export async function retranslateProperty(propertyId) {
   }
   return { fixed, still: need.filter((l) => !done[l]), already: false };
 }
+
+
+// ---------------------------------------------------------------------------
+// ผู้มีสิทธิ์ขาย (sellerRights/{propertyId}) — private contact + commission info per property.
+// Lister writes their own; admin approval assigns the OW-### number and mirrors it to owners/{OW-###}.
+// ---------------------------------------------------------------------------
+export async function fetchSellerRights(propertyId) {
+  try { return await fetchDocById("sellerRights", propertyId); } catch (e) { console.warn("fetchSellerRights failed:", e); return null; }
+}
+export async function saveSellerRights(propertyId, listerId, data) {
+  const clean = {
+    listerId, propertyId: String(propertyId),
+    sellerType: String(data.sellerType || ""), name: String(data.name || "").trim(), phone: String(data.phone || "").trim(),
+    line: String(data.line || "").trim(), project: String(data.project || "").trim(),
+    commissionPct: data.commissionPct === "" || data.commissionPct == null ? null : Number(data.commissionPct),
+    note: String(data.note || "").trim(), updatedAt: Date.now(),
+  };
+  const prior = await fetchSellerRights(propertyId);
+  if (!prior) clean.createdAt = Date.now();
+  await setDoc("sellerRights", propertyId, clean);
+}
+export async function fetchAllSellerRights() { return fetchCollection("sellerRights"); }
+
+// Admin only. Assigns (or reuses, matched by phone digits) an OW-### number, marks the record verified,
+// and mirrors it to owners/{OW-###} so it shows in the Owners directory. Returns { code, importerCode }.
+export async function approveSellerRights(propertyId, opts) {
+  opts = opts || {};
+  const digits = (v) => String(v || "").replace(/\D/g, "");
+  const all = await fetchCollection("sellerRights");
+  const me = all.find((x) => x.id === String(propertyId));
+  if (!me) throw new Error("no seller rights");
+  const same = digits(me.phone) ? all.find((x) => x.id !== me.id && x.ownerCode && digits(x.phone) === digits(me.phone)) : null;
+  let code = me.ownerCode || (same && same.ownerCode) || "";
+  if (!code) {
+    const max = all.reduce((m, x) => { const n = parseInt(String(x.ownerCode || "").replace(/\D/g, ""), 10); return n > m ? n : m; }, 0);
+    code = "OW-" + String(max + 1).padStart(3, "0");
+  }
+  let importerCode = "";
+  try {
+    const roster = await fetchDocById("siteContent", "teamRoster");
+    const m = ((roster && roster.members) || []).find((x) => x.uid === me.listerId);
+    importerCode = (m && m.code) || "";
+  } catch (e) {}
+  let uid = ""; try { const a = authApp(); uid = (a && a.currentUser && a.currentUser.uid) || ""; } catch (e) {}
+  await setDoc("sellerRights", me.id, { ownerCode: code, verified: true, verifiedAt: Date.now(), verifiedBy: uid, commissionConfirmed: opts.commissionPct != null ? Number(opts.commissionPct) : (me.commissionPct != null ? me.commissionPct : null), importerCode });
+  const prev = (await fetchDocById("owners", code)) || {};
+  const ids = Array.from(new Set([].concat(prev.propertyIds || [], [me.id])));
+  await setDoc("owners", code, { id: code, ownerCode: code, name: me.name, phone: me.phone, line: me.line || "", project: me.project || "", sellerType: me.sellerType || "", importedBy: importerCode, importedByUid: me.listerId, propertyIds: ids, updatedAt: Date.now() });
+  return { code, importerCode };
+}

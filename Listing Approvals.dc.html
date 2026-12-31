@@ -139,6 +139,18 @@
           <div style="flex:1; min-width:200px;">
             <div style="font-size:14px; font-weight:700; color:oklch(40% 0.13 25);">{{ r.code }} <span style="font-weight:400; color:oklch(50% 0.02 60); font-size:12.5px;">— {{ r.zone }}</span></div>
             <div style="font-size:12.5px; color:oklch(50% 0.02 60);">{{ r.priceLabel }} · ผู้ลงประกาศ: {{ r.listerEmail }}</div>
+                <div style="margin-top:8px; border:2px solid oklch(65% 0.1 250); background:oklch(97% 0.015 250); border-radius:8px; padding:10px 12px;">
+                  <div style="font-size:13px; font-weight:700; color:oklch(35% 0.1 250); margin-bottom:6px;">📇 ผู้มีสิทธิ์ขาย <sc-if value="{{ r.srHasCode }}"><span style="color:oklch(40% 0.13 145);">· {{ r.srCode }}</span></sc-if></div>
+                  <sc-if value="{{ r.noSr }}"><div style="color:oklch(45% 0.17 27); font-weight:600;">⚠️ ยังไม่มีข้อมูลผู้มีสิทธิ์ขาย — อนุมัติไม่ได้ ให้เอเจนต์กรอกก่อน</div></sc-if>
+                  <sc-if value="{{ r.hasSr }}">
+                    <div>{{ r.srTypeLabel }} · <b>{{ r.srName }}</b> · <a href="{{ r.srPhoneHref }}" style="color:oklch(40% 0.13 25); font-weight:600;">📞 {{ r.srPhone }}</a> · LINE: {{ r.srLine }}</div>
+                    <div>โครงการ/ทรัพย์: {{ r.srProject }} · ค่าคอมที่ผู้มีสิทธิ์ขายให้: <b>{{ r.srPctLabel }}</b></div>
+                    <div>นำเข้าโดย: {{ r.srImporter }} {{ r.srNote }}</div>
+                    <sc-if value="{{ r.hasFb }}"><div>📊 ข้อมูลครบ {{ r.fbPct }}% · ค่านำทรัพย์ประมาณ <b>{{ r.fbFee }} บาท</b> (ล็อกยอดนี้ตอนอนุมัติ)</div></sc-if>
+                    <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">ยืนยันค่าคอมจริง <input type="number" value="{{ r.srPctVal }}" onInput="{{ r.onSrPct }}" style="width:70px; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:5px 8px;"> %</div>
+                    <div onClick="{{ r.onSrTick }}" style="margin-top:8px; font-size:14px; font-weight:700; cursor:pointer; color:oklch(35% 0.1 145);">{{ r.srTickMark }} ติดต่อผู้มีสิทธิ์ขายแล้ว ข้อมูลตรง</div>
+                  </sc-if>
+                </div>
             <sc-if value="{{ r.hasPublicCode }}" hint-placeholder-val="{{ false }}">
               <div style="display:inline-block; margin-top:3px; background:oklch(95% 0.05 150); border:1px solid oklch(85% 0.07 150); color:oklch(38% 0.11 150); padding:2px 9px; border-radius:100px; font-size:11px; font-weight:700;">{{ r.publicCodeLabel }}</div>
             </sc-if>
@@ -494,7 +506,7 @@ class Component extends DCLogic {
     el.scrollTop = el.scrollHeight;
   }
 
-  state = { noteOpen: "", noteCopied: "", wfOpen: {}, wfBusy: "", submissions: {}, reviewNote: {}, reviewStepKey: {}, reviewErr: {}, preview: {}, previewBusy: "", previewErr: {}, newIncoming: {}, copiedFor: "", caseMsgs: {}, replyDraft: {}, replyBusy: "", aiBusy: "", suggests: {}, suggestKey: {}, suggestBusy: "", caseErr: {}, infoReqFor: null, infoReqText: "", infoReqBusy: false, lightboxUrls: [], lightboxIndex: 0, wfBusy: "", actByProp: {}, openCaseId: "", properties: [], photosByProp: {}, listersById: {}, suspects: [], reports: [], filter: "all", loaded: false, adminRole: null, actionError: "", assignable: [], assignOpen: "", chatH: 0 };
+  state = { srById: {}, srTick: {}, srPct: {}, noteOpen: "", noteCopied: "", wfOpen: {}, wfBusy: "", submissions: {}, reviewNote: {}, reviewStepKey: {}, reviewErr: {}, preview: {}, previewBusy: "", previewErr: {}, newIncoming: {}, copiedFor: "", caseMsgs: {}, replyDraft: {}, replyBusy: "", aiBusy: "", suggests: {}, suggestKey: {}, suggestBusy: "", caseErr: {}, infoReqFor: null, infoReqText: "", infoReqBusy: false, lightboxUrls: [], lightboxIndex: 0, wfBusy: "", actByProp: {}, openCaseId: "", properties: [], photosByProp: {}, listersById: {}, suspects: [], reports: [], filter: "all", loaded: false, adminRole: null, actionError: "", assignable: [], assignOpen: "", chatH: 0 };
 
   componentWillUnmount() {
     Object.values(this._unsubs || {}).forEach((fn) => { try { fn(); } catch (e) {} });
@@ -524,6 +536,7 @@ class Component extends DCLogic {
       ]);
       const listersById = {};
       listers.forEach((l) => { listersById[l.id] = l; });
+      try { const srAll = await fb.fetchAllSellerRights(); const srById = {}; srAll.forEach((x) => { srById[x.id] = x; }); this.setState({ srById }); } catch (e) { console.warn("sellerRights load failed:", e); }
       const photosByProp = {};
       (allPhotos || []).forEach((ph) => {
         if (!ph.propertyId) return;
@@ -1235,9 +1248,21 @@ class Component extends DCLogic {
   }
 
   async approve(id) {
+    const sr = this.state.srById[id];
+    if (!sr || !String(sr.name || "").trim() || !String(sr.phone || "").trim()) { this.setState({ actionError: "อนุมัติไม่ได้ — ทรัพย์นี้ไม่มีข้อมูลผู้มีสิทธิ์ขาย (ชื่อ + เบอร์) ให้เอเจนต์กรอกก่อน" }); return; }
+    if (!this.state.srTick[id]) { this.setState({ actionError: "อนุมัติไม่ได้ — ติ๊ก \"ติดต่อผู้มีสิทธิ์ขายแล้ว ข้อมูลตรง\" ก่อน" }); return; }
     const prev = this.state.properties;
     this.setState((s) => ({ actionError: "", properties: s.properties.map((p) => (p.id === id ? { ...p, listingStatus: "live" } : p)) }));
-    try { await this._fb.approveListing(id); } catch (e) {
+    try {
+      await this._fb.approveListing(id);
+      const pct = this.state.srPct[id] !== undefined && this.state.srPct[id] !== "" ? Number(this.state.srPct[id]) : undefined;
+      const r = await this._fb.approveSellerRights(id, { commissionPct: pct });
+      const pr = (this.state.properties || []).find((x) => x.id === id) || {};
+      const fee = Number(pr.feeEstimate) || 0;
+      if (pr.wantedId || fee > 0) await this._fb.updateDocFields("properties", id, { feeFinal: fee, feeFinalAt: Date.now() });
+      this.setState((s2) => ({ srById: { ...s2.srById, [id]: { ...(s2.srById[id] || {}), ownerCode: r.code, verified: true, importerCode: r.importerCode } } }));
+      try { await this._fb.logActivity({ type: "property_approved", propertyId: id, summary: `อนุมัติทรัพย์ ${id} · ผู้มีสิทธิ์ขาย ${r.code} · นำเข้าโดย ${r.importerCode || "-"} · ค่านำทรัพย์ ${fee} บาท (ครบ ${Number(pr.completenessPct) || 0}%)` }); } catch (e) {}
+    } catch (e) {
       console.warn("approve failed:", e);
       this.setState({ properties: prev, actionError: "อนุมัติไม่สำเร็จ — เฉพาะ Owner เท่านั้นที่อนุมัติประกาศได้ (บัญชี Staff ทำได้แค่เตรียมข้อมูล)" });
       return;
@@ -1566,6 +1591,18 @@ class Component extends DCLogic {
           onComplete: () => this.setReview(p, "data_complete"),
           showViewLink: p.source !== "owner_submission",
           contactName: p.contactName || "-", contactPhone: p.contactPhone || "-",
+          hasSr: !!this.state.srById[p.id], noSr: !this.state.srById[p.id],
+          srTypeLabel: ({ owner: "เจ้าของ", project_sales: "ฝ่ายขายโครงการ", delegate: "ผู้รับมอบสิทธิ์ขาย" })[(this.state.srById[p.id] || {}).sellerType] || "-",
+          srName: (this.state.srById[p.id] || {}).name || "-", srPhone: (this.state.srById[p.id] || {}).phone || "-", srPhoneHref: "tel:" + String((this.state.srById[p.id] || {}).phone || "").replace(/[^0-9+]/g, ""),
+          srLine: (this.state.srById[p.id] || {}).line || "-", srProject: (this.state.srById[p.id] || {}).project || "-", srNote: (this.state.srById[p.id] || {}).note || "",
+          srPctLabel: (this.state.srById[p.id] || {}).commissionPct != null ? (this.state.srById[p.id] || {}).commissionPct + "%" : "ไม่ได้ระบุ",
+          srImporter: ((this.state.listersById[p.listerId] || {}).displayName || (this.state.listersById[p.listerId] || {}).name || p.listerId || "-"),
+          srCode: (this.state.srById[p.id] || {}).ownerCode || "", srHasCode: !!(this.state.srById[p.id] || {}).ownerCode,
+          srTick: !!this.state.srTick[p.id], srTickMark: this.state.srTick[p.id] ? "☑" : "☐",
+          onSrTick: () => this.setState((s2) => ({ srTick: { ...s2.srTick, [p.id]: !s2.srTick[p.id] } })),
+          srPctVal: this.state.srPct[p.id] !== undefined ? this.state.srPct[p.id] : ((this.state.srById[p.id] || {}).commissionPct != null ? String((this.state.srById[p.id] || {}).commissionPct) : ""),
+          onSrPct: (e) => { const v = e.target.value; this.setState((s2) => ({ srPct: { ...s2.srPct, [p.id]: v } })); },
+          fbPct: Number(p.completenessPct) || 0, fbFee: Number(p.feeEstimate) || 0, hasFb: Number(p.feeEstimate) > 0 || !!p.wantedId,
           contactEmailLabel: p.contactEmail ? "· " + p.contactEmail : "",
           txnLabel: p.status === "rent" ? "ฝากเช่า" : "ฝากขาย",
           typeLabel: ({ villa: "พูลวิลล่า", house: "บ้านเดี่ยว", condo: "คอนโด", land: "ที่ดิน", commercial: "เชิงพาณิชย์" })[p.type] || p.type || "-",
