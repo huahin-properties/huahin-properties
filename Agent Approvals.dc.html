@@ -63,7 +63,7 @@
       </div>
       <div style="border-top:1px solid oklch(93% 0.01 70); margin-top:16px; padding-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
         <div onClick="{{ onOpenInvite }}" style="background:oklch(40% 0.13 25); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">🎟 สร้างลิงก์เชิญสมัครทีมงาน (24 ชม. · 1 คน)</div>
-        <sc-if value="{{ ownerNotBound }}"><div onClick="{{ onBindOwner }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">🔗 ผูก HPT-001 กับบัญชีแอดมินที่ล็อกอินอยู่</div></sc-if>
+        <sc-if value="{{ ownerNotBound }}"><div onClick="{{ onBindOwner }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">{{ bindLabel }}</div></sc-if>
         <sc-if value="{{ ownerBound }}"><div style="font-size:12.5px; color:oklch(38% 0.1 150);">✅ HPT-001 ผูกกับบัญชีแอดมินนี้แล้ว</div></sc-if>
       </div>
       <div style="border-top:1px solid oklch(93% 0.01 70); margin-top:16px; padding-top:14px;">
@@ -196,6 +196,7 @@ class Component extends DCLogic {
       const email = this._fb.currentAuthEmail();
       const old = await this._fb.fetchDocById("listers", uid);
       if (!old) await this._fb.setDoc("listers", uid, { name: me.name || "", role: "lister", phone: "", email, status: "approved", createdAt: Date.now() });
+      else if (!old.name && me.name) await this._fb.updateDocFields("listers", uid, { name: me.name });
       const next = t.members.map((m) => (m.code === "HPT-001" ? Object.assign({}, m, { uid, roles: m.roles.slice() }) : m));
       await T.saveRoster(this._fb, next);
       this.setState({ roles: t.roles, members: next, teamErr: "" });
@@ -384,12 +385,15 @@ class Component extends DCLogic {
     const pillS = (on) => "padding:7px 14px; border-radius:100px; font-size:12.5px; cursor:pointer; user-select:none; " + (on ? "background:oklch(38% 0.12 250); color:white;" : "background:white; color:oklch(35% 0.02 60); border:1px solid oklch(88% 0.01 70);");
     const everyoneN = (this.state.listers || []).length + (this.state.members || []).filter((m) => String(m.uid).indexOf("m-") === 0).length;
     const cntTag = (t) => (this.state.listers || []).filter((l) => hasTag(TT.memberOf(membersAll, l.id), t)).length + (this.state.members || []).filter((m) => String(m.uid).indexOf("m-") === 0 && hasTag(m, t)).length;
+    const hptMe = (this.state.members || []).find((m) => m.code === "HPT-001");
+    let myUid = ""; try { myUid = (this._fb && this._fb.currentAuthUid && this._fb.currentAuthUid()) || ""; } catch (e) {}
     const tagPills = [{ id: "all", text: "ทุกคน (" + everyoneN + ")" }, ...rolesAll.map((ro) => ({ id: ro.id, text: ro.icon + " " + ro.short + " (" + cntTag(ro.id) + ")" })), { id: "none", text: "ยังไม่มีหน้าที่ (" + cntTag("none") + ")" }]
       .map((x) => ({ text: x.text, style: pillS(this.state.tagFilter === x.id), onClick: () => this.setState({ tagFilter: x.id }) }));
     return {
       onBindOwner: () => this.bindOwner(), onOpenInvite: () => window.HH_INVITE && window.HH_INVITE.open("th"),
-      ownerBound: !!(this.state.members || []).find((m) => m.code === "HPT-001" && String(m.uid).indexOf("m-") !== 0),
-      ownerNotBound: !(this.state.members || []).find((m) => m.code === "HPT-001" && String(m.uid).indexOf("m-") !== 0),
+      ownerBound: !!hptMe && String(hptMe.uid).indexOf("m-") !== 0 && hptMe.uid === myUid,
+      ownerNotBound: !(hptMe && String(hptMe.uid).indexOf("m-") !== 0 && hptMe.uid === myUid),
+      bindLabel: (hptMe && String(hptMe.uid).indexOf("m-") !== 0) ? "🔗 ย้าย HPT-001 มาที่บัญชีที่ล็อกอินอยู่นี้ (บัญชีนี้ยังไม่ใช่ HPT-001)" : "🔗 ผูก HPT-001 กับบัญชีแอดมินที่ล็อกอินอยู่",
       tagPills, manualRows, newManualName: this.state.newManualName, onNewManualName: (e) => this.setState({ newManualName: e.target.value }), onAddManual: () => this.addManual(),
       roleList, teamErr: this.state.teamErr, newRoleName: this.state.newRoleName, onNewRoleName: (e) => this.setState({ newRoleName: e.target.value }), onAddRole: () => this.addRole(),
       onLogout: () => { this._fb.logoutAdmin(); window.location.href = "Admin Login.dc.html"; },
