@@ -146,7 +146,7 @@
                     <div>{{ r.srTypeLabel }} · <b>{{ r.srName }}</b> · <a href="{{ r.srPhoneHref }}" style="color:oklch(40% 0.13 25); font-weight:600;">📞 {{ r.srPhone }}</a> · LINE: {{ r.srLine }}</div>
                     <div>โครงการ/ทรัพย์: {{ r.srProject }} · ค่าคอมที่ผู้มีสิทธิ์ขายให้: <b>{{ r.srPctLabel }}</b></div>
                     <div>นำเข้าโดย: {{ r.srImporter }} {{ r.srNote }}</div>
-                    <sc-if value="{{ r.hasFb }}"><div>📊 ข้อมูลครบ {{ r.fbPct }}% · ค่านำทรัพย์ประมาณ <b>{{ r.fbFee }} บาท</b> (ล็อกยอดนี้ตอนอนุมัติ)</div></sc-if>
+                    <sc-if value="{{ r.hasFb }}"><div>💰 เพิ่มตามออเดอร์ · ค่านำทรัพย์ <b>{{ r.fbFee }} บาท</b> (ล็อกยอดนี้ตอนอนุมัติ)</div></sc-if><sc-if value="{{ r.noFb }}"><div>➕ เพิ่มเอง — ไม่มีค่านำทรัพย์</div></sc-if>
                     <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">ยืนยันค่าคอมจริง <input type="number" value="{{ r.srPctVal }}" onInput="{{ r.onSrPct }}" style="width:70px; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:5px 8px;"> %</div>
                     <div onClick="{{ r.onSrTick }}" style="margin-top:8px; font-size:14px; font-weight:700; cursor:pointer; color:oklch(35% 0.1 145);">{{ r.srTickMark }} ติดต่อผู้มีสิทธิ์ขายแล้ว ข้อมูลตรง</div>
                   </sc-if>
@@ -1258,8 +1258,8 @@ class Component extends DCLogic {
       const pct = this.state.srPct[id] !== undefined && this.state.srPct[id] !== "" ? Number(this.state.srPct[id]) : undefined;
       const r = await this._fb.approveSellerRights(id, { commissionPct: pct });
       const pr = (this.state.properties || []).find((x) => x.id === id) || {};
-      const fee = Number(pr.feeEstimate) || 0;
-      if (pr.wantedId || fee > 0) await this._fb.updateDocFields("properties", id, { feeFinal: fee, feeFinalAt: Date.now() });
+      const fee = pr.wantedId ? (Number(pr.feeBase) || Number(pr.feeEstimate) || 0) : 0;
+      if (pr.wantedId) await this._fb.updateDocFields("properties", id, { feeFinal: fee, feeFinalAt: Date.now() });
       this.setState((s2) => ({ srById: { ...s2.srById, [id]: { ...(s2.srById[id] || {}), ownerCode: r.code, verified: true, importerCode: r.importerCode } } }));
       try { await this._fb.logActivity({ type: "property_approved", propertyId: id, summary: `อนุมัติทรัพย์ ${id} · ผู้มีสิทธิ์ขาย ${r.code} · นำเข้าโดย ${r.importerCode || "-"} · ค่านำทรัพย์ ${fee} บาท (ครบ ${Number(pr.completenessPct) || 0}%)` }); } catch (e) {}
     } catch (e) {
@@ -1602,7 +1602,7 @@ class Component extends DCLogic {
           onSrTick: () => this.setState((s2) => ({ srTick: { ...s2.srTick, [p.id]: !s2.srTick[p.id] } })),
           srPctVal: this.state.srPct[p.id] !== undefined ? this.state.srPct[p.id] : ((this.state.srById[p.id] || {}).commissionPct != null ? String((this.state.srById[p.id] || {}).commissionPct) : ""),
           onSrPct: (e) => { const v = e.target.value; this.setState((s2) => ({ srPct: { ...s2.srPct, [p.id]: v } })); },
-          fbPct: Number(p.completenessPct) || 0, fbFee: Number(p.feeEstimate) || 0, hasFb: Number(p.feeEstimate) > 0 || !!p.wantedId,
+          fbPct: Number(p.completenessPct) || 0, fbFee: Number(p.feeBase) || Number(p.feeEstimate) || 0, hasFb: !!p.wantedId, noFb: !p.wantedId,
           contactEmailLabel: p.contactEmail ? "· " + p.contactEmail : "",
           txnLabel: p.status === "rent" ? "ฝากเช่า" : "ฝากขาย",
           typeLabel: ({ villa: "พูลวิลล่า", house: "บ้านเดี่ยว", condo: "คอนโด", land: "ที่ดิน", commercial: "เชิงพาณิชย์" })[p.type] || p.type || "-",

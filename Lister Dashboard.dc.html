@@ -160,17 +160,8 @@
 {{ pop.note }}</div></sc-if>
               </div>
 
-              <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin:16px 0 4px;">💰 ค่านำทรัพย์ยิ่งกรอกครบ ยิ่งได้เต็ม</div>
-              <div style="font-size:13px; color:oklch(45% 0.02 60); margin-bottom:8px;">ข้อมูลครบ 100% = {{ pop.fee }} บาท ถ้าไม่ครบ ลดตามสัดส่วนอัตโนมัติ (บ้านที่ไม่ตรงนักก็ยังรับ จ่ายตามความเหมาะสม)</div>
-              <div style="height:16px; border-radius:100px; background:linear-gradient(90deg, oklch(58% 0.2 27), oklch(72% 0.16 70), oklch(62% 0.16 145));"></div>
-              <div style="display:flex; justify-content:space-between; margin-top:5px;">
-                <sc-for list="{{ popTicks }}" as="t" hint-placeholder-count="0"><div style="text-align:center; font-size:12px; color:oklch(35% 0.02 60); line-height:1.35;"><b>{{ t.pct }}%</b><br>{{ t.money }}฿</div></sc-for>
-              </div>
-
-              <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin:16px 0 6px;">📋 ต้องกรอกอะไรบ้าง (คะแนนเต็ม 100)</div>
-              <div style="display:flex; flex-direction:column;">
-                <sc-for list="{{ popChecklist }}" as="c" hint-placeholder-count="0"><div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid oklch(93% 0.01 70); font-size:14.5px; color:oklch(28% 0.02 60);"><span>{{ c.label }}</span><b style="white-space:nowrap; color:oklch(45% 0.13 145);">{{ c.pts }} คะแนน</b></div></sc-for>
-              </div>
+              <div style="font-size:16px; font-weight:700; color:oklch(40% 0.13 145); margin:14px 0 2px;">💰 ค่านำทรัพย์ {{ pop.fee }} บาท/หลัง</div>
+              <div style="font-size:13px; color:oklch(45% 0.02 60); margin-bottom:6px;">เมื่อบ้านตรงสเปกและแอดมินอนุมัติ · กรอกข้อมูลให้ครบก่อนส่งตรวจ</div>
 
               <sc-if value="{{ hasPopMine }}">
                 <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin:16px 0 6px;">🏡 บ้านที่ฉันเพิ่มให้ลูกค้ารายนี้ ({{ popMineCount }})</div>
@@ -199,7 +190,7 @@
                     <sc-if value="{{ w.hasBudget }}"><div>💵 <b>งบ:</b> {{ w.budget }}</div></sc-if>
                     <sc-if value="{{ w.hasNote }}"><div style="color:oklch(50% 0.02 60);">📝 มีข้อสรุปลูกค้าเพิ่มเติม — กดดูทั้งหมด</div></sc-if>
                   </div>
-                  <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์ สูงสุด {{ w.fee }} บาท/หลัง</div></sc-if>
+                  <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์ {{ w.fee }} บาท/หลัง</div></sc-if>
                   <div style="margin-top:10px; background:{{ w.border }}; color:white; text-align:center; padding:12px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">👆 กดดูรายละเอียด และเพิ่มบ้านที่ตรง</div>
                   </sc-if>
                 </div>
@@ -760,16 +751,8 @@
         <sc-if value="{{ editPopup }}"><div onClick="{{ onBackToList }}" style="position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:69;"></div></sc-if>
         <div style="{{ editWrapStyle }}">
         <sc-if value="{{ editPopup }}"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><div style="font-size:15px; font-weight:700; color:oklch(35% 0.1 70);">🎯 เพิ่มบ้านให้ลูกค้ากำลังหา</div><div onClick="{{ onBackToList }}" style="font-size:14px; font-weight:700; color:oklch(40% 0.13 25); cursor:pointer; border:1px solid oklch(80% 0.05 25); padding:6px 14px; border-radius:100px;">✕ ปิด</div></div></sc-if>
-        <div style="position:sticky; top:0; z-index:5; background:white; border:2px solid {{ cmColor }}; border-radius:12px; padding:12px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-          <sc-if value="{{ cmLinked }}"><div style="font-size:13px; color:oklch(35% 0.08 70); background:oklch(94% 0.09 95); border-radius:8px; padding:7px 10px; margin-bottom:8px; line-height:1.45;">🎯 บ้านหลังนี้ตอบโจทย์ลูกค้า: <b>{{ cmLinkedText }}</b> <span onClick="{{ onCmUnlink }}" style="text-decoration:underline; cursor:pointer; margin-left:6px; white-space:nowrap;">ไม่ใช่ใบนี้</span></div></sc-if>
-          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
-            <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60);">📊 ข้อมูลครบ {{ cmPct }}%</div>
-            <div style="font-size:15px; font-weight:700; color:{{ cmColor }};">💰 ≈ {{ cmFee }} บาท <span style="font-size:12px; font-weight:400; color:oklch(50% 0.02 60);">(เต็ม {{ cmBase }})</span></div>
-          </div>
-          <div style="height:10px; background:oklch(92% 0.01 70); border-radius:100px; overflow:hidden; margin:7px 0;"><div style="height:100%; width:{{ cmPct }}%; background:{{ cmColor }}; border-radius:100px;"></div></div>
-          <sc-if value="{{ cmHasMissing }}"><div style="font-size:12.5px; color:oklch(40% 0.02 60); line-height:1.5;">ยังขาด: {{ cmMissingText }} — กรอกเพิ่มแล้วค่านำทรัพย์จะเพิ่มขึ้น</div></sc-if>
-          <sc-if value="{{ cmFull }}"><div style="font-size:12.5px; color:oklch(40% 0.13 145); font-weight:600;">✅ ข้อมูลครบ ได้ค่านำทรัพย์เต็มจำนวน</div></sc-if>
-        </div>
+<sc-if value="{{ cmLinked }}"><div style="font-size:13.5px; color:oklch(30% 0.08 70); background:oklch(94% 0.09 95); border-radius:10px; padding:9px 12px; margin-bottom:12px; line-height:1.5;">🎯 <b>เพิ่มตามออเดอร์:</b> {{ cmLinkedText }}<div style="margin-top:3px; font-weight:700; color:oklch(40% 0.13 145);">💰 ค่านำทรัพย์ {{ cmBase }} บาท/หลัง (เมื่ออนุมัติ) <span onClick="{{ onCmUnlink }}" style="text-decoration:underline; cursor:pointer; margin-left:6px; white-space:nowrap; font-weight:400; color:oklch(35% 0.08 70);">ไม่ใช่ใบนี้</span></div></div></sc-if>
+        <sc-if value="{{ cmHasMissing }}"><div style="font-size:12.5px; color:oklch(42% 0.15 27); background:oklch(97% 0.03 27); border-radius:8px; padding:7px 10px; margin-bottom:12px; line-height:1.5;">⚠️ บันทึกฉบับร่างได้ แต่ <b>ส่งตรวจต้องกรอกให้ครบ:</b> {{ cmMissingText }}</div></sc-if>
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
             <div style="font-family:'Playfair Display',serif; font-size:19px; color:oklch(20% 0.02 60);">{{ editTitle }}</div>
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -1878,6 +1861,18 @@ class Component extends DCLogic {
       this.setState({ quotaMsg: "ส่งตรวจไม่ได้ — ยังไม่มีข้อมูลผู้มีสิทธิ์ขาย (ชื่อ + เบอร์) กด ✏️ แก้ไข แล้วกรอกช่อง \"ผู้มีสิทธิ์ขาย\" ก่อน", popToast: "ส่งตรวจไม่ได้ — กรอกข้อมูลผู้มีสิทธิ์ขาย (ชื่อ + เบอร์) ในรายการนั้นก่อน" });
       return;
     }
+    { // บังคับกรอกให้ครบก่อนส่งตรวจ
+      const tx = (v) => String(v && typeof v === "object" ? (v.th || v.en || "") : (v || "")).trim();
+      const land = p.type === "land", miss = [];
+      if ((p.photos || []).length < 5) miss.push("รูปอย่างน้อย 5 ใบ");
+      if (!p.type) miss.push("ประเภททรัพย์"); if (!p.area) miss.push("เขต/อำเภอ"); if (!tx(p.zone)) miss.push("ชื่อทำเล/ซอย");
+      if (!(Number(p.price) > 0)) miss.push("ราคา"); if (!tx(p.mapLink)) miss.push("ลิงก์แผนที่");
+      if (!(Number(p.livingArea) > 0 || Number(p.landSize) > 0 || Number(p.landRai) > 0 || Number(p.landNgan) > 0 || Number(p.landWah) > 0)) miss.push("ขนาดพื้นที่");
+      if (tx(p.description).length < 40) miss.push("คำบรรยาย (40 ตัวอักษรขึ้นไป)"); if (!tx(p.title)) miss.push("ชื่อประกาศ");
+      if (!land && !(p.bedrooms && p.bathrooms)) miss.push("ห้องนอน/ห้องน้ำ");
+      if (!(Number(sr.commissionPct) > 0)) miss.push("ค่าคอม % ของผู้มีสิทธิ์ขาย");
+      if (miss.length) { this.setState({ quotaMsg: "ส่งตรวจไม่ได้ — ยังขาด: " + miss.join(" · ") + " (กด ✏️ แก้ไข แล้วกรอกให้ครบ)", popToast: "⚠️ ส่งตรวจไม่ได้ — ยังขาด: " + miss.join(" · ") }); return; }
+    }
     const merged = { ...p }; delete merged.coverUrl;
     try {
       await this._fb.submitForApproval(p.id, merged, { staffPending: this.state.adminRole === "staff" });
@@ -1927,7 +1922,7 @@ class Component extends DCLogic {
     const pct = Math.round(got / tot * 100);
     const linked = WT ? WT.sorted(st.wanted || []).find((w) => w.id === st.wantedLinkId) || null : null;
     const base = linked ? linked.fee : ((st.wantedLinkId && st.wantedFeeKeep > 0) ? st.wantedFeeKeep : 600);
-    return { pct, missing: items.filter((x) => x.ok < 1 && x.miss).map((x) => x.miss), linked, base, fee: Math.round(base * pct / 100 / 10) * 10 };
+    return { pct, missing: items.filter((x) => x.ok < 1 && x.miss).map((x) => x.miss), linked, base, fee: (linked || st.wantedLinkId) ? base : 0 };
   }
 
   startNew(wid) {
@@ -3081,7 +3076,7 @@ class Component extends DCLogic {
         lifecycleLabel: lc.label, lifecycleBg: lc.bg, lifecycleColor: lc.color,
         expiryLabel: lifecycle === "live" && daysLeft !== null ? `เหลือ ${daysLeft} วัน` : "",
         viewCountLabel: `👁️ ${p.viewCount || 0} ครั้ง`,
-        hasFee: !!p.wantedId || Number(p.feeEstimate) > 0, feeLabel: "📊 ครบ " + (Number(p.completenessPct) || 0) + "% · 💰≈" + (Number(p.feeEstimate) || 0) + " บาท",
+        hasFee: !!p.wantedId, feeLabel: "💰 ตามออเดอร์ · ค่านำทรัพย์ " + (Number(p.feeBase) || Number(p.feeEstimate) || 0) + " บาท",
         rejectReasonLabel: lifecycle === "rejected" && p.rejectReason ? `เหตุผล: ${p.rejectReason}` : "",
         publishIcon: actionIcon, publishLabel: actionLabel, publishColor: actionColor,
         ctaVisible: !isLiveOrPaused && lifecycle !== "pending" && lifecycle !== "offline",
@@ -3227,13 +3222,13 @@ class Component extends DCLogic {
           pop: { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, badge: P.badge, bg: P.bg, border: P.border },
           popTicks: [0, 25, 50, 75, 100].map((pc) => ({ pct: pc, money: Math.round(w.fee * pc / 100 / 10) * 10 })),
           popChecklist: [["📷 รูปอย่างน้อย 5 ใบ", 25], ["👤 ผู้มีสิทธิ์ขาย (ชื่อ+เบอร์)", 12], ["💼 ค่าคอม % ของผู้มีสิทธิ์ขาย", 10], ["💵 ราคา", 8], ["📍 ลิงก์แผนที่ (หมุด)", 8], ["🏠 ประเภททรัพย์", 6], ["🏷 ชื่อทำเล/ซอย", 6], ["📐 ขนาดพื้นที่", 6], ["📝 คำบรรยาย (40 ตัวอักษรขึ้นไป)", 6], ["🛏 ห้องนอน/ห้องน้ำ", 6], ["🗺 เขต/อำเภอ", 4], ["🔖 ชื่อประกาศ", 3]].map((x) => ({ label: x[0], pts: x[1] })),
-          popMine: (this.state.properties || []).filter((p) => p.wantedId === w.id).map((p) => ({ title: (p.title && typeof p.title === "object" ? (p.title.th || p.title.en) : p.title) || p.id, meta: (p.isDraft ? "📝 ฉบับร่าง" : (p.listingStatus === "pending" ? "⏳ รอตรวจ" : "ส่งแล้ว")) + " · ครบ " + (Number(p.completenessPct) || 0) + "% · ≈" + (Number(p.feeEstimate) || 0) + " บาท", onEdit: () => { this.setState({ wantedPopId: "", prevTab: this.state.dashTab !== "list" ? this.state.dashTab : "", dashTab: "list" }); this.startEdit(p); } })),
+          popMine: (this.state.properties || []).filter((p) => p.wantedId === w.id).map((p) => ({ title: (p.title && typeof p.title === "object" ? (p.title.th || p.title.en) : p.title) || p.id, meta: (p.isDraft ? "📝 ฉบับร่าง" : (p.listingStatus === "pending" ? "⏳ รอตรวจ" : "ส่งแล้ว")) + " · ค่านำทรัพย์ " + (Number(p.feeBase) || Number(p.feeEstimate) || 0) + " บาท", onEdit: () => { this.setState({ wantedPopId: "", prevTab: this.state.dashTab !== "list" ? this.state.dashTab : "", dashTab: "list" }); this.startEdit(p); } })),
           hasPopMine: (this.state.properties || []).some((p) => p.wantedId === w.id), popMineCount: (this.state.properties || []).filter((p) => p.wantedId === w.id).length,
           onClosePop: () => this.setState({ wantedPopId: "" }), stopPop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
           onStartFromPop: () => this.startNew(w.id),
         };
       })(),
-      ...(() => { const c = this._completeness(); return { cmPct: c.pct, cmFee: c.fee, cmBase: c.base, cmColor: c.pct >= 100 ? "oklch(45% 0.13 145)" : (c.pct >= 70 ? "oklch(55% 0.14 70)" : "oklch(50% 0.19 27)"), cmLinked: !!c.linked, cmLinkedText: c.linked ? c.linked.text : "", onCmUnlink: () => this.setState({ wantedLinkId: "" }), cmHasMissing: c.missing.length > 0, cmFull: c.missing.length === 0, cmMissingText: c.missing.slice(0, 4).join(" · ") + (c.missing.length > 4 ? " และอีก " + (c.missing.length - 4) + " รายการ" : "") }; })(),
+      ...(() => { const c = this._completeness(); return { cmPct: c.pct, cmFee: c.fee, cmBase: c.base, cmColor: c.pct >= 100 ? "oklch(45% 0.13 145)" : (c.pct >= 70 ? "oklch(55% 0.14 70)" : "oklch(50% 0.19 27)"), cmLinked: !!c.linked, cmLinkedText: c.linked ? c.linked.text : "", onCmUnlink: () => this.setState({ wantedLinkId: "" }), cmHasMissing: c.missing.length > 0, cmFull: c.missing.length === 0, cmMissingText: c.missing.join(" · ") }; })(),
       customerApptRows: apptRowsAll.filter((a) => a.isFromCustomer),
       ownApptRows: apptRowsAll.filter((a) => !a.isFromCustomer),
       customerApptCount: apptRowsAll.filter((a) => a.isFromCustomer).length,
