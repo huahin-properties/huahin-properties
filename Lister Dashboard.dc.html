@@ -131,30 +131,18 @@
         </div>
       </sc-if>
 
-      <sc-if value="{{ isSettingsTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintSettings }}</div></sc-if>
       <sc-if value="{{ isListTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintList }}</div></sc-if>
       <sc-if value="{{ isCollectionsTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintCollections }}</div></sc-if>
       <sc-if value="{{ isApptTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintAppt }}</div></sc-if>
 
       <sc-if value="{{ isSettingsTab }}">
 
-      <sc-if value="{{ showProfileChecklist }}">
-        <div style="background:white; border-radius:8px; padding:16px 22px; margin-bottom:22px;">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:10px; flex-wrap:wrap;">
-            <div style="font-size:13px; color:oklch(35% 0.02 60); font-weight:600;">{{ dt.profileCompleteness }} {{ profileCompletePct }}%</div>
-          </div>
-          <div style="background:oklch(93% 0.005 70); border-radius:100px; height:6px; overflow:hidden;">
-            <div style="background:oklch(45% 0.13 25); height:100%; width:{{ profileCompletePct }}%; border-radius:100px;"></div>
-          </div>
-          <sc-if value="{{ profileMissingText }}"><div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-top:6px;">{{ dt.missingPrefix }} {{ profileMissingText }}</div></sc-if>
-        </div>
-      </sc-if>
 
       <!-- Sprint 01 Phase 4: Website Settings -->
       <sc-if value="{{ showList }}">
-      <div style="background:white; border-radius:8px; padding:20px 22px; margin-bottom:22px;">
+      <div style="background:white; border-radius:8px; padding:10px 14px; margin-bottom:10px;">
         <div onClick="{{ onToggleProfileSettings }}" style="display:flex; align-items:center; justify-content:space-between; cursor:pointer;">
-          <div style="font-size:14px; font-weight:600; color:oklch(25% 0.02 60);">{{ dt.sectionSettingsTitle }}</div>
+          <div style="font-size:13px; font-weight:600; color:oklch(25% 0.02 60);">{{ dt.sectionSettingsTitle }} <span style="font-weight:400; color:oklch(50% 0.02 60); font-size:11px;">· {{ profileCompletePct }}%</span></div>
           <div style="font-size:13px; color:oklch(50% 0.02 60);">{{ profileSettingsToggleLabel }}</div>
         </div>
         <sc-if value="{{ showProfileSettings }}">
@@ -302,6 +290,17 @@
               <div onClick="{{ onSaveProfileSettings }}" style="display:inline-block; background:oklch(40% 0.13 25); color:white; padding:10px 22px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">{{ ps_saveLabel }}</div>
               <sc-if value="{{ ps_saveMsg }}"><div style="font-size:12px; color:oklch(45% 0.13 145);">{{ ps_saveMsg }}</div></sc-if>
             </div>
+<sc-if value="{{ showProfileChecklist }}">
+        <div style="border-top:1px solid oklch(92% 0.01 70); padding-top:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; gap:10px; flex-wrap:wrap;">
+            <div style="font-size:13px; color:oklch(35% 0.02 60); font-weight:600;">{{ dt.profileCompleteness }} {{ profileCompletePct }}%</div>
+          </div>
+          <div style="background:oklch(93% 0.005 70); border-radius:100px; height:6px; overflow:hidden;">
+            <div style="background:oklch(45% 0.13 25); height:100%; width:{{ profileCompletePct }}%; border-radius:100px;"></div>
+          </div>
+          <sc-if value="{{ profileMissingText }}"><div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-top:6px;">{{ dt.missingPrefix }} {{ profileMissingText }}</div></sc-if>
+        </div>
+      </sc-if>
           </div>
         </sc-if>
       </div>
@@ -1500,7 +1499,7 @@ class Component extends DCLogic {
     colName: "", colMsg: "", colEditingId: "", colEditingName: "",
     showDeleteConfirm: false, deleteTargetId: "", deleting: false,
     showBuyerModal: false, buyerTargetId: "", buyer_name: "", buyer_phone: "", buyer_email: "", buyerMsg: "", buyerIsError: false, buyerSaving: false,
-    showProfileSettings: true, advOpen: false, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_email: "",
+    showProfileSettings: false, advOpen: false, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_email: "",
     ps_newPassword: "", ps_confirmPassword: "", ps_pwSaving: false, ps_pwMsg: "",
     ps_aiPersonaText: "", ps_themeColor: "", ps_bioText: "", ps_saving: false, ps_saveMsg: "",
     ps_fb: "", ps_tiktok: "", ps_youtube: "", ps_instagram: "",
