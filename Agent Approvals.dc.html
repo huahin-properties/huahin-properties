@@ -77,7 +77,7 @@
           <sc-for list="{{ manualRows }}" as="mr" hint-placeholder-count="1">
             <div style="border:1px solid oklch(92% 0.01 70); border-radius:8px; padding:8px 10px;">
               <div style="font-size:13.5px; font-weight:600; margin-bottom:6px;"><span style="{{ mr.codeStyle }}">{{ mr.code }}</span> {{ mr.name }} <span onClick="{{ mr.onRename }}" style="font-size:12px; font-weight:400; color:oklch(40% 0.1 250); cursor:pointer; padding:3px 6px;">✏️ แก้ชื่อ</span></div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;"><sc-for list="{{ mr.chips }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.onToggle }}" style="{{ c.style }}">{{ c.text }}</span></sc-for></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;"><sc-for list="{{ mr.chips }}" as="c" hint-placeholder-count="4"><div onClick="{{ c.onToggle }}" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; padding:3px 6px; user-select:none;"><span style="{{ c.trackStyle }}"><span style="{{ c.knobStyle }}"></span></span><span style="font-size:12.5px; color:oklch(30% 0.02 60);">{{ c.label }}</span></div></sc-for></div>
             </div>
           </sc-for>
         </div>
@@ -116,7 +116,7 @@
               <span style="{{ r.codeStyle }}">{{ r.codeLabel }}</span>
               <sc-if value="{{ r.hasCode }}"><span onClick="{{ r.onRenameMem }}" style="font-size:12px; color:oklch(40% 0.1 250); cursor:pointer; padding:3px 6px;">✏️ แก้ชื่อ</span></sc-if>
               <sc-if value="{{ r.noCode }}"><span onClick="{{ r.onGiveCode }}" style="font-size:12.5px; font-weight:600; background:oklch(38% 0.12 250); color:white; padding:4px 12px; border-radius:100px; cursor:pointer;">🆔 ให้รหัส</span></sc-if>
-              <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.onToggle }}" style="{{ c.style }}">{{ c.text }}</span></sc-for>
+              <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="4"><div onClick="{{ c.onToggle }}" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; padding:3px 6px; user-select:none;"><span style="{{ c.trackStyle }}"><span style="{{ c.knobStyle }}"></span></span><span style="font-size:12.5px; color:oklch(30% 0.02 60);">{{ c.label }}</span></div></sc-for>
             </div></sc-if>
           </div>
           <div style="font-size:12px; font-weight:600; padding:5px 12px; border-radius:100px; background:{{ r.statusBg }}; color:{{ r.statusColor }}; white-space:nowrap;">{{ r.statusLabel }}</div>
@@ -127,6 +127,9 @@
             <sc-if value="{{ r.showReject }}">
               <div onClick="{{ r.onReject }}" style="background:oklch(95% 0.02 30); color:oklch(45% 0.15 30); padding:8px 16px; border-radius:6px; font-size:13px; cursor:pointer; white-space:nowrap;">✕ ปฏิเสธ</div>
             </sc-if>
+            <div onClick="{{ r.onCopy }}" style="{{ r.iconBtn }}">{{ r.copyLabel }}</div>
+            <div onClick="{{ r.onView }}" style="{{ r.iconBtn }}">👁 ดู</div>
+            <sc-if value="{{ r.showPause }}"><div onClick="{{ r.onPause }}" style="{{ r.iconBtn }}">⏸ พัก</div></sc-if>
             <sc-if value="{{ r.showDelete }}">
               <div onClick="{{ r.onDelete }}" style="{{ r.delStyle }}">{{ r.delLabel }}</div>
             </sc-if>
@@ -146,7 +149,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "" };
+  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "", copiedId: "" };
 
   async componentDidMount() {
     const fb = await import("./firebase-client.js");
@@ -296,6 +299,11 @@ class Component extends DCLogic {
       this.setState((s) => ({ listers: s.listers.filter((x) => x.id !== l.id), members: left.members, delListerId: "", teamErr: "" }));
     } catch (e) { this.setState({ delListerId: "" }); this.teamFail(e); }
   }
+  copyProfileLink(id) {
+    const url = new URL("Agent%20Profile.dc.html?id=" + encodeURIComponent(id), window.location.href).href;
+    const done = () => { this.setState({ copiedId: id }); setTimeout(() => this.setState({ copiedId: "" }), 2000); };
+    try { navigator.clipboard.writeText(url).then(done, () => window.prompt("คัดลอกลิงก์นี้", url)); } catch (e) { window.prompt("คัดลอกลิงก์นี้", url); }
+  }
   async setStatus(id, status) {
     this.setState((s) => ({ listers: s.listers.map((l) => (l.id === id ? { ...l, status } : l)) }));
     try { await this._fb.updateDocFields("listers", id, { status }); } catch (e) { console.warn("setStatus failed:", e); }
@@ -350,11 +358,17 @@ class Component extends DCLogic {
               codeLabel: mem ? "🆔 " + mem.code + (mem.name ? " · " + mem.name : " · (ยังไม่ใส่ชื่อ)") + (T.isTeam(mem, roles) ? " · ทีมงาน" : (act.length ? " · อยู่ในทะเบียน (ยังไม่นับเป็นทีมงาน)" : " · ยังไม่มีหน้าที่")) : "ยังไม่มีรหัส — กด \"ให้รหัส\" หรือติ๊กตำแหน่งด้านล่าง",
               codeStyle: "font-size:12px; font-weight:700; padding:3px 10px; border-radius:100px; " + (T.isTeam(mem, roles) ? "background:oklch(94% 0.06 150); color:oklch(33% 0.1 150);" : "background:oklch(95% 0.01 70); color:oklch(45% 0.02 60);"),
               hasCode: !!mem, noCode: !mem, onGiveCode: () => this.giveCode(l), onRenameMem: () => this.renameMemberPrompt(l.id, (mem && mem.name) || l.name || ""),
-              chips: roles.map((ro) => { const on = !!(mem && mem.roles.indexOf(ro.id) >= 0); return { text: (on ? "✅ " : "⬜ ") + ro.icon + " " + ro.short, onToggle: () => this.toggleMemberRole(l, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
+              chips: roles.map((ro) => { const on = !!(mem && mem.roles.indexOf(ro.id) >= 0); return { label: ro.icon + " " + ro.short, trackStyle: "width:30px; height:17px; border-radius:9px; position:relative; flex-shrink:0; transition:background .15s; background:" + (on ? "oklch(58% 0.15 150)" : "oklch(80% 0.01 70)") + ";", knobStyle: "position:absolute; top:2px; width:13px; height:13px; border-radius:50%; background:white; transition:left .15s; left:" + (on ? "15px" : "2px") + ";", onToggle: () => this.toggleMemberRole(l, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
             };
           })(),
+          iconBtn: "padding:7px 11px; border-radius:6px; font-size:12.5px; cursor:pointer; white-space:nowrap; border:1px solid oklch(86% 0.01 70); background:white; color:oklch(30% 0.02 60);",
+          copyLabel: this.state.copiedId === l.id ? "✅ คัดลอกแล้ว" : "🔗 ลิงก์",
+          onCopy: () => this.copyProfileLink(l.id),
+          onView: () => { window.location.href = "Lister Dashboard.dc.html?viewAs=" + encodeURIComponent(l.id); },
+          showPause: l.status === "approved" && !isProt,
+          onPause: () => this.setStatus(l.id, "rejected"),
           showDelete: !isProt,
-          delLabel: this.state.delListerId === l.id ? "ยืนยันลบถาวร? (กดอีกครั้ง)" : "🗑 ลบรายชื่อ",
+          delLabel: this.state.delListerId === l.id ? "ยืนยันลบถาวร? (กดอีกครั้ง)" : "🗑 ลบคน",
           delStyle: "padding:8px 14px; border-radius:6px; font-size:13px; cursor:pointer; white-space:nowrap; border:1px solid oklch(70% 0.1 25); " + (this.state.delListerId === l.id ? "background:oklch(45% 0.18 25); color:white;" : "background:white; color:oklch(45% 0.15 30);"),
           onDelete: () => { if (this.state.delListerId === l.id) this.deleteLister(l); else this.setState({ delListerId: l.id }); },
           showApprove: l.status === "pending",
@@ -380,7 +394,7 @@ class Component extends DCLogic {
     const manualRows = (this.state.members || []).filter((m) => String(m.uid).indexOf("m-") === 0 && hasTag(m, this.state.tagFilter)).map((m) => ({
       code: m.code, name: m.name || "(ยังไม่ใส่ชื่อ)", onRename: () => this.renameMemberPrompt(m.uid, m.name),
       codeStyle: "font-size:12px; font-weight:700; padding:3px 10px; border-radius:100px; " + (T2.isTeam(m, rolesNow) ? "background:oklch(94% 0.06 150); color:oklch(33% 0.1 150);" : "background:oklch(95% 0.01 70); color:oklch(45% 0.02 60);"),
-      chips: rolesNow.map((ro) => { const on = m.roles.indexOf(ro.id) >= 0; return { text: (on ? "✅ " : "⬜ ") + ro.icon + " " + ro.short, onToggle: () => this.toggleMemberById(m.uid, m.name, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
+      chips: rolesNow.map((ro) => { const on = m.roles.indexOf(ro.id) >= 0; return { label: ro.icon + " " + ro.short, trackStyle: "width:30px; height:17px; border-radius:9px; position:relative; flex-shrink:0; transition:background .15s; background:" + (on ? "oklch(58% 0.15 150)" : "oklch(80% 0.01 70)") + ";", knobStyle: "position:absolute; top:2px; width:13px; height:13px; border-radius:50%; background:white; transition:left .15s; left:" + (on ? "15px" : "2px") + ";", onToggle: () => this.toggleMemberById(m.uid, m.name, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
     }));
     const pillS = (on) => "padding:7px 14px; border-radius:100px; font-size:12.5px; cursor:pointer; user-select:none; " + (on ? "background:oklch(38% 0.12 250); color:white;" : "background:white; color:oklch(35% 0.02 60); border:1px solid oklch(88% 0.01 70);");
     const everyoneN = (this.state.listers || []).length + (this.state.members || []).filter((m) => String(m.uid).indexOf("m-") === 0).length;

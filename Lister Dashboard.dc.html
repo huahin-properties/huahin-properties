@@ -30,6 +30,12 @@
 </helmet>
 
 <div style="min-height:100vh;">
+  <sc-if value="{{ showViewAs }}" hint-placeholder-val="{{ false }}">
+    <div style="margin:12px clamp(12px,3vw,40px) 0; background:oklch(95% 0.07 90); border:2px solid oklch(55% 0.13 55); border-radius:12px; padding:12px 16px;">
+      <div style="font-size:15px; color:oklch(25% 0.03 60); line-height:1.5;">👁 กำลังดูเสมือน <b>{{ viewAsName }}</b> (ดูอย่างเดียว บันทึกไม่ได้)</div>
+      <div onClick="{{ onExitViewAs }}" style="display:inline-block; margin-top:8px; background:oklch(45% 0.18 27); color:white; padding:9px 18px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">ออกจากโหมดจำลอง</div>
+    </div>
+  </sc-if>
   <div style="background:oklch(22% 0.02 60); padding:22px clamp(20px,4vw,56px); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
     <div style="display:flex; align-items:center; gap:9px;">
       <img src="logo.png" style="height:32px; width:32px; border-radius:50%; object-fit:contain;" />
@@ -1466,7 +1472,7 @@ class Component extends DCLogic {
     // C4.3 Phase 2A-3 — canonical concepts added so staff/lister can record
     // them too. Ids come from functions/property-options.js; labels from data.js.
     f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
-    f_title: "", showReviewNotice: false, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
+    f_title: "", showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
     f_condition: "", f_yearBuilt: "", f_floor: "", f_commonFee: "", f_foreignQuota: "",
     f_landShape: "", f_roadWidth: "", f_landCondition: "", f_utilities: "", f_zoningColor: "",
     f_floors: "", f_electricalPhase: "", f_internalNotes: "", f_landRai: "", f_landNgan: "", f_landWah: "",
@@ -1494,6 +1500,13 @@ class Component extends DCLogic {
 
   THEME_COLORS = ["#7A2E22", "#2F6B3A", "#1F4E8C", "#B8860B"];
 
+  // ตัวห่อ firebase แบบอ่านอย่างเดียว — เมธอดที่ไม่ใช่ fetch/get/has/is/on/current/file/count/list/read/find จะไม่ทำอะไรเลย
+  makeReadOnly(fb) {
+    const READ = /^(fetch|get|has|is|on|current|file|count|list|read|find)/i;
+    const copy = Object.assign({}, fb);
+    return new Proxy(copy, { get: (t, k) => { const v = t[k]; if (typeof v !== "function") return v; return READ.test(String(k)) ? v : (async () => undefined); } });
+  }
+
   async componentDidMount() {
     // STAFF_GUARD_2A2 — Staff never belongs in the member package/billing flow.
     (async () => {
@@ -1504,7 +1517,7 @@ class Component extends DCLogic {
         if (gr === "staff") { window.location.replace("Staff Workspace.dc.html"); }
       } catch (e) {}
     })();
-    const fb = await import("./firebase-client.js");
+    let fb = await import("./firebase-client.js");
     this._fb = fb;
     const mod = await import("./data.js");
     this._mod = mod;
@@ -1515,12 +1528,21 @@ class Component extends DCLogic {
     const authedUser = await fb.onAdminAuthReady().catch(() => null);
     const signedIn = !!authedUser;
     if (!signedIn) { this.setState({ loaded: true, signedIn: false }); return; }
-    try { const role = await fb.fetchAdminRole(); if (role) this.setState({ adminRole: role, dashTab: role === "staff" ? "list" : this.state.dashTab }); } catch (e) { console.warn("fetchAdminRole failed:", e); }
+    let _role = null; let viewLister = null;
+    try { const role = await fb.fetchAdminRole(); _role = role || null; if (role) this.setState({ adminRole: role, dashTab: role === "staff" ? "list" : this.state.dashTab }); } catch (e) { console.warn("fetchAdminRole failed:", e); }
+    // โหมดจำลอง: เจ้าของระบบเปิด ?viewAs=<uid ทีมงาน> เพื่อดูห้องทำงานแบบที่คนนั้นเห็น (อ่านอย่างเดียว เขียนอะไรไม่ได้)
+    const _va = params.get("viewAs");
+    if (_va && _role === "owner") {
+      const ro = this.makeReadOnly(fb);
+      fb = ro; this._fb = ro;
+      try { viewLister = await fb.fetchDocById("listers", _va); } catch (e) { viewLister = null; }
+      if (viewLister) this.setState({ adminRole: "", viewAs: { id: viewLister.id, name: viewLister.displayName || viewLister.name || viewLister.email || viewLister.id } });
+    }
     try {
-      const lister = await fb.fetchMyListerDoc();
+      const lister = viewLister || await fb.fetchMyListerDoc();
       if (!lister) { this.setState({ loaded: true, signedIn: false }); return; }
       let properties = await this.loadPropertiesWithCovers(lister.id);
-      try {
+      if (!viewLister) try {
         const { expiredCount } = await fb.runExpirySweep(properties);
         if (expiredCount > 0) properties = await this.loadPropertiesWithCovers(lister.id);
       } catch (e) { console.warn("expiry sweep failed:", e); }
@@ -2910,6 +2932,7 @@ class Component extends DCLogic {
       showProfileChecklist: this.state.signedIn && !!lister.id && this.state.adminRole !== "staff",
       isStaffOnlyAccount: this.state.adminRole === "staff",
       isOwnerAccount: this.state.adminRole === "owner",
+      showViewAs: !!this.state.viewAs, viewAsName: this.state.viewAs ? this.state.viewAs.name : "", onExitViewAs: () => { window.location.href = "Agent Approvals.dc.html"; },
       workCodeSuffix: (() => { try { const m = this.teamMe(); if (m && m.code) return " (" + m.code + ")"; } catch (e) {} return this.state.adminRole === "owner" ? " (HPT-001)" : ""; })(),
       profileCompletePct: this.profileCompleteness(lister, tier2Plus).pct,
       profileMissingText: this.profileCompleteness(lister, tier2Plus).missing.join(" · "),
