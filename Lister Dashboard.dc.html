@@ -142,6 +142,40 @@
           <div style="font-size:14px; color:oklch(45% 0.02 60); margin-top:2px;">{{ todayLabel }}</div>
         </div>
 
+        <sc-if value="{{ hasWantedPop }}">
+          <div onClick="{{ onClosePop }}" style="position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:60; display:flex; align-items:flex-end; justify-content:center;">
+            <div onClick="{{ stopPop }}" style="background:white; width:100%; max-width:520px; max-height:90vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:18px 18px 22px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <div style="background:{{ pop.border }}; color:white; font-size:13px; font-weight:700; padding:3px 12px; border-radius:100px;">{{ pop.badge }}</div>
+                <div onClick="{{ onClosePop }}" style="font-size:22px; cursor:pointer; color:oklch(45% 0.02 60); padding:0 4px;">✕</div>
+              </div>
+              <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:6px;">ลูกค้าต้องการ</div>
+              <div style="background:{{ pop.bg }}; border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:5px; font-size:16px; line-height:1.55; color:oklch(22% 0.02 60);">
+                <sc-if value="{{ pop.hasZone }}"><div>📍 <b>ทำเล:</b> {{ pop.zone }}</div></sc-if>
+                <sc-if value="{{ pop.hasType }}"><div>🏠 <b>ประเภท:</b> {{ pop.ptype }}</div></sc-if>
+                <sc-if value="{{ pop.hasBeds }}"><div>🛏 <b>ห้องนอน:</b> {{ pop.beds }}</div></sc-if>
+                <sc-if value="{{ pop.hasBudget }}"><div>💵 <b>งบ:</b> {{ pop.budget }}</div></sc-if>
+                <sc-if value="{{ pop.hasNote }}"><div>📝 {{ pop.note }}</div></sc-if>
+              </div>
+
+              <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin:16px 0 4px;">💰 ค่านำทรัพย์ยิ่งกรอกครบ ยิ่งได้เต็ม</div>
+              <div style="font-size:13px; color:oklch(45% 0.02 60); margin-bottom:8px;">ข้อมูลครบ 100% = {{ pop.fee }} บาท ถ้าไม่ครบ ลดตามสัดส่วนอัตโนมัติ (บ้านที่ไม่ตรงนักก็ยังรับ จ่ายตามความเหมาะสม)</div>
+              <div style="height:16px; border-radius:100px; background:linear-gradient(90deg, oklch(58% 0.2 27), oklch(72% 0.16 70), oklch(62% 0.16 145));"></div>
+              <div style="display:flex; justify-content:space-between; margin-top:5px;">
+                <sc-for list="{{ popTicks }}" as="t" hint-placeholder-count="0"><div style="text-align:center; font-size:12px; color:oklch(35% 0.02 60); line-height:1.35;"><b>{{ t.pct }}%</b><br>{{ t.money }}฿</div></sc-for>
+              </div>
+
+              <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin:16px 0 6px;">📋 ต้องกรอกอะไรบ้าง (คะแนนเต็ม 100)</div>
+              <div style="display:flex; flex-direction:column;">
+                <sc-for list="{{ popChecklist }}" as="c" hint-placeholder-count="0"><div style="display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-top:1px solid oklch(93% 0.01 70); font-size:14.5px; color:oklch(28% 0.02 60);"><span>{{ c.label }}</span><b style="white-space:nowrap; color:oklch(45% 0.13 145);">{{ c.pts }} คะแนน</b></div></sc-for>
+              </div>
+
+              <div onClick="{{ onStartFromPop }}" style="margin-top:16px; background:{{ pop.border }}; color:white; text-align:center; padding:15px; border-radius:12px; font-size:17px; font-weight:700; cursor:pointer;">➕ เริ่มเพิ่มบ้านหลังนี้</div>
+              <div style="text-align:center; font-size:12.5px; color:oklch(50% 0.02 60); margin-top:8px;">บันทึกเป็นฉบับร่างก่อนได้ กลับมาเติมข้อมูลทีหลังได้ จนกว่าจะกดส่งตรวจ</div>
+            </div>
+          </div>
+        </sc-if>
+
         <sc-if value="{{ hasWanted }}">
           <div style="margin-bottom:16px;">
             <div style="font-size:16px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:8px;">🔔 ลูกค้ากำลังหาบ้าน ({{ wantedCount }})</div>
@@ -154,10 +188,10 @@
                     <sc-if value="{{ w.hasType }}"><div>🏠 <b>ประเภท:</b> {{ w.ptype }}</div></sc-if>
                     <sc-if value="{{ w.hasBeds }}"><div>🛏 <b>ห้องนอน:</b> {{ w.beds }}</div></sc-if>
                     <sc-if value="{{ w.hasBudget }}"><div>💵 <b>งบ:</b> {{ w.budget }}</div></sc-if>
-                    <sc-if value="{{ w.hasNote }}"><div>📝 {{ w.note }}</div></sc-if>
+                    <sc-if value="{{ w.hasNote }}"><div style="display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">📝 {{ w.note }}</div></sc-if>
                   </div>
-                  <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์เต็ม {{ w.fee }} บาท ต่อหลัง (ข้อมูลไม่ครบ จะลดตามสัดส่วน)</div></sc-if>
-                  <div style="margin-top:10px; background:{{ w.border }}; color:white; text-align:center; padding:12px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">➕ เพิ่มบ้านที่ตรงกับลูกค้านี้</div>
+                  <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์ สูงสุด {{ w.fee }} บาท/หลัง</div></sc-if>
+                  <div style="margin-top:10px; background:{{ w.border }}; color:white; text-align:center; padding:12px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">👆 กดดูรายละเอียด และเพิ่มบ้านที่ตรง</div>
                 </div>
               </sc-for>
             </div>
@@ -1562,7 +1596,7 @@ class Component extends DCLogic {
     // C4.3 Phase 2A-3 — canonical concepts added so staff/lister can record
     // them too. Ids come from functions/property-options.js; labels from data.js.
     f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
-    f_title: "", wantedLinkId: "", wantedFeeKeep: 0, wanted: [], wantedSeenTick: 0, showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
+    f_title: "", wantedPopId: "", wantedLinkId: "", wantedFeeKeep: 0, wanted: [], wantedSeenTick: 0, showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
     f_condition: "", f_yearBuilt: "", f_floor: "", f_commonFee: "", f_foreignQuota: "",
     f_landShape: "", f_roadWidth: "", f_landCondition: "", f_utilities: "", f_zoningColor: "",
     f_floors: "", f_electricalPhase: "", f_internalNotes: "", f_landRai: "", f_landNgan: "", f_landWah: "",
@@ -1880,7 +1914,7 @@ class Component extends DCLogic {
       // answered on the user's behalf — type/area/subdistrict/condition are
       // real property answers and were being pre-filled. Sale-vs-rent, the
       // public map mode and the owner map zoom stay defaulted on purpose.
-      dashTab: "list", view: "edit", editingId: null, wantedLinkId: wid, wantedFeeKeep: 0, f_type: "", f_area: "", f_subdistrict: "", f_zone: "",
+      dashTab: "list", wantedPopId: "", view: "edit", editingId: null, wantedLinkId: wid, wantedFeeKeep: 0, f_type: "", f_area: "", f_subdistrict: "", f_zone: "",
       f_status: "sale", f_price: "", f_bedrooms: "", f_bathrooms: "", f_poolSize: "", f_parking: "", f_livingArea: "",
       f_landSize: "", f_mapsLink: "", f_mapDisplay: "area", f_titleDeed: "", f_kitchenTypes: [], f_purchaseOptions: [],
       f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
@@ -2931,7 +2965,7 @@ class Component extends DCLogic {
     const wantedVals = {
       hasWanted: _wItems.length > 0, wantedCount: _wItems.length,
       wantedUnseen: WT ? WT.unseenCount(this.state.wanted || []) : 0, hasWantedUnseen: WT ? WT.unseenCount(this.state.wanted || []) > 0 : false,
-      wantedRows: _wItems.map((w) => { const P = WT.PRI[w.priority]; return { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, hasFee: w.fee > 0, onPick: () => this.startNew(w.id), badge: P.badge, bg: P.bg, border: P.border, color: P.color }; }),
+      wantedRows: _wItems.map((w) => { const P = WT.PRI[w.priority]; return { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, hasFee: w.fee > 0, onPick: () => this.setState({ wantedPopId: w.id }), badge: P.badge, bg: P.bg, border: P.border, color: P.color }; }),
       onOpenWantedBell: () => { if (WT) WT.markSeen(this.state.wanted || []); this.setState({ dashTab: "today", wantedSeenTick: Date.now() }); try { window.scrollTo(0, 0); } catch (e) {} },
     };
     const dt2 = DASH_I18N[this.state.lang] || DASH_I18N.th;
@@ -3134,6 +3168,19 @@ class Component extends DCLogic {
       apptRows: apptRowsAll,
       ...todayVals,
       ...wantedVals,
+      ...(() => {
+        const WT = window.HH_WANTED, w = WT ? WT.sorted(this.state.wanted || []).find((x) => x.id === this.state.wantedPopId) : null;
+        if (!w) return { hasWantedPop: false, pop: {}, popTicks: [], popChecklist: [], onClosePop: () => {}, stopPop: () => {}, onStartFromPop: () => {} };
+        const P = WT.PRI[w.priority];
+        return {
+          hasWantedPop: true,
+          pop: { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, badge: P.badge, bg: P.bg, border: P.border },
+          popTicks: [0, 25, 50, 75, 100].map((pc) => ({ pct: pc, money: Math.round(w.fee * pc / 100 / 10) * 10 })),
+          popChecklist: [["📷 รูปบ้านอย่างน้อย 5 ใบ", 30], ["💵 ราคา", 10], ["📍 ลิงก์แผนที่ (หมุด)", 10], ["🏠 ประเภทบ้าน", 8], ["🏷 ชื่อทำเล/ซอย", 8], ["📐 ขนาดพื้นที่", 8], ["📝 คำบรรยายบ้าน (อย่างน้อย 40 ตัวอักษร)", 8], ["🛏 ห้องนอน/ห้องน้ำ", 8], ["🗺 เขต/อำเภอ", 6], ["🔖 ชื่อประกาศ", 4]].map((x) => ({ label: x[0], pts: x[1] })),
+          onClosePop: () => this.setState({ wantedPopId: "" }), stopPop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+          onStartFromPop: () => this.startNew(w.id),
+        };
+      })(),
       ...(() => { const c = this._completeness(); return { cmPct: c.pct, cmFee: c.fee, cmBase: c.base, cmColor: c.pct >= 100 ? "oklch(45% 0.13 145)" : (c.pct >= 70 ? "oklch(55% 0.14 70)" : "oklch(50% 0.19 27)"), cmLinked: !!c.linked, cmLinkedText: c.linked ? c.linked.text : "", onCmUnlink: () => this.setState({ wantedLinkId: "" }), cmHasMissing: c.missing.length > 0, cmFull: c.missing.length === 0, cmMissingText: c.missing.slice(0, 4).join(" · ") + (c.missing.length > 4 ? " และอีก " + (c.missing.length - 4) + " รายการ" : "") }; })(),
       customerApptRows: apptRowsAll.filter((a) => a.isFromCustomer),
       ownApptRows: apptRowsAll.filter((a) => !a.isFromCustomer),
