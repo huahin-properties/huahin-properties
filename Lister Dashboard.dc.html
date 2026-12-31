@@ -147,7 +147,7 @@
             <div style="font-size:16px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:8px;">🔔 ลูกค้ากำลังหาบ้าน ({{ wantedCount }})</div>
             <div style="display:flex; flex-direction:column; gap:10px;">
               <sc-for list="{{ wantedRows }}" as="w" hint-placeholder-count="0">
-                <div style="border:2px solid {{ w.border }}; background:{{ w.bg }}; border-radius:14px; padding:14px 16px;">
+                <div onClick="{{ w.onPick }}" style="border:2px solid {{ w.border }}; background:{{ w.bg }}; border-radius:14px; padding:14px 16px; cursor:pointer;">
                   <div style="display:inline-block; background:{{ w.border }}; color:white; font-size:13px; font-weight:700; padding:3px 11px; border-radius:100px; margin-bottom:8px;">{{ w.badge }}</div>
                   <div style="display:flex; flex-direction:column; gap:4px; font-size:16px; color:oklch(22% 0.02 60); line-height:1.5;">
                     <sc-if value="{{ w.hasZone }}"><div>📍 <b>ทำเล:</b> {{ w.zone }}</div></sc-if>
@@ -156,8 +156,8 @@
                     <sc-if value="{{ w.hasBudget }}"><div>💵 <b>งบ:</b> {{ w.budget }}</div></sc-if>
                     <sc-if value="{{ w.hasNote }}"><div>📝 {{ w.note }}</div></sc-if>
                   </div>
-                  <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์ {{ w.fee }} บาท ต่อหลัง ถ้าตรงสเปกนี้</div></sc-if>
-                  <div onClick="{{ onNewProperty }}" style="margin-top:10px; background:{{ w.border }}; color:white; text-align:center; padding:12px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">➕ เพิ่มบ้านที่ตรงกับลูกค้านี้</div>
+                  <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์เต็ม {{ w.fee }} บาท ต่อหลัง (ข้อมูลไม่ครบ จะลดตามสัดส่วน)</div></sc-if>
+                  <div style="margin-top:10px; background:{{ w.border }}; color:white; text-align:center; padding:12px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">➕ เพิ่มบ้านที่ตรงกับลูกค้านี้</div>
                 </div>
               </sc-for>
             </div>
@@ -646,7 +646,7 @@
                     </div>
                   </div>
                   <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:4px; display:flex; gap:10px;">
-                    <span>{{ p.viewCountLabel }}</span>
+                    <span>{{ p.viewCountLabel }}</span><sc-if value="{{ p.hasFee }}"><span style="font-weight:700; color:oklch(45% 0.13 145);">{{ p.feeLabel }}</span></sc-if>
                     <sc-if value="{{ p.expiryLabel }}"><span>⏳ {{ p.expiryLabel }}</span></sc-if>
                   </div>
                   <sc-if value="{{ p.rejectReasonLabel }}">
@@ -702,7 +702,7 @@
                     </div>
                   </div>
                   <div style="font-size:11px; color:oklch(55% 0.02 60); display:flex; gap:8px;">
-                    <span>{{ p.viewCountLabel }}</span>
+                    <span>{{ p.viewCountLabel }}</span><sc-if value="{{ p.hasFee }}"><span style="font-weight:700; color:oklch(45% 0.13 145);">{{ p.feeLabel }}</span></sc-if>
                     <sc-if value="{{ p.expiryLabel }}"><span>⏳ {{ p.expiryLabel }}</span></sc-if>
                   </div>
                 </div>
@@ -714,6 +714,16 @@
 
       <sc-if value="{{ showEdit }}">
         <div style="background:white; border-radius:8px; padding:clamp(20px,4vw,30px);">
+        <div style="position:sticky; top:0; z-index:5; background:white; border:2px solid {{ cmColor }}; border-radius:12px; padding:12px 14px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+          <sc-if value="{{ cmLinked }}"><div style="font-size:13px; color:oklch(35% 0.08 70); background:oklch(94% 0.09 95); border-radius:8px; padding:7px 10px; margin-bottom:8px; line-height:1.45;">🎯 บ้านหลังนี้ตอบโจทย์ลูกค้า: <b>{{ cmLinkedText }}</b> <span onClick="{{ onCmUnlink }}" style="text-decoration:underline; cursor:pointer; margin-left:6px; white-space:nowrap;">ไม่ใช่ใบนี้</span></div></sc-if>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
+            <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60);">📊 ข้อมูลครบ {{ cmPct }}%</div>
+            <div style="font-size:15px; font-weight:700; color:{{ cmColor }};">💰 ≈ {{ cmFee }} บาท <span style="font-size:12px; font-weight:400; color:oklch(50% 0.02 60);">(เต็ม {{ cmBase }})</span></div>
+          </div>
+          <div style="height:10px; background:oklch(92% 0.01 70); border-radius:100px; overflow:hidden; margin:7px 0;"><div style="height:100%; width:{{ cmPct }}%; background:{{ cmColor }}; border-radius:100px;"></div></div>
+          <sc-if value="{{ cmHasMissing }}"><div style="font-size:12.5px; color:oklch(40% 0.02 60); line-height:1.5;">ยังขาด: {{ cmMissingText }} — กรอกเพิ่มแล้วค่านำทรัพย์จะเพิ่มขึ้น</div></sc-if>
+          <sc-if value="{{ cmFull }}"><div style="font-size:12.5px; color:oklch(40% 0.13 145); font-weight:600;">✅ ข้อมูลครบ ได้ค่านำทรัพย์เต็มจำนวน</div></sc-if>
+        </div>
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
             <div style="font-family:'Playfair Display',serif; font-size:19px; color:oklch(20% 0.02 60);">{{ editTitle }}</div>
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
@@ -1552,7 +1562,7 @@ class Component extends DCLogic {
     // C4.3 Phase 2A-3 — canonical concepts added so staff/lister can record
     // them too. Ids come from functions/property-options.js; labels from data.js.
     f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
-    f_title: "", wanted: [], wantedSeenTick: 0, showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
+    f_title: "", wantedLinkId: "", wantedFeeKeep: 0, wanted: [], wantedSeenTick: 0, showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
     f_condition: "", f_yearBuilt: "", f_floor: "", f_commonFee: "", f_foreignQuota: "",
     f_landShape: "", f_roadWidth: "", f_landCondition: "", f_utilities: "", f_zoningColor: "",
     f_floors: "", f_electricalPhase: "", f_internalNotes: "", f_landRai: "", f_landNgan: "", f_landWah: "",
@@ -1827,7 +1837,33 @@ class Component extends DCLogic {
     }
   }
 
-  startNew() {
+  // % ความครบของข้อมูลบ้าน → ค่านำทรัพย์ลดตามสัดส่วน (ประมาณการ — ยอดจริงล็อกตอนเจ้าของอนุมัติ)
+  _completeness() {
+    const st = this.state, WT = window.HH_WANTED;
+    const photos = (st.existingPhotos || []).length + (st.newPhotos || []).length;
+    const isLand = st.f_type === "land";
+    const desc = String((st.f_description || "") + (st.f_aiDraft || "")).trim().length >= 40;
+    const items = [
+      { w: 30, ok: Math.min(photos, 5) / 5, miss: photos >= 5 ? "" : "รูปอีก " + (5 - photos) + " ใบ (ครบ 5 ใบ)" },
+      { w: 8, ok: st.f_type ? 1 : 0, miss: "ประเภทบ้าน" },
+      { w: 6, ok: st.f_area ? 1 : 0, miss: "เขต/อำเภอ" },
+      { w: 8, ok: String(st.f_zone || "").trim() ? 1 : 0, miss: "ชื่อทำเล/ซอย" },
+      { w: 10, ok: Number(st.f_price) > 0 ? 1 : 0, miss: "ราคา" },
+      { w: 10, ok: String(st.f_mapsLink || "").trim() ? 1 : 0, miss: "ลิงก์แผนที่" },
+      { w: 8, ok: (Number(st.f_livingArea) > 0 || Number(st.f_landSize) > 0 || Number(st.f_landRai) > 0 || Number(st.f_landNgan) > 0 || Number(st.f_landWah) > 0) ? 1 : 0, miss: "ขนาดพื้นที่" },
+      { w: 8, ok: desc ? 1 : 0, miss: "คำบรรยายบ้าน (อย่างน้อย 40 ตัวอักษร)" },
+      { w: 4, ok: String(st.f_title || "").trim() ? 1 : 0, miss: "ชื่อประกาศ" },
+    ];
+    if (!isLand) items.push({ w: 8, ok: (st.f_bedrooms && st.f_bathrooms) ? 1 : 0, miss: "ห้องนอน/ห้องน้ำ" });
+    const tot = items.reduce((a, x) => a + x.w, 0), got = items.reduce((a, x) => a + x.w * x.ok, 0);
+    const pct = Math.round(got / tot * 100);
+    const linked = WT ? WT.sorted(st.wanted || []).find((w) => w.id === st.wantedLinkId) || null : null;
+    const base = linked ? linked.fee : ((st.wantedLinkId && st.wantedFeeKeep > 0) ? st.wantedFeeKeep : 600);
+    return { pct, missing: items.filter((x) => x.ok < 1 && x.miss).map((x) => x.miss), linked, base, fee: Math.round(base * pct / 100 / 10) * 10 };
+  }
+
+  startNew(wid) {
+    wid = typeof wid === "string" ? wid : "";
     // ทุกคนสมัครก่อน แล้วเจ้าของระบบอนุมัติหน้าที่ — ลงบ้านได้เมื่อมีหน้าที่ที่ "ลงบ้านได้" (เช่น ผู้นำทรัพย์เข้าระบบ)
     if (!(this.state.adminRole === "owner" || this.state.adminRole === "staff") && !this.teamCanSubmit()) {
       this.setState({ quotaMsg: this.state.teamLoaded ? "บัญชีนี้ยังไม่ได้รับสิทธิ์ลงบ้านเข้าระบบ — รอเจ้าของระบบอนุมัติหน้าที่ (เช่น \"ผู้นำทรัพย์เข้าระบบ\") ก่อน" : "กำลังตรวจสิทธิ์ — ลองกดอีกครั้งในอีกสักครู่ (ถ้ายังไม่ได้ ให้รีเฟรชหน้านี้)" });
@@ -1844,7 +1880,7 @@ class Component extends DCLogic {
       // answered on the user's behalf — type/area/subdistrict/condition are
       // real property answers and were being pre-filled. Sale-vs-rent, the
       // public map mode and the owner map zoom stay defaulted on purpose.
-      view: "edit", editingId: null, f_type: "", f_area: "", f_subdistrict: "", f_zone: "",
+      dashTab: "list", view: "edit", editingId: null, wantedLinkId: wid, wantedFeeKeep: 0, f_type: "", f_area: "", f_subdistrict: "", f_zone: "",
       f_status: "sale", f_price: "", f_bedrooms: "", f_bathrooms: "", f_poolSize: "", f_parking: "", f_livingArea: "",
       f_landSize: "", f_mapsLink: "", f_mapDisplay: "area", f_titleDeed: "", f_kitchenTypes: [], f_purchaseOptions: [],
       f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
@@ -1893,6 +1929,7 @@ class Component extends DCLogic {
       f_projectStatus: p.projectStatus || (/_in_project$/.test(p.condition || "") ? "in_project" : (/_outside_project$/.test(p.condition || "") ? "outside_project" : "")),
       f_projectName: p.projectName || "",
       f_poolStatus: p.poolStatus || (((p.features || []).includes("pool") || (p.features || []).includes("private_pool") || (p.poolSize != null && String(p.poolSize) !== "")) ? "has_pool" : ((p.type === "land" || p.type === "condo") ? "" : "")),
+      wantedLinkId: p.wantedId || "", wantedFeeKeep: p.wantedId ? (Number(p.feeBase) || 0) : 0,
       f_furnishing: p.furnishing || "",
       f_commercialSubtype: p.commercialSubtype || "",
       f_title: (p.title && typeof p.title === "object" && (p.title.th || p.title.en)) || (typeof p.title === "string" ? p.title : "") || (p.seo && p.seo.title) || "",
@@ -2276,6 +2313,7 @@ class Component extends DCLogic {
       title: titleValue,
       seo: Object.assign({}, existing.seo || {}, { title: this.state.f_title.trim(), keywords: this._buildSeoKeywords() }),
       zone: zoneValue,
+      wantedId: (this._completeness().linked ? this._completeness().linked.id : (this.state.wantedFeeKeep > 0 ? this.state.wantedLinkId : null)) || null, completenessPct: this._completeness().pct, feeBase: this._completeness().base, feeEstimate: this._completeness().fee,
       currency: "THB", updatedAt: Date.now(), isDraft: previousIsDraft === undefined ? true : previousIsDraft,
       photos: allPhotoUrls.map(() => ({ label: "" })),
     };
@@ -2893,7 +2931,7 @@ class Component extends DCLogic {
     const wantedVals = {
       hasWanted: _wItems.length > 0, wantedCount: _wItems.length,
       wantedUnseen: WT ? WT.unseenCount(this.state.wanted || []) : 0, hasWantedUnseen: WT ? WT.unseenCount(this.state.wanted || []) > 0 : false,
-      wantedRows: _wItems.map((w) => { const P = WT.PRI[w.priority]; return { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, hasFee: w.fee > 0, badge: P.badge, bg: P.bg, border: P.border, color: P.color }; }),
+      wantedRows: _wItems.map((w) => { const P = WT.PRI[w.priority]; return { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, hasFee: w.fee > 0, onPick: () => this.startNew(w.id), badge: P.badge, bg: P.bg, border: P.border, color: P.color }; }),
       onOpenWantedBell: () => { if (WT) WT.markSeen(this.state.wanted || []); this.setState({ dashTab: "today", wantedSeenTick: Date.now() }); try { window.scrollTo(0, 0); } catch (e) {} },
     };
     const dt2 = DASH_I18N[this.state.lang] || DASH_I18N.th;
@@ -2966,6 +3004,7 @@ class Component extends DCLogic {
         lifecycleLabel: lc.label, lifecycleBg: lc.bg, lifecycleColor: lc.color,
         expiryLabel: lifecycle === "live" && daysLeft !== null ? `เหลือ ${daysLeft} วัน` : "",
         viewCountLabel: `👁️ ${p.viewCount || 0} ครั้ง`,
+        hasFee: !!p.wantedId || Number(p.feeEstimate) > 0, feeLabel: "📊 ครบ " + (Number(p.completenessPct) || 0) + "% · 💰≈" + (Number(p.feeEstimate) || 0) + " บาท",
         rejectReasonLabel: lifecycle === "rejected" && p.rejectReason ? `เหตุผล: ${p.rejectReason}` : "",
         publishIcon: actionIcon, publishLabel: actionLabel, publishColor: actionColor,
         ctaVisible: !isLiveOrPaused && lifecycle !== "pending" && lifecycle !== "offline",
@@ -3095,6 +3134,7 @@ class Component extends DCLogic {
       apptRows: apptRowsAll,
       ...todayVals,
       ...wantedVals,
+      ...(() => { const c = this._completeness(); return { cmPct: c.pct, cmFee: c.fee, cmBase: c.base, cmColor: c.pct >= 100 ? "oklch(45% 0.13 145)" : (c.pct >= 70 ? "oklch(55% 0.14 70)" : "oklch(50% 0.19 27)"), cmLinked: !!c.linked, cmLinkedText: c.linked ? c.linked.text : "", onCmUnlink: () => this.setState({ wantedLinkId: "" }), cmHasMissing: c.missing.length > 0, cmFull: c.missing.length === 0, cmMissingText: c.missing.slice(0, 4).join(" · ") + (c.missing.length > 4 ? " และอีก " + (c.missing.length - 4) + " รายการ" : "") }; })(),
       customerApptRows: apptRowsAll.filter((a) => a.isFromCustomer),
       ownApptRows: apptRowsAll.filter((a) => !a.isFromCustomer),
       customerApptCount: apptRowsAll.filter((a) => a.isFromCustomer).length,
