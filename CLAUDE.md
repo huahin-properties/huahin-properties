@@ -234,6 +234,8 @@ Owner cannot run local dev tools. Workflow every time code changes:
   and login) — visible plaintext on screen. Unconfirmed whether intentional
   (cf. Admin Login's deliberate plaintext design) or a defect.
 
+- **ทีมงาน / ผู้นำทรัพย์ / ค่านำทรัพย์ (planning + built parts):** see BLUEPRINT.md §38 (31 Dec 2026). Built: team roster, act-as, new workspace menu (วันนี้/บ้านของฉัน/นัดหมาย/ตั้งค่า). Agreed but NOT built: ลูกค้ากำลังหา + กระดิ่ง, ค่านำทรัพย์ (600/800, adjustable, locked at approval), 15-day cycle with ≥3 houses rule, รายงานค่านำทรัพย์, activity-log entries. Use the words ค่านำทรัพย์ / ผู้นำทรัพย์ only (never "ค่าน้ำมัน"). Records and calculates only — no payment handling.
+
 ## Working conventions specific to this owner
 - Owner is non-technical, communicates in Thai, gets easily confused by
   multi-window workflows (GitHub tab vs. Codespace terminal vs. Firebase
