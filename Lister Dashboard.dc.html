@@ -201,7 +201,42 @@
                     <sc-if value="{{ ps_profilePhotoUrl }}"><div style="{{ psPhotoThumbStyle }}"></div></sc-if>
                   </div>
                 </div>
+              </div>
 
+              <div style="width:280px; flex-shrink:0;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;"><div style="font-size:11px; color:oklch(50% 0.02 60); text-transform:uppercase; letter-spacing:0.03em;">👁️ {{ st.livePreview }}</div><div onClick="{{ onOpenMySite }}" style="border:1px solid oklch(85% 0.02 70); background:white; border-radius:100px; padding:5px 12px; font-size:12px; font-weight:600; color:oklch(35% 0.02 60); cursor:pointer; white-space:nowrap;">🌐 {{ dt.mySite }} ↗</div></div>
+                <div style="border:1px solid oklch(90% 0.01 70); border-radius:10px; overflow:hidden; background:white;">
+                  <div style="{{ previewCoverStyle }}"></div>
+                  <div style="padding:0 16px 18px; margin-top:-36px;">
+                    <div style="{{ previewAvatarStyle }}">
+                      <sc-if value="{{ previewNoAvatar }}"><span>{{ previewInitial }}</span></sc-if>
+                    </div>
+                    <div style="{{ previewThemeUnderlineStyle }}"></div>
+                    <div style="font-size:16px; font-weight:600; color:oklch(20% 0.02 60); margin-top:8px;">{{ previewName }}</div>
+                    <div style="font-size:12px; color:oklch(55% 0.02 60); margin-bottom:8px;">{{ propCount }} {{ st.propertiesCount }}</div>
+                    <sc-if value="{{ hasThemeColor }}">
+                      <div style="display:flex; align-items:center; gap:8px;">
+                        <div style="{{ selectedThemeChipStyle }}"></div>
+                        <span style="font-size:10.5px; color:oklch(55% 0.02 60);">{{ st.selectedTheme }} — {{ ps_themeColorHex }}</span>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">📝 {{ st.bioSectionLabel }}</div>
+              <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:8px; line-height:1.6;">{{ st.bioHint }}</div>
+              <textarea rows="3" value="{{ ps_bioText }}" onChange="{{ onPsBioText }}" placeholder="ตัวอย่าง: สวัสดีค่ะ ฉันชื่อปิ่ม ตัวแทนอสังหาริมทรัพย์มืออาชีพในหัวหินมา 8 ปี ถนัดพูลวิลล่าและคอนโดโซนเขาเต่า-หัวหินใต้ เคยดูแลลูกค้าต่างชาติมามากกว่า 50 ครอบครัว พร้อมช่วยตั้งแต่หาบ้าน เจรจาราคา ไปจนถึงจดทะเบียนโอนกรรมสิทธิ์ให้ครบจบในที่เดียว" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:10px 12px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+            <div style="border:1px solid oklch(88% 0.01 70); border-radius:8px; background:oklch(98.5% 0.005 80);">
+              <div onClick="{{ onToggleAdv }}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 14px; cursor:pointer; user-select:none;">
+                <div style="font-size:13px; font-weight:600; color:oklch(30% 0.02 60);">⚙️ ตั้งค่าเพิ่มเติม <span style="font-weight:400; font-size:11.5px; color:oklch(55% 0.02 60);">ภาพปก · สีธีม · ลิงก์โซเชียล · บุคลิก AI</span></div>
+                <div style="font-size:12px; color:oklch(45% 0.02 60); white-space:nowrap;">{{ advArrow }}</div>
+              </div>
+              <sc-if value="{{ showAdv }}">
+                <div style="padding:4px 14px 16px; display:flex; flex-direction:column; gap:20px; border-top:1px solid oklch(92% 0.01 70);">
                 <div>
                   <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">{{ st.coverPhotoLabel }}</div>
                   <div style="display:flex; align-items:center; gap:10px;">
@@ -233,29 +268,6 @@
                     <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-top:5px;">🔒 เปลี่ยนสีธีมได้ในแพ็กเกจ 3 — <a href="Lister Billing.dc.html">อัปเกรดแพ็กเกจ</a></div>
                   </sc-if>
                 </div>
-              </div>
-
-              <div style="width:280px; flex-shrink:0;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;"><div style="font-size:11px; color:oklch(50% 0.02 60); text-transform:uppercase; letter-spacing:0.03em;">👁️ {{ st.livePreview }}</div><div onClick="{{ onOpenMySite }}" style="border:1px solid oklch(85% 0.02 70); background:white; border-radius:100px; padding:5px 12px; font-size:12px; font-weight:600; color:oklch(35% 0.02 60); cursor:pointer; white-space:nowrap;">🌐 {{ dt.mySite }} ↗</div></div>
-                <div style="border:1px solid oklch(90% 0.01 70); border-radius:10px; overflow:hidden; background:white;">
-                  <div style="{{ previewCoverStyle }}"></div>
-                  <div style="padding:0 16px 18px; margin-top:-36px;">
-                    <div style="{{ previewAvatarStyle }}">
-                      <sc-if value="{{ previewNoAvatar }}"><span>{{ previewInitial }}</span></sc-if>
-                    </div>
-                    <div style="{{ previewThemeUnderlineStyle }}"></div>
-                    <div style="font-size:16px; font-weight:600; color:oklch(20% 0.02 60); margin-top:8px;">{{ previewName }}</div>
-                    <div style="font-size:12px; color:oklch(55% 0.02 60); margin-bottom:8px;">{{ propCount }} {{ st.propertiesCount }}</div>
-                    <sc-if value="{{ hasThemeColor }}">
-                      <div style="display:flex; align-items:center; gap:8px;">
-                        <div style="{{ selectedThemeChipStyle }}"></div>
-                        <span style="font-size:10.5px; color:oklch(55% 0.02 60);">{{ st.selectedTheme }} — {{ ps_themeColorHex }}</span>
-                      </div>
-                    </sc-if>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             <div>
               <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:8px;">🔗 {{ st.socialLinksLabel }}</div>
@@ -274,14 +286,13 @@
               </sc-if>
             </div>
             <div>
-              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">📝 {{ st.bioSectionLabel }}</div>
-              <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:8px; line-height:1.6;">{{ st.bioHint }}</div>
-              <textarea rows="3" value="{{ ps_bioText }}" onChange="{{ onPsBioText }}" placeholder="ตัวอย่าง: สวัสดีค่ะ ฉันชื่อปิ่ม ตัวแทนอสังหาริมทรัพย์มืออาชีพในหัวหินมา 8 ปี ถนัดพูลวิลล่าและคอนโดโซนเขาเต่า-หัวหินใต้ เคยดูแลลูกค้าต่างชาติมามากกว่า 50 ครอบครัว พร้อมช่วยตั้งแต่หาบ้าน เจรจาราคา ไปจนถึงจดทะเบียนโอนกรรมสิทธิ์ให้ครบจบในที่เดียว" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:10px 12px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>
-            </div>
-            <div>
               <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">🤖 {{ st.aiPersonaLabel }}</div>
               <div style="font-size:11.5px; color:oklch(55% 0.02 60); margin-bottom:8px; line-height:1.6;">{{ st.aiPersonaHint }}</div>
               <textarea rows="6" value="{{ ps_aiPersonaText }}" onChange="{{ onPsAiPersonaText }}" placeholder="ตัวอย่าง: ฉันชื่อปิ่ม เป็นผู้หญิงค่ะ นิสัยเป็นกันเอง พูดจาสุภาพอบอุ่นเหมือนคุยกับเพื่อน ทักทายลูกค้าคนแรกด้วยประโยค &quot;สวัสดีค่ะ สนใจบ้านหลังไหนเป็นพิเศษไหมคะ ยินดีช่วยแนะนำเลยค่ะ&quot; ฉันเชี่ยวชาญพูลวิลล่าราคา 5-15 ล้านบาทโซนเขาเต่าและหัวหินใต้ รู้จักทำเลดีในปราณบุรีด้วย ติดต่อได้ทุกวัน 9:00-20:00 ถ้าลูกค้าถามราคาต่อรองได้ ให้บอกว่าคุยกับเจ้าของบ้านให้ได้ก่อนนัดดูจริง" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:10px 12px; font-size:13px; font-family:inherit; resize:vertical;"></textarea>
+            </div>
+
+                </div>
+              </sc-if>
             </div>
 
             <div style="display:flex; align-items:center; gap:12px;">
@@ -1486,7 +1497,7 @@ class Component extends DCLogic {
     colName: "", colMsg: "", colEditingId: "", colEditingName: "",
     showDeleteConfirm: false, deleteTargetId: "", deleting: false,
     showBuyerModal: false, buyerTargetId: "", buyer_name: "", buyer_phone: "", buyer_email: "", buyerMsg: "", buyerIsError: false, buyerSaving: false,
-    showProfileSettings: true, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_email: "",
+    showProfileSettings: true, advOpen: false, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_email: "",
     ps_newPassword: "", ps_confirmPassword: "", ps_pwSaving: false, ps_pwMsg: "",
     ps_aiPersonaText: "", ps_themeColor: "", ps_bioText: "", ps_saving: false, ps_saveMsg: "",
     ps_fb: "", ps_tiktok: "", ps_youtube: "", ps_instagram: "",
@@ -2904,6 +2915,8 @@ class Component extends DCLogic {
     const quotaNear = !quotaFull && propCountNow >= tierLimitNow - 1;
     const ctaState = propCountNow === 0 ? 1 : (quotaFull ? 4 : (quotaNear ? 3 : 2));
 
+    // โซน "ตั้งค่าเพิ่มเติม": เปิดได้เฉพาะแอดมิน (รวมตอนดูและทำแทน) หรือคนที่มีแพ็กเกจจ่ายเงินที่ยังใช้งานอยู่
+    const canOpenAdv = (() => { try { return !!this.state.viewAs || this.state.adminRole === "owner" || this.state.adminRole === "staff" || !!this._fb.hasActivePaidPackage(lister); } catch (e) { return false; } })();
     const tierLabelV = (this.state.adminRole === "owner" || this.state.adminRole === "staff") ? (this.state.adminRole === "owner" ? "👑 บัญชีเจ้าของระบบ — ไม่จำกัด" : "🛠 บัญชีทีมงาน — ไม่จำกัด") : this.isTeamMember() ? ("👥 ทีมงาน " + this.teamMe().code + " · " + window.HH_TEAM.activeRoles(this.teamMe(), this.state.team.roles).map((r) => r.short).join(" / ") + " — ไม่จำกัด") : (tierLabels[lister.tier] || tierLabels[lister.vipTier] || (lister.tier ? lister.tier : "ยังไม่ได้เลือกแพ็กเกจ"));
     return {
       loaded: this.state.loaded, signedIn: this.state.signedIn, notSignedIn: this.state.loaded && !this.state.signedIn,
@@ -3281,6 +3294,8 @@ class Component extends DCLogic {
         ? "padding:8px 12px; font-size:13px; color:oklch(70% 0.01 70); cursor:not-allowed; border-left:1px solid oklch(88% 0.01 70);"
         : "padding:8px 12px; font-size:13px; color:oklch(35% 0.02 60); cursor:pointer; border-left:1px solid oklch(88% 0.01 70);",
       onShareMySite: () => isTrial ? window.alert("ฟีเจอร์แชร์เว็บไซต์ใช้งานได้ตั้งแต่แพ็กเกจ 1 ขึ้นไป — อัปเกรดแพ็กเกจเพื่อใช้งาน") : this.shareMySite(),
+      advArrow: canOpenAdv ? (this.state.advOpen ? "▲ พับ" : "▼ ขยาย") : "🔒 เปิดได้เมื่อมีแพ็กเกจ", showAdv: canOpenAdv && this.state.advOpen,
+      onToggleAdv: () => { if (canOpenAdv) this.setState({ advOpen: !this.state.advOpen }); },
       showProfileSettings: this.state.showProfileSettings,
       profileSettingsToggleLabel: this.state.showProfileSettings ? dt.hideToggle : dt.editToggle,
       onToggleProfileSettings: () => this.setState((s) => ({ showProfileSettings: !s.showProfileSettings })),
