@@ -41,8 +41,8 @@
     <div style="font-size:14px; color:oklch(50% 0.02 60); margin-bottom:24px;">อนุมัติแล้วเขาจะ login เข้าใช้งานได้ทันที — ปฏิเสธจะบล็อกไม่ให้เข้าระบบ</div>
 
     <div style="background:white; border:1px solid oklch(88% 0.02 250); border-radius:10px; padding:16px 18px; margin-bottom:22px;">
-      <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:4px;">👥 เพื่อนร่วมงานของเรา — หน้าที่ (สร้างเพิ่มได้)</div>
-      <div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:12px; line-height:1.55;">ทุกคนสมัครก่อน แล้วคุณติ๊กหน้าที่ให้แต่ละคนด้านล่าง (ได้หลายหน้าที่) · ติ๊กหน้าที่แรกจะได้รหัส เช่น HP-001 ใช้รหัสเดียวทุกหน้าที่ · คนหนึ่งเป็นได้หลายหน้าที่พร้อมกัน (เจ้าของทรัพย์ ผู้นำทรัพย์ ผู้ปิดการขาย ฯลฯ) · "เจ้าของทรัพย์" ไม่รับส่วนแบ่งและไม่นับเป็นเพื่อนร่วมงาน แต่เก็บไว้ในทะเบียนเพื่อให้ติดต่อเจ้าของโดยตรงได้ แม้เอเจนต์ออกจากทีมไปแล้ว</div>
+      <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:4px;">👥 ทีมงานของเรา — หน้าที่ (สร้างเพิ่มได้)</div>
+      <div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:12px; line-height:1.55;">ทุกคนสมัครก่อน แล้วคุณติ๊กหน้าที่ให้แต่ละคนด้านล่าง (ได้หลายหน้าที่) · ทุกคนที่เข้าระบบเป็นทีมงานและมีรหัสทันที (HPT-001 คือคุณ) · คุณอนุมัติ "ตำแหน่ง" ให้แต่ละคนทีหลัง ใช้รหัสเดียวทุกตำแหน่ง · คนหนึ่งเป็นได้หลายหน้าที่พร้อมกัน (เจ้าของทรัพย์ ผู้นำทรัพย์ ผู้ปิดการขาย ฯลฯ) · "เจ้าของทรัพย์" ไม่รับส่วนแบ่งและไม่นับเป็นทีมงาน แต่เก็บไว้ในทะเบียนเพื่อให้ติดต่อเจ้าของโดยตรงได้ แม้เอเจนต์ออกจากทีมไปแล้ว</div>
       <sc-if value="{{ teamErr }}"><div style="font-size:12.5px; color:oklch(45% 0.17 30); background:oklch(96% 0.03 30); border-radius:6px; padding:8px 10px; margin-bottom:10px;">{{ teamErr }}</div></sc-if>
       <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
         <sc-for list="{{ roleList }}" as="ro" hint-placeholder-count="4">
@@ -61,7 +61,7 @@
         <div onClick="{{ onAddRole }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">➕ เพิ่มหน้าที่</div>
       </div>
       <div style="border-top:1px solid oklch(93% 0.01 70); margin-top:16px; padding-top:14px;">
-        <div style="font-size:13.5px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:4px;">🙋 เพิ่มเพื่อนร่วมงานโดยไม่ต้องสมัคร (เช่น ตัวคุณเอง หรือคนที่ไม่ใช้ระบบ)</div>
+        <div style="font-size:13.5px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:4px;">🙋 เพิ่มทีมงานโดยไม่ต้องสมัคร (เช่น ตัวคุณเอง หรือคนที่ไม่ใช้ระบบ)</div>
         <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:8px;">ได้รหัสและอยู่ในตัวเลือก "ผู้นำทรัพย์" เหมือนคนที่สมัครเอง</div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <input value="{{ newManualName }}" onChange="{{ onNewManualName }}" placeholder="ชื่อ เช่น ตัวฉันเอง (ชื่อจริง)" style="flex:1; min-width:180px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 12px; font-size:13px; font-family:inherit;" />
@@ -70,7 +70,7 @@
         <div style="display:flex; flex-direction:column; gap:8px;">
           <sc-for list="{{ manualRows }}" as="mr" hint-placeholder-count="1">
             <div style="border:1px solid oklch(92% 0.01 70); border-radius:8px; padding:8px 10px;">
-              <div style="font-size:13.5px; font-weight:600; margin-bottom:6px;"><span style="{{ mr.codeStyle }}">{{ mr.code }}</span> {{ mr.name }}</div>
+              <div style="font-size:13.5px; font-weight:600; margin-bottom:6px;"><span style="{{ mr.codeStyle }}">{{ mr.code }}</span> {{ mr.name }} <span onClick="{{ mr.onRename }}" style="font-size:12px; font-weight:400; color:oklch(40% 0.1 250); cursor:pointer; padding:3px 6px;">✏️ แก้ชื่อ</span></div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;"><sc-for list="{{ mr.chips }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.onToggle }}" style="{{ c.style }}">{{ c.text }}</span></sc-for></div>
             </div>
           </sc-for>
@@ -108,6 +108,8 @@
             <div style="font-size:12px; color:oklch(60% 0.02 60); margin-top:2px;">สมัครเมื่อ {{ r.dateLabel }}</div>
             <sc-if value="{{ r.showTeam }}"><div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
               <span style="{{ r.codeStyle }}">{{ r.codeLabel }}</span>
+              <sc-if value="{{ r.hasCode }}"><span onClick="{{ r.onRenameMem }}" style="font-size:12px; color:oklch(40% 0.1 250); cursor:pointer; padding:3px 6px;">✏️ แก้ชื่อ</span></sc-if>
+              <sc-if value="{{ r.noCode }}"><span onClick="{{ r.onGiveCode }}" style="font-size:12.5px; font-weight:600; background:oklch(38% 0.12 250); color:white; padding:4px 12px; border-radius:100px; cursor:pointer;">🆔 ให้รหัส</span></sc-if>
               <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="4"><span onClick="{{ c.onToggle }}" style="{{ c.style }}">{{ c.text }}</span></sc-for>
             </div></sc-if>
           </div>
@@ -135,7 +137,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "" };
+  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "" };
 
   async componentDidMount() {
     const fb = await import("./firebase-client.js");
@@ -146,11 +148,50 @@ class Component extends DCLogic {
       const listers = await fb.fetchCollection("listers");
       this.setState({ listers, loaded: true });
       const t = await window.HH_TEAM.load(fb);
-      this.setState({ roles: t.roles, members: t.members, teamErr: t.ok ? "" : "อ่านรายชื่อทีมงานไม่สำเร็จ — ลองรีเฟรชหน้านี้ก่อนแก้ไขหน้าที่ (กันข้อมูลเดิมถูกทับ)", teamLoaded: t.ok });
+      if (t.ok) await this.syncTeam(listers, t);
+      else this.setState({ roles: t.roles, members: t.members, teamErr: "อ่านรายชื่อทีมงานไม่สำเร็จ — ลองรีเฟรชหน้านี้ก่อนแก้ไขหน้าที่ (กันข้อมูลเดิมถูกทับ)", teamLoaded: false });
     } catch (e) {
       console.warn("fetch listers failed:", e);
       this.setState({ loaded: true });
     }
+  }
+
+  // เปิดหน้านี้ครั้งแรก: สร้าง HPT-001 (เจ้าของระบบ) · คนที่สมัครหลังจากนั้นได้รหัสถัดไปให้เอง
+  async syncTeam(listers, t) {
+    const T = window.HH_TEAM;
+    let members = t.members, seedAt = t.seedAt || 0, changed = false;
+    const ownerEmail = ((this._fb.currentAuthEmail && this._fb.currentAuthEmail()) || "").trim().toLowerCase();
+    if (!members.some((m) => m.code === "HPT-001")) {
+      const mine = ownerEmail ? listers.find((l) => String(l.email || "").toLowerCase() === ownerEmail) : null;
+      members = T.seedOwner(members, { uid: mine ? mine.id : "m-owner", name: mine ? (mine.name || mine.displayName || "") : "" });
+      seedAt = Date.now(); changed = true;
+    }
+    if (seedAt) { const next = T.autoAssign(members, listers, seedAt, ownerEmail); if (next.length !== members.length) { members = next; changed = true; } }
+    this.setState({ roles: t.roles, members, seedAt, teamErr: "", teamLoaded: true });
+    if (changed) {
+      try { await T.saveRoster(this._fb, members, seedAt); }
+      catch (e) { this.teamFail(e); }
+    }
+  }
+
+  async giveCode(lister) {
+    try {
+      const T = window.HH_TEAM, t = await this.freshTeam();
+      const next = T.ensureMember(t.members, lister.id, lister.name || lister.displayName || "");
+      await T.saveRoster(this._fb, next);
+      this.setState({ roles: t.roles, members: next, teamErr: "" });
+    } catch (e) { this.teamFail(e); }
+  }
+
+  async renameMemberPrompt(uid, current) {
+    const v = window.prompt("ชื่อ-นามสกุลของทีมงานคนนี้", current || "");
+    if (v === null || !v.trim()) return;
+    try {
+      const T = window.HH_TEAM, t = await this.freshTeam();
+      const next = T.renameMember(t.members, uid, v);
+      await T.saveRoster(this._fb, next);
+      this.setState({ roles: t.roles, members: next, teamErr: "" });
+    } catch (e) { this.teamFail(e); }
   }
 
   teamFail(e) {
@@ -197,7 +238,7 @@ class Component extends DCLogic {
 
   async addManual() {
     const name = (this.state.newManualName || "").trim();
-    if (!name) { this.setState({ teamErr: "พิมพ์ชื่อเพื่อนร่วมงานก่อน" }); return; }
+    if (!name) { this.setState({ teamErr: "พิมพ์ชื่อทีมงานก่อน" }); return; }
     try {
       const T = window.HH_TEAM, t = await this.freshTeam();
       const next = T.addManual(t.members, name);
@@ -262,8 +303,9 @@ class Component extends DCLogic {
           ...(() => {
             const T = window.HH_TEAM, roles = this.state.roles || [], mem = T.memberOf(this.state.members || [], l.id), act = T.activeRoles(mem, roles);
             return {
-              codeLabel: mem ? "🆔 " + mem.code + (T.isTeam(mem, roles) ? " · เพื่อนร่วมงาน" : (act.length ? " · อยู่ในทะเบียน (ยังไม่นับเป็นเพื่อนร่วมงาน)" : " · ยังไม่มีหน้าที่")) : "ยังไม่ใช่เพื่อนร่วมงาน — ติ๊กหน้าที่เพื่อรับเข้าทีม",
+              codeLabel: mem ? "🆔 " + mem.code + (mem.name ? " · " + mem.name : " · (ยังไม่ใส่ชื่อ)") + (T.isTeam(mem, roles) ? " · ทีมงาน" : (act.length ? " · อยู่ในทะเบียน (ยังไม่นับเป็นทีมงาน)" : " · ยังไม่มีหน้าที่")) : "ยังไม่มีรหัส — กด \"ให้รหัส\" หรือติ๊กตำแหน่งด้านล่าง",
               codeStyle: "font-size:12px; font-weight:700; padding:3px 10px; border-radius:100px; " + (T.isTeam(mem, roles) ? "background:oklch(94% 0.06 150); color:oklch(33% 0.1 150);" : "background:oklch(95% 0.01 70); color:oklch(45% 0.02 60);"),
+              hasCode: !!mem, noCode: !mem, onGiveCode: () => this.giveCode(l), onRenameMem: () => this.renameMemberPrompt(l.id, (mem && mem.name) || l.name || ""),
               chips: roles.map((ro) => { const on = !!(mem && mem.roles.indexOf(ro.id) >= 0); return { text: (on ? "✅ " : "⬜ ") + ro.icon + " " + ro.short, onToggle: () => this.toggleMemberRole(l, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
             };
           })(),
@@ -280,7 +322,7 @@ class Component extends DCLogic {
     const roleList = (this.state.roles || []).map((ro) => ({
       icon: ro.icon, label: ro.label,
       submitLabel: (ro.canSubmit ? "✅" : "⬜") + " ลงบ้านได้", submitStyle: pill(ro.canSubmit), onToggleSubmit: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, canSubmit: !x.canSubmit } : x))),
-      workLabel: (ro.work !== false ? "✅" : "⬜") + " นับเป็นเพื่อนร่วมงาน", workStyle: pill(ro.work !== false), onToggleWork: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, work: x.work === false } : x))),
+      workLabel: (ro.work !== false ? "✅" : "⬜") + " นับเป็นทีมงาน", workStyle: pill(ro.work !== false), onToggleWork: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, work: x.work === false } : x))),
       splitLabel: (ro.inSplit ? "✅" : "⬜") + " รับส่วนแบ่ง", splitStyle: pill(ro.inSplit), onToggleSplit: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, inSplit: !x.inSplit } : x))),
       onRename: () => { const v = window.prompt("ชื่อหน้าที่ใหม่", ro.label); if (v && v.trim()) this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, label: v.trim(), short: v.trim() } : x))); },
       delLabel: this.state.delRoleId === ro.id ? "ยืนยันลบ? (กดอีกครั้ง)" : "🗑 ลบ", delStyle: "font-size:12px; cursor:pointer; padding:4px 8px; color:oklch(45% 0.16 30); " + (this.state.delRoleId === ro.id ? "font-weight:700;" : ""),
@@ -288,7 +330,7 @@ class Component extends DCLogic {
     }));
     const T2 = window.HH_TEAM, rolesNow = this.state.roles || [];
     const manualRows = (this.state.members || []).filter((m) => String(m.uid).indexOf("m-") === 0 && hasTag(m, this.state.tagFilter)).map((m) => ({
-      code: m.code, name: m.name || "(ไม่มีชื่อ)",
+      code: m.code, name: m.name || "(ยังไม่ใส่ชื่อ)", onRename: () => this.renameMemberPrompt(m.uid, m.name),
       codeStyle: "font-size:12px; font-weight:700; padding:3px 10px; border-radius:100px; " + (T2.isTeam(m, rolesNow) ? "background:oklch(94% 0.06 150); color:oklch(33% 0.1 150);" : "background:oklch(95% 0.01 70); color:oklch(45% 0.02 60);"),
       chips: rolesNow.map((ro) => { const on = m.roles.indexOf(ro.id) >= 0; return { text: (on ? "✅ " : "⬜ ") + ro.icon + " " + ro.short, onToggle: () => this.toggleMemberById(m.uid, m.name, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
     }));

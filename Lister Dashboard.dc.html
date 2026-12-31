@@ -102,7 +102,7 @@
       </div>
 
       <sc-if value="{{ showPendingTeam }}">
-        <div style="background:oklch(97% 0.04 250); border:1px solid oklch(85% 0.06 250); border-radius:8px; padding:16px 20px; margin-bottom:22px; font-size:13.5px; color:oklch(32% 0.08 250); line-height:1.6;">⏳ <b>สมัครเรียบร้อยแล้ว — รอเจ้าของระบบอนุมัติหน้าที่ให้คุณ</b><br>เมื่อได้รับอนุมัติ (เช่น ผู้นำทรัพย์เข้าระบบ) จะได้รหัสเพื่อนร่วมงานและลงบ้านเข้าระบบได้ ลองรีเฟรชหน้านี้หลังได้รับแจ้ง</div>
+        <div style="background:oklch(97% 0.04 250); border:1px solid oklch(85% 0.06 250); border-radius:8px; padding:16px 20px; margin-bottom:22px; font-size:13.5px; color:oklch(32% 0.08 250); line-height:1.6;">⏳ <b>สมัครเรียบร้อยแล้ว — รอเจ้าของระบบอนุมัติหน้าที่ให้คุณ</b><br>เมื่อได้รับอนุมัติ (เช่น ผู้นำทรัพย์เข้าระบบ) จะได้รหัสทีมงานและลงบ้านเข้าระบบได้ ลองรีเฟรชหน้านี้หลังได้รับแจ้ง</div>
       </sc-if>
 
       <sc-if value="{{ isOwnerAccount }}" hint-placeholder-val="{{ false }}">
@@ -2887,7 +2887,7 @@ class Component extends DCLogic {
     return {
       loaded: this.state.loaded, signedIn: this.state.signedIn, notSignedIn: this.state.loaded && !this.state.signedIn,
       listerName: lister.name ? " " + lister.name : "", listerEmail: lister.email || "",
-      tierLabel: (this.state.adminRole === "owner" || this.state.adminRole === "staff") ? (this.state.adminRole === "owner" ? "👑 บัญชีเจ้าของระบบ — ไม่จำกัด" : "🛠 บัญชีทีมงาน — ไม่จำกัด") : this.isTeamMember() ? ("👥 เพื่อนร่วมงาน " + this.teamMe().code + " · " + window.HH_TEAM.activeRoles(this.teamMe(), this.state.team.roles).map((r) => r.short).join(" / ") + " — ไม่จำกัด") : (tierLabels[lister.tier] || tierLabels[lister.vipTier] || (lister.tier ? lister.tier : "ยังไม่ได้เลือกแพ็กเกจ")),
+      tierLabel: (this.state.adminRole === "owner" || this.state.adminRole === "staff") ? (this.state.adminRole === "owner" ? "👑 บัญชีเจ้าของระบบ — ไม่จำกัด" : "🛠 บัญชีทีมงาน — ไม่จำกัด") : this.isTeamMember() ? ("👥 ทีมงาน " + this.teamMe().code + " · " + window.HH_TEAM.activeRoles(this.teamMe(), this.state.team.roles).map((r) => r.short).join(" / ") + " — ไม่จำกัด") : (tierLabels[lister.tier] || tierLabels[lister.vipTier] || (lister.tier ? lister.tier : "ยังไม่ได้เลือกแพ็กเกจ")),
       showPremiumBadge: !!(lister.tier === "level4" || lister.vipTier),
       premiumBadgeLabel: lister.vipTier ? "VIP" : "พรีเมียม",
       isListTab: this.state.dashTab === "list",
@@ -2912,7 +2912,7 @@ class Component extends DCLogic {
       isOwnerAccount: this.state.adminRole === "owner",
       profileCompletePct: this.profileCompleteness(lister, tier2Plus).pct,
       profileMissingText: this.profileCompleteness(lister, tier2Plus).missing.join(" · "),
-      agentCodeLabel: this.isTeamMember() ? `รหัสเพื่อนร่วมงาน: ${this.teamMe().code}` : (lister.agentCode ? `รหัส Agent: ${lister.agentCode}` : ""),
+      agentCodeLabel: this.isTeamMember() ? `รหัสทีมงาน: ${this.teamMe().code}` : (lister.agentCode ? `รหัส Agent: ${lister.agentCode}` : ""),
       // ยังไม่มีแพ็กเกจ/ระบบจ่ายเงินในช่วงนี้ — ปิดข้อเสนอทดลองใช้ฟรีไว้ก่อน (ส่วนอื่นของระบบแพ็กเกจไม่ถูกลบ)
       showTrialOffer: false,
       showPendingTeam: this.state.teamLoaded && !this.isTeamMember() && !(this.state.adminRole === "owner" || this.state.adminRole === "staff"),
