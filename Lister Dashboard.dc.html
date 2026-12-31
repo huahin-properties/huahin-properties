@@ -156,7 +156,8 @@
                 <sc-if value="{{ pop.hasType }}"><div>🏠 <b>ประเภท:</b> {{ pop.ptype }}</div></sc-if>
                 <sc-if value="{{ pop.hasBeds }}"><div>🛏 <b>ห้องนอน:</b> {{ pop.beds }}</div></sc-if>
                 <sc-if value="{{ pop.hasBudget }}"><div>💵 <b>งบ:</b> {{ pop.budget }}</div></sc-if>
-                <sc-if value="{{ pop.hasNote }}"><div>📝 {{ pop.note }}</div></sc-if>
+                <sc-if value="{{ pop.hasNote }}"><div style="white-space:pre-line; line-height:1.55; margin-top:4px; padding-top:8px; border-top:1px dashed oklch(85% 0.02 70);">📝 <b>ข้อสรุปลูกค้า:</b>
+{{ pop.note }}</div></sc-if>
               </div>
 
               <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin:16px 0 4px;">💰 ค่านำทรัพย์ยิ่งกรอกครบ ยิ่งได้เต็ม</div>
@@ -196,7 +197,7 @@
                     <sc-if value="{{ w.hasType }}"><div>🏠 <b>ประเภท:</b> {{ w.ptype }}</div></sc-if>
                     <sc-if value="{{ w.hasBeds }}"><div>🛏 <b>ห้องนอน:</b> {{ w.beds }}</div></sc-if>
                     <sc-if value="{{ w.hasBudget }}"><div>💵 <b>งบ:</b> {{ w.budget }}</div></sc-if>
-                    <sc-if value="{{ w.hasNote }}"><div style="display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">📝 {{ w.note }}</div></sc-if>
+                    <sc-if value="{{ w.hasNote }}"><div style="color:oklch(50% 0.02 60);">📝 มีข้อสรุปลูกค้าเพิ่มเติม — กดดูทั้งหมด</div></sc-if>
                   </div>
                   <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์ สูงสุด {{ w.fee }} บาท/หลัง</div></sc-if>
                   <div style="margin-top:10px; background:{{ w.border }}; color:white; text-align:center; padding:12px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">👆 กดดูรายละเอียด และเพิ่มบ้านที่ตรง</div>

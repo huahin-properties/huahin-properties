@@ -12,7 +12,7 @@
   function norm(list) {
     return (Array.isArray(list) ? list : []).map(function (x) {
       x = x || {};
-      var o = { id: String(x.id || ""), zone: String(x.zone || "").slice(0, 120), ptype: String(x.ptype || "").slice(0, 60), beds: String(x.beds || "").slice(0, 30), budget: String(x.budget || "").slice(0, 60), note: String(x.note || x.text || "").slice(0, 400), priority: PRI[x.priority] ? x.priority : "normal", fee: Math.max(0, Math.round(Number(x.fee) || 0)), at: Number(x.at) || 0, active: x.active !== false };
+      var o = { id: String(x.id || ""), zone: String(x.zone || "").slice(0, 120), ptype: String(x.ptype || "").slice(0, 60), beds: String(x.beds || "").slice(0, 30), budget: String(x.budget || "").slice(0, 60), note: String(x.note || x.text || "").slice(0, 2500), priority: PRI[x.priority] ? x.priority : "normal", fee: Math.max(0, Math.round(Number(x.fee) || 0)), at: Number(x.at) || 0, active: x.active !== false };
       o.text = [o.ptype, o.zone, o.beds ? o.beds + " ห้องนอน" : "", o.budget ? "งบ " + o.budget : "", o.note].filter(Boolean).join(" · ");
       return o;
     }).filter(function (x) { return x.id && (x.zone || x.ptype || x.beds || x.budget || x.note); });
