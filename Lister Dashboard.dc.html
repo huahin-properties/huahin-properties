@@ -39,17 +39,22 @@
       <div onClick="{{ onExitViewAs }}" style="display:inline-block; margin-top:8px; background:oklch(45% 0.18 27); color:white; padding:9px 18px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer;">ออกจากโหมดจำลอง</div>
     </div>
   </sc-if>
-  <div style="background:oklch(22% 0.02 60); padding:22px clamp(20px,4vw,56px); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-    <div style="display:flex; align-items:center; gap:9px;">
-      <img src="logo.png" style="height:32px; width:32px; border-radius:50%; object-fit:contain;" />
-      <span style="font-family:'Playfair Display',serif; font-size:19px; color:white;">huahin . properties</span>
-      <span style="color:oklch(70% 0.02 70); font-size:14px;">| {{ dt.workspaceTitle }}{{ workCodeSuffix }}</span>
+  <div style="background:oklch(22% 0.02 60); padding:8px clamp(12px,4vw,56px); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+    <div style="display:flex; align-items:center; gap:7px; min-width:0; flex-wrap:wrap;">
+      <img src="logo.png" style="height:22px; width:22px; border-radius:50%; object-fit:contain;" />
+      <span style="font-family:'Playfair Display',serif; font-size:13px; color:white; white-space:nowrap;">huahin . properties</span>
+      <span style="color:oklch(70% 0.02 70); font-size:11px;">| {{ dt.workspaceTitle }}{{ workCodeSuffix }}</span>
     </div>
-    <div style="display:flex; align-items:center; gap:16px;">
-      <dc-import name="LanguageSwitcher" lang="{{ lang }}" options="{{ langOptions }}" on-select="{{ onSelectLang }}" compact="{{ true }}" hint-size="70px,36px"></dc-import>
-      <div onClick="{{ onLogout }}" style="font-size:13px; color:oklch(75% 0.02 70); cursor:pointer;">{{ dt.logout }}</div>
-    </div>
+    <div onClick="{{ onLogout }}" style="font-size:11.5px; color:oklch(75% 0.02 70); cursor:pointer; white-space:nowrap; flex-shrink:0;">{{ dt.logout }}</div>
   </div>
+  <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex; gap:0; border-bottom:1px solid oklch(90% 0.01 70); background:white; padding:0 clamp(8px,3vw,40px);">
+        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetSettingsTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ settingsTabColor }}; border-bottom:2px solid {{ settingsTabColor }}; margin-bottom:-1px; white-space:nowrap;">⚙️ {{ dt.tabSettings }}</div></sc-if>
+        <div onClick="{{ onSetListTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ listTabColor }}; border-bottom:2px solid {{ listTabColor }}; margin-bottom:-1px; white-space:nowrap;">📋 {{ dt.tabList }}</div>
+        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetCollectionsTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ collectionsTabColor }}; border-bottom:2px solid {{ collectionsTabColor }}; margin-bottom:-1px; white-space:nowrap;">📁 {{ dt.tabCollections }}</div></sc-if>
+        <div onClick="{{ onSetApptTab }}" style="flex:1; min-width:0; text-align:center; padding:8px 2px; font-size:clamp(10.5px,3vw,13px); font-weight:600; cursor:pointer; color:{{ apptTabColor }}; border-bottom:2px solid {{ apptTabColor }}; margin-bottom:-1px; white-space:nowrap;">📅 {{ dt.tabAppt }}</div>
+      </div>
+  </sc-if>
 
 
   <sc-if value="{{ showFab }}">
@@ -78,7 +83,7 @@
     </div>
   </sc-if>
 
-  <div style="max-width:1080px; margin:0 auto; padding:clamp(20px,4vw,40px);">
+  <div style="max-width:1080px; margin:0 auto; padding:clamp(12px,3vw,28px) clamp(14px,4vw,40px);">
 
     <sc-if value="{{ notSignedIn }}">
       <div style="background:white; border-radius:8px; padding:24px; text-align:center;">
@@ -92,13 +97,13 @@
         <div onClick="{{ onOpenInbox }}" style="position:relative; cursor:pointer; font-size:20px;">🔔<sc-if value="{{ hasUnreadLeads }}"><span style="position:absolute; top:-6px; right:-8px; background:oklch(55% 0.2 25); color:white; font-size:10px; font-weight:700; border-radius:100px; padding:1px 5px; min-width:16px; text-align:center;">{{ unreadLeadCount }}</span></sc-if></div>
       <div style="font-family:'Playfair Display',serif; font-size:clamp(19px,5vw,24px); color:oklch(20% 0.02 60);">{{ dt.greeting }}{{ listerName }} <sc-if value="{{ showTrialActive }}"><span style="font-size:12px; font-weight:400; color:oklch(45% 0.1 250); vertical-align:middle;">🎁 {{ dt.trialActive }} — {{ trialDaysLeftLabel }}</span></sc-if></div>
       </div>
-      <div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:18px; word-break:break-all;">{{ listerEmail }}</div>
+      <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:8px; word-break:break-all;">{{ listerEmail }}</div>
 
       <sc-if value="{{ showEdit }}" hint-placeholder-val="{{ false }}">
         <div onClick="{{ onBackToList }}" style="display:inline-flex; align-items:center; gap:8px; background:oklch(40% 0.13 25); color:white; padding:11px 20px; border-radius:100px; font-size:15px; font-weight:700; cursor:pointer; margin-bottom:18px; white-space:nowrap;" style-hover="background:oklch(33% 0.13 25);">← กลับไปหน้ารายการบ้าน</div>
       </sc-if>
 
-      <div style="background:white; border-radius:8px; padding:14px 16px; margin-bottom:18px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+      <div style="background:white; border-radius:8px; padding:8px 12px; margin-bottom:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
           <div style="flex-shrink:0;">
             <div style="font-size:10.5px; color:oklch(50% 0.02 60); white-space:nowrap;">{{ dt.currentPackage }}</div>
@@ -121,8 +126,7 @@
           <a href="Listing Approvals.dc.html" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:8px 14px; border-radius:6px; font-size:12.5px; font-weight:600; text-decoration:none; white-space:nowrap;">✅ อนุมัติประกาศ</a>
         </div>
       </sc-if>
-      <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div style="font-size:11px; color:oklch(55% 0.02 60); margin-bottom:8px; text-align:center;">💡 {{ dt.followOrderHint }}</div></sc-if>
-      <sc-if value="{{ isStaffOnlyAccount }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ isStaffOnlyAccount }}" hint-placeholder-val="{{ false }}">
         <div style="background:oklch(97% 0.015 80); border:1px solid oklch(88% 0.02 75); border-radius:8px; padding:12px 16px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
           <div style="font-size:12.5px; color:oklch(40% 0.02 60); line-height:1.6;">🛠 บัญชีทีมงาน — บันทึกบ้านที่ได้จากลูกค้าหรือที่คุณสำรวจเอง แล้วส่งให้ Owner อนุมัติ</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -132,12 +136,6 @@
           </div>
         </div>
       </sc-if>
-      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:2px; margin-bottom:8px; border-bottom:2px solid oklch(90% 0.01 70);">
-        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetSettingsTab }}" style="text-align:center; padding:10px 4px; font-size:clamp(11px,3.2vw,13.5px); font-weight:600; cursor:pointer; color:{{ settingsTabColor }}; border-bottom:2px solid {{ settingsTabColor }}; margin-bottom:-2px; white-space:nowrap;">① ⚙️ {{ dt.tabSettings }}</div></sc-if>
-        <div onClick="{{ onSetListTab }}" style="text-align:center; padding:10px 4px; font-size:clamp(11px,3.2vw,13.5px); font-weight:600; cursor:pointer; color:{{ listTabColor }}; border-bottom:2px solid {{ listTabColor }}; margin-bottom:-2px; white-space:nowrap;">② 📋 {{ dt.tabList }}</div>
-        <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetCollectionsTab }}" style="text-align:center; padding:10px 4px; font-size:clamp(11px,3.2vw,13.5px); font-weight:600; cursor:pointer; color:{{ collectionsTabColor }}; border-bottom:2px solid {{ collectionsTabColor }}; margin-bottom:-2px; white-space:nowrap;">③ 📁 {{ dt.tabCollections }}</div></sc-if>
-        <div onClick="{{ onSetApptTab }}" style="text-align:center; padding:10px 4px; font-size:clamp(11px,3.2vw,13.5px); font-weight:600; cursor:pointer; color:{{ apptTabColor }}; border-bottom:2px solid {{ apptTabColor }}; margin-bottom:-2px; white-space:nowrap;">④ 📅 {{ dt.tabAppt }}</div>
-      </div>
 
       <sc-if value="{{ isSettingsTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintSettings }}</div></sc-if>
       <sc-if value="{{ isListTab }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:18px; line-height:1.6;">{{ dt.hintList }}</div></sc-if>
