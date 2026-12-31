@@ -861,6 +861,13 @@ export async function updateAdminPassword(newPassword) {
   const a = authApp();
   const user = a && a.currentUser;
   if (!user) throw new Error("ต้องล็อกอินก่อนถึงจะเปลี่ยนรหัสผ่านได้");
+  const hasPw = (user.providerData || []).some((p) => p && p.providerId === "password");
+  if (!hasPw && user.email && window.firebase && window.firebase.auth && window.firebase.auth.EmailAuthProvider) {
+    // บัญชีที่สมัครด้วย Google/Facebook ยังไม่มีรหัสผ่าน — ผูกรหัสผ่านเพิ่มเพื่อให้ล็อกอินด้วยอีเมล+รหัสได้ควบคู่กัน
+    const cred = window.firebase.auth.EmailAuthProvider.credential(user.email, newPassword);
+    await user.linkWithCredential(cred);
+    return;
+  }
   await user.updatePassword(newPassword);
 }
 

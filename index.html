@@ -12,6 +12,7 @@
 <helmet>
   <script src="./version-badge.js"></script>
   <script src="./team-invite.js"></script>
+  <script src="./team-roles.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -87,6 +88,7 @@
       <input type="text" ref="{{ gateInputRef }}" defaultValue="{{ gatePassword }}" onChange="{{ onGatePassword }}" placeholder="รหัสผ่านแอดมิน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:12px 14px; font-size:14px; font-family:inherit; text-align:center;" />
       <div onClick="{{ onGateSubmit }}" style="background:oklch(22% 0.02 60); color:oklch(97% 0.01 80); padding:12px; border-radius:4px; font-size:14px; font-weight:500; cursor:pointer;">เข้าดูตัวอย่าง</div>
       <sc-if value="{{ gateError }}"><div style="font-size:13px; color:oklch(50% 0.18 30);">{{ gateError }}</div></sc-if>
+      <a href="Agent%20Signup.dc.html?tab=login" style="margin-top:6px; font-size:13px; color:oklch(40% 0.13 25); text-decoration:underline;">👥 ทีมงานเข้าสู่ระบบด้วยบัญชีของคุณ</a>
     </div>
   </div>
 </sc-if>
@@ -938,6 +940,10 @@ class Component extends DCLogic {
     } catch (e) {}
     try { await fb0.onAdminAuthReady(); if (fb0.isAdminAuthed()) this.setState({ welcomeIsAdmin: true }); } catch (e) {}
     const visitorPrevMode = (() => { try { return localStorage.getItem("hh_visitor_preview") === "1"; } catch (e) { return false; } })(); // admin "view as visitor": act like a real outsider
+    // ทีมงานที่ล็อกอินด้วยบัญชีตัวเองและมีรหัส HPT ผ่านหน้าปิดปรับปรุงได้ (ไม่ทำเมื่อเจ้าของกำลังดูในมุมผู้เยี่ยมชม)
+    if (!visitorPrevMode && !fb0.hasSiteBypass() && !fb0.isAdminAuthed() && window.HH_TEAM) {
+      try { if (await window.HH_TEAM.isLoggedTeam(fb0)) fb0.setSiteBypass(); } catch (e) {}
+    }
     if ((!fb0.hasSiteBypass() && !fb0.isAdminAuthed()) || visitorPrevMode) {
       try {
         const on = await fb0.fetchMaintenanceMode();

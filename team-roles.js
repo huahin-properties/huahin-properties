@@ -128,7 +128,18 @@
   async function saveRoles(fb, roles) { await fb.setDoc("siteContent", "teamRoles", { roles: roles, updatedAt: Date.now() }); }
   async function saveRoster(fb, members, seedAt) { var d = { members: members, updatedAt: Date.now() }; if (seedAt) d.seedAt = seedAt; await fb.setDoc("siteContent", "teamRoster", d); }
 
-  var api = { DEFAULT_ROLES: DEFAULT_ROLES, normRoles: normRoles, normMembers: normMembers, memberOf: memberOf, activeRoles: activeRoles, isTeam: isTeam, canSubmit: canSubmit, nextCode: nextCode, addManual: addManual, ensureMember: ensureMember, renameMember: renameMember, seedOwner: seedOwner, autoAssign: autoAssign, colleagues: colleagues, newRoleId: newRoleId, setRole: setRole, load: load, saveRoles: saveRoles, saveRoster: saveRoster };
+  // ทีมงานที่ล็อกอินอยู่และมีรหัส/หน้าที่นับเป็นทีมงาน — ใช้ให้ผ่านหน้า "กำลังปรับปรุงเว็บไซต์"
+  async function isLoggedTeam(fb) {
+    try {
+      var u = await fb.onAdminAuthReady();
+      if (!u || !u.uid) return false;
+      var t = await load(fb);
+      if (!t.ok) return false;
+      return isTeam(memberOf(t.members, u.uid), t.roles);
+    } catch (e) { return false; }
+  }
+
+  var api = { isLoggedTeam: isLoggedTeam, DEFAULT_ROLES: DEFAULT_ROLES, normRoles: normRoles, normMembers: normMembers, memberOf: memberOf, activeRoles: activeRoles, isTeam: isTeam, canSubmit: canSubmit, nextCode: nextCode, addManual: addManual, ensureMember: ensureMember, renameMember: renameMember, seedOwner: seedOwner, autoAssign: autoAssign, colleagues: colleagues, newRoleId: newRoleId, setRole: setRole, load: load, saveRoles: saveRoles, saveRoster: saveRoster };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HH_TEAM = api;
 })(typeof window !== "undefined" ? window : this);
