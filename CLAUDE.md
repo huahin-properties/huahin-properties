@@ -203,6 +203,15 @@ Owner cannot run local dev tools. Workflow every time code changes:
 - LINE Official Account chat integration discussed conceptually only — NOT
   built, owner deferred it explicitly to stabilize the website chatbot
   first.
+- **Omnichannel inbox + AI + Mini CRM** (FB 5 pages / WhatsApp / IG / LINE /
+  TikTok / web chat): PLANNING only, nothing built for inbound webhooks yet.
+  Full plan, phases and open questions are in BLUEPRINT.md §37 (31 Dec 2026).
+  Customers are already contacting via WhatsApp + the Facebook page, so Meta
+  approval (App Review / Business Verification) is Phase A. Phase 1 (web-only
+  inbox) needs separate permission to change `functions/` and Firestore rules.
+  Interim bridge already live (V160): Leads → 📷 อ่านรูป (AI reads chat
+  screenshots) + 📄 ข้อสรุป (shareable summary). Platform rules/prices in §37
+  are marked [ต้องตรวจ] = unverified.
 - **TikTok**: designated Priority-A platform for the Thailand growth
   strategy in the Social Ecosystem Roadmap (Product Owner decision, 22
   July 2026) — planning/priority only, NO code implemented yet.

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 31 ธ.ค. 2569 — แผนกล่องรวมแชท + ปุ่ม 3 ปุ่มในลีด (V160)
+- เพิ่ม BLUEPRINT.md §37: แผนกล่องรวมแชท (Omnichannel Inbox) + AI + Mini CRM, สถานะ PLANNING, แผนเฟสที่ปรับให้ Meta (WhatsApp + Facebook) ขึ้นก่อน, ข้อควรระวังแพลตฟอร์ม [ต้องตรวจ], สิ่งที่ต้องขออนุญาตก่อนแก้ functions/กฎ Firestore
+- เพิ่มบรรทัดใน CLAUDE.md ("Known open items") ชี้ไป §37
+- ผลงานที่ขึ้นแล้ว: Leads — ✨ อ่านแชท / 📷 อ่านรูป / 📄 ข้อสรุป (V160) และช่วงคุ้มครองลูกค้าเอเจนต์ (V159)
+- เอกสารอย่างเดียว ไม่แก้โค้ดเว็บ
+
 ## P2-M1 Live Deployment Repair
 Fixed a real broken link in `workspace.html` (leftover reference to a non-existent internal admin file, now points to `packages.html`). Added `?v=phase2-m1-final-2` cache-busting query params to all shared asset includes (css/js) across every page. Added `CNAME` file (`huahin.properties`) for the custom domain. Verified no absolute (`/...`) paths, no remaining `.dc.html`/Prototype links, and confirmed `support.js`'s Claude-runtime hooks are self-guarded (`if (window.parent === window) return`) so they no-op harmlessly outside the Claude preview — support.js does not block standalone loading.
 
