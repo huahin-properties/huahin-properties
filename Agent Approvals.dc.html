@@ -45,18 +45,23 @@
     <sc-if value="{{ showHelp }}"><div style="font-size:13.5px; color:oklch(45% 0.02 60); margin-bottom:12px; line-height:1.55;">อนุมัติแล้วเขาจะ login เข้าใช้งานได้ทันที — ปฏิเสธจะบล็อกไม่ให้เข้าระบบ</div></sc-if>
 
     <div style="background:white; border:1px solid oklch(88% 0.02 250); border-radius:10px; padding:16px 18px; margin-bottom:22px;">
-      <div style="font-size:14px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:8px;">👥 หน้าที่ของทีมงาน</div>
+      <div onClick="{{ onToggleRoles }}" style="font-size:14px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; user-select:none;"><span>👥 หน้าที่ของทีมงาน ({{ roleCount }})</span><span style="font-size:12px; font-weight:400; color:oklch(45% 0.02 60);">{{ rolesArrow }}</span></div>
       <sc-if value="{{ showHelp }}"><div style="font-size:12.5px; color:oklch(50% 0.02 60); margin-bottom:12px; line-height:1.55;">ทุกคนสมัครก่อน แล้วคุณติ๊กหน้าที่ให้แต่ละคนด้านล่าง (ได้หลายหน้าที่) · ทุกคนที่เข้าระบบเป็นทีมงานและมีรหัสทันที (HPT-001 คือคุณ) · คุณอนุมัติ "ตำแหน่ง" ให้แต่ละคนทีหลัง ใช้รหัสเดียวทุกตำแหน่ง · คนหนึ่งเป็นได้หลายหน้าที่พร้อมกัน (เจ้าของทรัพย์ ผู้นำทรัพย์ ผู้ปิดการขาย ฯลฯ) · "เจ้าของทรัพย์" ไม่รับส่วนแบ่งและไม่นับเป็นทีมงาน แต่เก็บไว้ในทะเบียนเพื่อให้ติดต่อเจ้าของโดยตรงได้ แม้เอเจนต์ออกจากทีมไปแล้ว</div></sc-if>
       <sc-if value="{{ teamErr }}"><div style="font-size:12.5px; color:oklch(45% 0.17 30); background:oklch(96% 0.03 30); border-radius:6px; padding:8px 10px; margin-bottom:10px;">{{ teamErr }}</div></sc-if>
+      <sc-if value="{{ showRoles }}">
       <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
         <sc-for list="{{ roleList }}" as="ro" hint-placeholder-count="4">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1px solid oklch(92% 0.01 70); border-radius:8px; padding:8px 10px;">
-            <span style="font-size:14px; font-weight:600; flex:1; min-width:150px; color:oklch(25% 0.02 60);">{{ ro.icon }} {{ ro.label }}</span>
-            <span onClick="{{ ro.onToggleSubmit }}" style="{{ ro.submitStyle }}">{{ ro.submitLabel }}</span>
-            <span onClick="{{ ro.onToggleSplit }}" style="{{ ro.splitStyle }}">{{ ro.splitLabel }}</span>
-            <span onClick="{{ ro.onToggleWork }}" style="{{ ro.workStyle }}">{{ ro.workLabel }}</span>
-            <span onClick="{{ ro.onRename }}" style="font-size:12px; color:oklch(40% 0.1 250); cursor:pointer; padding:4px 8px;">✏️ เปลี่ยนชื่อ</span>
-            <span onClick="{{ ro.onDelete }}" style="{{ ro.delStyle }}">{{ ro.delLabel }}</span>
+          <div style="border:1px solid oklch(92% 0.01 70); border-radius:8px; padding:7px 10px;">
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+              <span style="font-size:14px; font-weight:600; flex:1; min-width:0; color:oklch(25% 0.02 60);">{{ ro.icon }} {{ ro.label }}</span>
+              <span onClick="{{ ro.onRename }}" title="เปลี่ยนชื่อ" style="font-size:15px; cursor:pointer; padding:2px 6px;">✏️</span>
+              <span onClick="{{ ro.onDelete }}" title="ลบ" style="{{ ro.delStyle }}">{{ ro.delLabel }}</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <span onClick="{{ ro.onToggleSubmit }}" style="{{ ro.submitStyle }}">{{ ro.submitLabel }}</span>
+              <span onClick="{{ ro.onToggleSplit }}" style="{{ ro.splitStyle }}">{{ ro.splitLabel }}</span>
+              <span onClick="{{ ro.onToggleWork }}" style="{{ ro.workStyle }}">{{ ro.workLabel }}</span>
+            </div>
           </div>
         </sc-for>
       </div>
@@ -64,6 +69,7 @@
         <input value="{{ newRoleName }}" onChange="{{ onNewRoleName }}" placeholder="ชื่อหน้าที่ใหม่ เช่น ช่างภาพ" style="flex:1; min-width:180px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:9px 12px; font-size:13px; font-family:inherit;" />
         <div onClick="{{ onAddRole }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;">➕ เพิ่มหน้าที่</div>
       </div>
+      </sc-if>
       <div style="border-top:1px solid oklch(93% 0.01 70); margin-top:16px; padding-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
         <div onClick="{{ onOpenInvite }}" style="background:oklch(40% 0.13 25); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">🎟 สร้างลิงก์เชิญสมัครทีมงาน (24 ชม. · 1 คน)</div>
         <sc-if value="{{ ownerNotBound }}"><div onClick="{{ onBindOwner }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">{{ bindLabel }}</div></sc-if>
@@ -141,7 +147,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "", copiedId: "", showHelp: false };
+  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "", copiedId: "", showHelp: false, showRoles: false };
 
   async componentDidMount() {
     const fb = await import("./firebase-client.js");
@@ -372,14 +378,14 @@ class Component extends DCLogic {
         };
       });
 
-    const pill = (on) => "font-size:12px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1px solid " + (on ? "oklch(60% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);";
+    const pill = (on) => "flex:1; min-width:0; text-align:center; white-space:nowrap; font-size:11.5px; padding:5px 4px; border-radius:100px; cursor:pointer; user-select:none; border:1px solid " + (on ? "oklch(60% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);";
     const roleList = (this.state.roles || []).map((ro) => ({
       icon: ro.icon, label: ro.label,
-      submitLabel: (ro.canSubmit ? "✅" : "⬜") + " ลงบ้านได้", submitStyle: pill(ro.canSubmit), onToggleSubmit: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, canSubmit: !x.canSubmit } : x))),
-      workLabel: (ro.work !== false ? "✅" : "⬜") + " นับเป็นทีมงาน", workStyle: pill(ro.work !== false), onToggleWork: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, work: x.work === false } : x))),
-      splitLabel: (ro.inSplit ? "✅" : "⬜") + " รับส่วนแบ่ง", splitStyle: pill(ro.inSplit), onToggleSplit: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, inSplit: !x.inSplit } : x))),
+      submitLabel: (ro.canSubmit ? "✅" : "⬜") + " ลงบ้าน", submitStyle: pill(ro.canSubmit), onToggleSubmit: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, canSubmit: !x.canSubmit } : x))),
+      workLabel: (ro.work !== false ? "✅" : "⬜") + " นับทีมงาน", workStyle: pill(ro.work !== false), onToggleWork: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, work: x.work === false } : x))),
+      splitLabel: (ro.inSplit ? "✅" : "⬜") + " ส่วนแบ่ง", splitStyle: pill(ro.inSplit), onToggleSplit: () => this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, inSplit: !x.inSplit } : x))),
       onRename: () => { const v = window.prompt("ชื่อหน้าที่ใหม่", ro.label); if (v && v.trim()) this.mutateRoles((rs) => rs.map((x) => (x.id === ro.id ? { ...x, label: v.trim(), short: v.trim() } : x))); },
-      delLabel: this.state.delRoleId === ro.id ? "ยืนยันลบ? (กดอีกครั้ง)" : "🗑 ลบ", delStyle: "font-size:12px; cursor:pointer; padding:4px 8px; color:oklch(45% 0.16 30); " + (this.state.delRoleId === ro.id ? "font-weight:700;" : ""),
+      delLabel: this.state.delRoleId === ro.id ? "ยืนยัน?" : "🗑", delStyle: "font-size:12px; cursor:pointer; padding:4px 8px; color:oklch(45% 0.16 30); " + (this.state.delRoleId === ro.id ? "font-weight:700;" : ""),
       onDelete: () => { if (this.state.delRoleId === ro.id) this.mutateRoles((rs) => rs.filter((x) => x.id !== ro.id)); else this.setState({ delRoleId: ro.id }); },
     }));
     const T2 = window.HH_TEAM, rolesNow = this.state.roles || [];
@@ -404,6 +410,7 @@ class Component extends DCLogic {
       roleList, teamErr: this.state.teamErr, newRoleName: this.state.newRoleName, onNewRoleName: (e) => this.setState({ newRoleName: e.target.value }), onAddRole: () => this.addRole(),
       onLogout: () => { this._fb.logoutAdmin(); window.location.href = "Admin Login.dc.html"; },
       countRoleAll, countOwner, countAgent,
+      showRoles: this.state.showRoles, onToggleRoles: () => this.setState({ showRoles: !this.state.showRoles }), rolesArrow: this.state.showRoles ? "▲ พับ" : "▼ ขยาย", roleCount: (this.state.roles || []).length,
       showHelp: this.state.showHelp, onToggleHelp: () => this.setState({ showHelp: !this.state.showHelp }),
       tagValue: this.state.tagFilter, onTagSel: (e) => this.setState({ tagFilter: e.target.value }),
       roleValue: this.state.roleFilter, onRoleSel: (e) => this.setState({ roleFilter: e.target.value }),
