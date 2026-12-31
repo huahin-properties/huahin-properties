@@ -4,9 +4,9 @@
  *   siteContent/teamRoles   → { roles: [ { id, label, short, icon, canSubmit, inSplit } ] }
  *   siteContent/teamRoster  → { members: [ { uid, code, name, roles: [roleId], at } ] }
  *
- * หลักการ: 1 คน = 1 รหัส (AG-001) · หน้าที่เป็นรายการที่เจ้าของระบบอนุมัติให้ทีละคน (หลายหน้าที่ได้)
+ * หลักการ: 1 คน = 1 รหัส (HP-001) · หน้าที่เป็นรายการที่เจ้าของระบบอนุมัติให้ทีละคน (หลายหน้าที่ได้)
  *   canSubmit = หน้าที่นี้ลงบ้านเข้าระบบได้   inSplit = หน้าที่นี้รับส่วนแบ่ง (ใช้ในตารางแบ่งสัดส่วนรอบถัดไป)
- *   work = นับเป็น "ทีมงาน" (ได้สิทธิ์ไม่จำกัดโควตา) — หน้าที่ที่ work=false (เช่น เจ้าของทรัพย์) มีรหัสและถูกเก็บในทะเบียน
+ *   work = นับเป็น "เพื่อนร่วมงาน" (ได้สิทธิ์ไม่จำกัดโควตา) — หน้าที่ที่ work=false (เช่น เจ้าของทรัพย์) มีรหัสและถูกเก็บในทะเบียน
  *   แต่ไม่ได้เป็นทีมงานโดยอัตโนมัติ · เจ้าของทรัพย์ไม่มีส่วนได้เสีย แต่ต้องมีอยู่ในระบบ เผื่อเอเจนต์ออกจากทีมแล้วยังติดต่อเจ้าของได้โดยตรง
  */
 (function (root) {
@@ -43,12 +43,25 @@
   function isTeam(member, roles) { return activeRoles(member, roles).some(function (r) { return r.work !== false; }); }
   function canSubmit(member, roles) { return activeRoles(member, roles).some(function (r) { return r.canSubmit; }); }
   // รหัสถัดไป AG-001… ไม่ใช้รหัสซ้ำ แม้คนเดิมถูกถอดหน้าที่ (คนยังอยู่ในทะเบียน)
+  var CODE_PREFIX = "HP-";
   function nextCode(members) {
     var max = 0;
-    members.forEach(function (m) { var x = /^AG-(\d+)$/.exec(m.code); if (x) max = Math.max(max, parseInt(x[1], 10)); });
+    members.forEach(function (m) { var x = /^(?:HP|AG)-(\d+)$/.exec(m.code); if (x) max = Math.max(max, parseInt(x[1], 10)); });
     var n = String(max + 1);
     while (n.length < 3) n = "0" + n;
-    return "AG-" + n;
+    return CODE_PREFIX + n;
+  }
+  // เพื่อนร่วมงานที่ไม่ได้สมัครเอง (เช่น ตัวเจ้าของระบบ หรือคนที่ไม่ใช้ระบบ) — uid ขึ้นต้น m-
+  function addManual(members, name) {
+    var list = members.map(function (m) { return Object.assign({}, m, { roles: m.roles.slice() }); });
+    var uid; do { uid = "m-" + Math.random().toString(36).slice(2, 8); } while (memberOf(list, uid));
+    list.push({ uid: uid, code: nextCode(list), name: String(name || "").trim(), roles: [], at: Date.now() });
+    return list;
+  }
+  // ตัวเลือกในช่อง "ผู้นำทรัพย์/ผู้พาชม/…": เพื่อนร่วมงานทุกคนที่นับเป็นทีม เรียงตามรหัส → { code, name, label }
+  function colleagues(members, roles) {
+    return members.filter(function (m) { return isTeam(m, roles); }).sort(function (a, b) { return a.code < b.code ? -1 : a.code > b.code ? 1 : 0; })
+      .map(function (m) { return { uid: m.uid, code: m.code, name: m.name, label: m.code + " · " + (m.name || "(ไม่มีชื่อ)") }; });
   }
   function newRoleId(roles) {
     var id; do { id = "r" + Math.random().toString(36).slice(2, 7); } while (roles.some(function (r) { return r.id === id; }));
@@ -80,7 +93,7 @@
   async function saveRoles(fb, roles) { await fb.setDoc("siteContent", "teamRoles", { roles: roles, updatedAt: Date.now() }); }
   async function saveRoster(fb, members) { await fb.setDoc("siteContent", "teamRoster", { members: members, updatedAt: Date.now() }); }
 
-  var api = { DEFAULT_ROLES: DEFAULT_ROLES, normRoles: normRoles, normMembers: normMembers, memberOf: memberOf, activeRoles: activeRoles, isTeam: isTeam, canSubmit: canSubmit, nextCode: nextCode, newRoleId: newRoleId, setRole: setRole, load: load, saveRoles: saveRoles, saveRoster: saveRoster };
+  var api = { DEFAULT_ROLES: DEFAULT_ROLES, normRoles: normRoles, normMembers: normMembers, memberOf: memberOf, activeRoles: activeRoles, isTeam: isTeam, canSubmit: canSubmit, nextCode: nextCode, addManual: addManual, colleagues: colleagues, newRoleId: newRoleId, setRole: setRole, load: load, saveRoles: saveRoles, saveRoster: saveRoster };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.HH_TEAM = api;
 })(typeof window !== "undefined" ? window : this);
