@@ -181,7 +181,6 @@
         <div style="font-size:34px; margin-bottom:12px;">✅</div>
         <div style="font-family:'Playfair Display',serif; font-size:20px; color:oklch(20% 0.02 60); margin-bottom:8px;">{{ t.successTitle }}</div>
         <div style="font-size:14px; color:oklch(50% 0.02 60); max-width:420px; margin:0 auto; line-height:1.7;">{{ t.successBody }}</div>
-        <a href="Lister Billing.dc.html" style="display:inline-block; margin-top:18px; font-size:13px; color:oklch(42% 0.12 25);">{{ t.goToPackage }}</a>
       </div>
     </sc-if>
 
@@ -391,7 +390,7 @@ class Component extends DCLogic {
     // first and only go to Lister Dashboard deliberately via its settings
     // icon. Applies both right after picking a package AND on every repeat
     // login for an already-registered lister.
-    window.location.href = (doc && (doc.tier || doc.vipTier)) ? `Agent Profile.dc.html?id=${doc.id}` : "Lister Billing.dc.html";
+    window.location.href = (doc && (doc.tier || doc.vipTier)) ? `Agent Profile.dc.html?id=${doc.id}` : "Lister Dashboard.dc.html";
   }
 
   async completeSocialSignIn(uid, fb) {
@@ -505,8 +504,8 @@ class Component extends DCLogic {
         foundingAgent: isFounding,
       });
       this.setState({ submitted: true, submitting: false });
-      // Brand-new signup never has a tier yet — package page next, always.
-      setTimeout(() => { window.location.href = "Lister Billing.dc.html"; }, 1400);
+      // ช่วงนี้ยังไม่มีแพ็กเกจ: สมัครเสร็จไปหน้าทำงานของฉัน (จะขึ้นข้อความรอเจ้าของระบบอนุมัติหน้าที่)
+      setTimeout(() => { window.location.href = "Lister Dashboard.dc.html"; }, 1400);
     } catch (e) {
       const msg = (e && e.code === "auth/email-already-in-use")
         ? "อีเมลนี้เคยสมัครไว้แล้ว"

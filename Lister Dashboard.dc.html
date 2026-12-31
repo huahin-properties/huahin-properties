@@ -13,6 +13,7 @@
 <template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84"><rect width="120" height="84" fill="#3a2a22"/><text x="60" y="47" font-size="34" text-anchor="middle" fill="#f2e6d8" font-family="serif">🏠</text></svg></template>
 <helmet>
   <script src="./version-badge.js"></script>
+  <script src="./team-roles.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -99,6 +100,10 @@
         <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onOpenMySite }}" style="border:1px solid oklch(88% 0.01 70); border-radius:100px; padding:7px 12px; font-size:11.5px; font-weight:500; color:oklch(45% 0.02 60); cursor:pointer; white-space:nowrap;">🌐 {{ dt.mySite }}</div></sc-if>
         <sc-if value="{{ !isTeamAccount }}" hint-placeholder-val="{{ true }}"><a href="Lister Billing.dc.html" style="{{ upgradeTopBarStyle }}">🎁 {{ dt.choosePackage }}</a></sc-if>
       </div>
+
+      <sc-if value="{{ showPendingTeam }}">
+        <div style="background:oklch(97% 0.04 250); border:1px solid oklch(85% 0.06 250); border-radius:8px; padding:16px 20px; margin-bottom:22px; font-size:13.5px; color:oklch(32% 0.08 250); line-height:1.6;">⏳ <b>สมัครเรียบร้อยแล้ว — รอเจ้าของระบบอนุมัติหน้าที่ให้คุณ</b><br>เมื่อได้รับอนุมัติ (เช่น ผู้นำทรัพย์เข้าระบบ) จะได้รหัสทีมงานและลงบ้านเข้าระบบได้ ลองรีเฟรชหน้านี้หลังได้รับแจ้ง</div>
+      </sc-if>
 
       <sc-if value="{{ isOwnerAccount }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; justify-content:center;">
@@ -1461,7 +1466,7 @@ class Component extends DCLogic {
     // C4.3 Phase 2A-3 — canonical concepts added so staff/lister can record
     // them too. Ids come from functions/property-options.js; labels from data.js.
     f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
-    f_title: "", showReviewNotice: false, adminRole: null,
+    f_title: "", showReviewNotice: false, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
     f_condition: "", f_yearBuilt: "", f_floor: "", f_commonFee: "", f_foreignQuota: "",
     f_landShape: "", f_roadWidth: "", f_landCondition: "", f_utilities: "", f_zoningColor: "",
     f_floors: "", f_electricalPhase: "", f_internalNotes: "", f_landRai: "", f_landNgan: "", f_landWah: "",
@@ -1544,6 +1549,8 @@ class Component extends DCLogic {
         const agentCode = await fb.ensureAgentCode(lister.id, lister.agentCode).catch(() => "");
         if (agentCode) this.setState((s) => ({ lister: { ...s.lister, agentCode } }));
       }
+      // ทีมงาน + หน้าที่ (siteContent/teamRoster) — ใช้ตัดสินสิทธิ์ลงบ้าน/ขีดจำกัด
+      try { const t = await window.HH_TEAM.load(fb); this.setState({ team: t, teamLoaded: !!t.ok }); } catch (e) { console.warn("team load failed:", e); }
     } catch (e) {
       console.warn("Failed to load dashboard:", e);
       this.setState({ loaded: true, signedIn: true, lister: null, properties: [] });
@@ -1640,19 +1647,24 @@ class Component extends DCLogic {
     else this.setState({ view: "list", quotaMsg: "", dashTab: "list" });
   }
 
+  teamMe() { const l = this.state.lister; return l ? window.HH_TEAM.memberOf(this.state.team.members || [], l.id) : null; }
+  isTeamMember() { return window.HH_TEAM.isTeam(this.teamMe(), this.state.team.roles || []); }
+  teamCanSubmit() { return window.HH_TEAM.canSubmit(this.teamMe(), this.state.team.roles || []); }
+
   tierLimit(tier) {
     // Owner/Staff (internal team accounts) are never limited by a paid
     // package — quotas exist for external paying members only.
-    if (this.state.adminRole === "owner" || this.state.adminRole === "staff") return 99999;
+    if (this.state.adminRole === "owner" || this.state.adminRole === "staff" || this.isTeamMember()) return 99999;
     return { trial: 5, basic: 5, pro: 5, agency: 5, level3: 15, level4: 25 }[tier] || 5;
   }
 
   photoLimit(tier) {
-    if (this.state.adminRole === "owner" || this.state.adminRole === "staff") return 99999;
+    if (this.state.adminRole === "owner" || this.state.adminRole === "staff" || this.isTeamMember()) return 99999;
     return { trial: 8, basic: 10, pro: 15, agency: 15, level3: 18, level4: 20 }[tier] || 10;
   }
 
   aiGenLimit(tier) {
+    if (this.isTeamMember()) return 30;
     return { trial: 1, basic: 1, pro: 5, agency: 5, level3: 8, level4: 10 }[tier] || 1;
   }
 
@@ -1712,6 +1724,11 @@ class Component extends DCLogic {
   }
 
   startNew() {
+    // ทุกคนสมัครก่อน แล้วเจ้าของระบบอนุมัติหน้าที่ — ลงบ้านได้เมื่อมีหน้าที่ที่ "ลงบ้านได้" (เช่น ผู้นำทรัพย์เข้าระบบ)
+    if (!(this.state.adminRole === "owner" || this.state.adminRole === "staff") && !this.teamCanSubmit()) {
+      this.setState({ quotaMsg: this.state.teamLoaded ? "บัญชีนี้ยังไม่ได้รับสิทธิ์ลงบ้านเข้าระบบ — รอเจ้าของระบบอนุมัติหน้าที่ (เช่น \"ผู้นำทรัพย์เข้าระบบ\") ก่อน" : "กำลังตรวจสิทธิ์ทีมงาน — ลองกดอีกครั้งในอีกสักครู่ (ถ้ายังไม่ได้ ให้รีเฟรชหน้านี้)" });
+      return;
+    }
     const limit = this.tierLimit((this.state.lister || {}).tier);
     if ((this.state.properties || []).length >= limit) {
       this.setState({ quotaMsg: `คุณใช้โควตาแพ็กเกจปัจจุบันครบแล้ว (${this.state.properties.length}/${limit} รายการ) — อัปเกรดแพ็กเกจเพื่อเพิ่มบ้านได้อีก` });
@@ -2870,7 +2887,7 @@ class Component extends DCLogic {
     return {
       loaded: this.state.loaded, signedIn: this.state.signedIn, notSignedIn: this.state.loaded && !this.state.signedIn,
       listerName: lister.name ? " " + lister.name : "", listerEmail: lister.email || "",
-      tierLabel: (this.state.adminRole === "owner" || this.state.adminRole === "staff") ? (this.state.adminRole === "owner" ? "👑 บัญชีเจ้าของระบบ — ไม่จำกัด" : "🛠 บัญชีทีมงาน — ไม่จำกัด") : (tierLabels[lister.tier] || tierLabels[lister.vipTier] || (lister.tier ? lister.tier : "ยังไม่ได้เลือกแพ็กเกจ")),
+      tierLabel: (this.state.adminRole === "owner" || this.state.adminRole === "staff") ? (this.state.adminRole === "owner" ? "👑 บัญชีเจ้าของระบบ — ไม่จำกัด" : "🛠 บัญชีทีมงาน — ไม่จำกัด") : this.isTeamMember() ? ("👥 ทีมงาน " + this.teamMe().code + " · " + window.HH_TEAM.activeRoles(this.teamMe(), this.state.team.roles).map((r) => r.short).join(" / ") + " — ไม่จำกัด") : (tierLabels[lister.tier] || tierLabels[lister.vipTier] || (lister.tier ? lister.tier : "ยังไม่ได้เลือกแพ็กเกจ")),
       showPremiumBadge: !!(lister.tier === "level4" || lister.vipTier),
       premiumBadgeLabel: lister.vipTier ? "VIP" : "พรีเมียม",
       isListTab: this.state.dashTab === "list",
@@ -2895,8 +2912,10 @@ class Component extends DCLogic {
       isOwnerAccount: this.state.adminRole === "owner",
       profileCompletePct: this.profileCompleteness(lister, tier2Plus).pct,
       profileMissingText: this.profileCompleteness(lister, tier2Plus).missing.join(" · "),
-      agentCodeLabel: lister.agentCode ? `รหัส Agent: ${lister.agentCode}` : "",
-      showTrialOffer: !lister.tier && !lister.trialUsed && !(this.state.adminRole === "owner" || this.state.adminRole === "staff"),
+      agentCodeLabel: this.isTeamMember() ? `รหัสทีมงาน: ${this.teamMe().code}` : (lister.agentCode ? `รหัส Agent: ${lister.agentCode}` : ""),
+      // ยังไม่มีแพ็กเกจ/ระบบจ่ายเงินในช่วงนี้ — ปิดข้อเสนอทดลองใช้ฟรีไว้ก่อน (ส่วนอื่นของระบบแพ็กเกจไม่ถูกลบ)
+      showTrialOffer: false,
+      showPendingTeam: this.state.teamLoaded && !this.isTeamMember() && !(this.state.adminRole === "owner" || this.state.adminRole === "staff"),
       trialStartLabel: this.state.trialStarting ? "กำลังเริ่ม…" : "เริ่มทดลองใช้ฟรี",
       trialError: this.state.trialError,
       onStartTrial: () => this.startTrialNow(),
@@ -2915,7 +2934,8 @@ class Component extends DCLogic {
         ? "background:oklch(90% 0.01 70); color:oklch(55% 0.02 60); padding:9px 18px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;"
         : "background:oklch(22% 0.02 60); color:white; padding:9px 18px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;",
       showTrialActive: !!trial && !trial.ended && !(this.state.adminRole === "owner" || this.state.adminRole === "staff"),
-      isTeamAccount: this.state.adminRole === "owner" || this.state.adminRole === "staff",
+      // ช่วงนี้ยังไม่มีแพ็กเกจ/ระบบจ่ายเงิน — ซ่อนปุ่ม "เลือก Package" ด้านบนไว้ก่อน (หน้า Lister Billing ยังอยู่ ไม่ได้ลบ)
+      isTeamAccount: true,
       trialDaysLeftLabel: trial ? (trial.daysLeft > 0 ? dt.daysLeft(trial.daysLeft) : (trial.inGrace ? "หมดอายุแล้ว — อยู่ในช่วงผ่อนผัน" : "")) : "",
       showTrialUpsell: !!trial && trial.nearEnd,
       trialUpsellViewsLabel: trial ? `ยอดเข้าชมรวมทุกประกาศของคุณ: ${(this.state.properties || []).reduce((sum, p) => sum + (p.viewCount || 0), 0)} ครั้ง` : "",
@@ -3118,7 +3138,7 @@ class Component extends DCLogic {
       canAddPhoto: this.totalPhotoCount() < this.myPhotoLimit(),
       photoCount: this.totalPhotoCount(),
       photoLimit: this.myPhotoLimit(),
-      photoLimitLabel: (this.state.adminRole === "owner" || this.state.adminRole === "staff") ? " (ไม่จำกัดจำนวน)" : ` (สูงสุด ${this.myPhotoLimit()} รูปตามแพ็กเกจของคุณ)`,
+      photoLimitLabel: (this.state.adminRole === "owner" || this.state.adminRole === "staff" || this.isTeamMember()) ? " (ไม่จำกัดจำนวน)" : ` (สูงสุด ${this.myPhotoLimit()} รูปตามแพ็กเกจของคุณ)`,
       onPhotosFile: (e) => this.onPhotosFile(e),
       saveLabel: this.state.saving ? "กำลังบันทึก…" : "บันทึกแบบร่าง",
       onSaveProperty: () => this.saveProperty(),
