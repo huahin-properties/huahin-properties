@@ -1189,7 +1189,7 @@
             <div onClick="{{ onSaveProperty }}" style="flex:1; min-width:160px; background:white; border:1px solid oklch(75% 0.02 60); color:oklch(30% 0.02 60); text-align:center; padding:14px; border-radius:4px; font-size:15px; font-weight:600; cursor:pointer;">{{ saveLabel }}</div>
             <div onClick="{{ onSaveAndSend }}" style="flex:1; min-width:160px; background:oklch(40% 0.13 25); color:white; text-align:center; padding:14px; border-radius:4px; font-size:15px; font-weight:600; cursor:pointer;">{{ saveAndSendLabel }}</div>
           </div>
-          <div style="font-size:11.5px; color:oklch(55% 0.02 60); text-align:center; margin-top:8px;">"บันทึกแบบร่าง" เก็บไว้ก่อนไม่ขึ้นเว็บ — "บันทึกและส่งไปแดชบอร์ด" แปล 8 ภาษาอัตโนมัติและขึ้นเว็บทันที (ปิดออนไลน์เองได้ในหน้ารายการ)</div>
+          <div style="font-size:11.5px; color:oklch(55% 0.02 60); text-align:center; margin-top:8px;">"บันทึกเป็นฉบับร่างไว้แก้ไข" เก็บไว้ก่อนไม่ขึ้นเว็บ — "บันทึก ส่งขอการอนุมัติ" แปล 8 ภาษาอัตโนมัติ แล้วกลับหน้ารายการ (กดส่งตรวจที่หน้ารายการได้เมื่อกรอกครบ)</div>
           <sc-if value="{{ saveError }}"><div style="font-size:13px; color:oklch(50% 0.18 30); text-align:center; margin-top:10px;">{{ saveError }}</div></sc-if>
         </div>
       </sc-if>
@@ -3404,9 +3404,9 @@ class Component extends DCLogic {
       photoLimit: this.myPhotoLimit(),
       photoLimitLabel: (this.state.adminRole === "owner" || this.state.adminRole === "staff" || this.isTeamMember()) ? " (ไม่จำกัดจำนวน)" : ` (สูงสุด ${this.myPhotoLimit()} รูปตามแพ็กเกจของคุณ)`,
       onPhotosFile: (e) => this.onPhotosFile(e),
-      saveLabel: this.state.saving ? "กำลังบันทึก…" : "บันทึกแบบร่าง",
+      saveLabel: this.state.saving ? "กำลังบันทึก…" : "บันทึกเป็นฉบับร่างไว้แก้ไข",
       onSaveProperty: () => this.saveProperty(),
-      saveAndSendLabel: this.state.saving ? "กำลังบันทึก…" : (this.state.adminRole === "staff" ? "ส่งให้ Owner อนุมัติ" : "บันทึกและส่งไปแดชบอร์ด"),
+      saveAndSendLabel: this.state.saving ? "กำลังบันทึก…" : (this.state.adminRole === "staff" ? "ส่งให้ Owner อนุมัติ" : "บันทึก ส่งขอการอนุมัติ"),
       onSaveAndSend: () => this.saveProperty({ useAiDraft: true, redirectToList: true }),
       f_aiDraft: this.state.f_aiDraft, onFAiDraft: (e) => this.setState({ f_aiDraft: e.target.value }),
       hasAiDraft: !!this.state.f_aiDraft,
