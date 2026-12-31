@@ -3299,7 +3299,7 @@ class Component extends DCLogic {
         : "padding:8px 12px; font-size:13px; color:oklch(35% 0.02 60); cursor:pointer; border-left:1px solid oklch(88% 0.01 70);",
       onShareMySite: () => isTrial ? window.alert("ฟีเจอร์แชร์เว็บไซต์ใช้งานได้ตั้งแต่แพ็กเกจ 1 ขึ้นไป — อัปเกรดแพ็กเกจเพื่อใช้งาน") : this.shareMySite(),
       advArrow: canOpenAdv ? (this.state.advOpen ? "▲ พับ" : "▼ ขยาย") : "🔒 เปิดได้เมื่อมีแพ็กเกจ", showAdv: canOpenAdv && this.state.advOpen,
-      showPeekSwitch: !!this.state.viewAs, peekLabel: this.state.adminPeek ? "🔒 กลับไปมุมมองเหมือนเธอ (ล็อก)" : "🔓 แอดมินแอบดูส่วนนี้ (เธอเองจะไม่เห็น)", onTogglePeek: () => this.setState({ adminPeek: !this.state.adminPeek, advOpen: !this.state.adminPeek }),
+      showPeekSwitch: false, peekLabel: this.state.adminPeek ? "🔒 กลับไปมุมมองเหมือนเธอ (ล็อก)" : "🔓 แอดมินแอบดูส่วนนี้ (เธอเองจะไม่เห็น)", onTogglePeek: () => this.setState({ adminPeek: !this.state.adminPeek, advOpen: !this.state.adminPeek }),
       onToggleAdv: () => { if (canOpenAdv) this.setState({ advOpen: !this.state.advOpen }); },
       showProfileSettings: this.state.showProfileSettings,
       profileSettingsToggleLabel: this.state.showProfileSettings ? dt.hideToggle : dt.editToggle,
