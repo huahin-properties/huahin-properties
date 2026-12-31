@@ -126,7 +126,7 @@
               <div onClick="{{ r.onReject }}" style="background:oklch(95% 0.02 30); color:oklch(45% 0.15 30); padding:8px 16px; border-radius:6px; font-size:13px; cursor:pointer; white-space:nowrap;">✕ ปฏิเสธ</div>
             </sc-if>
             <div onClick="{{ r.onCopy }}" style="{{ r.iconBtn }}">{{ r.copyLabel }}</div>
-            <div onClick="{{ r.onView }}" style="{{ r.iconBtn }}">👁 ทำแทน</div>
+            <div onClick="{{ r.onView }}" style="{{ r.iconBtn }}">👁 ดูและทำแทน</div>
             <sc-if value="{{ r.showPause }}"><div onClick="{{ r.onPause }}" style="{{ r.iconBtn }}">⏸ พัก</div></sc-if>
             <sc-if value="{{ r.showDelete }}">
               <div onClick="{{ r.onDelete }}" style="{{ r.delStyle }}">{{ r.delLabel }}</div>
@@ -178,6 +178,8 @@ class Component extends DCLogic {
     }
     if (seedAt) { const inv = await window.HH_INVITE.load(this._fb);
       const next = T.autoAssign(members, listers, seedAt, ownerEmail, inv.invites); if (next.length !== members.length) { members = next; changed = true; } }
+    // เติมชื่อในทะเบียนจากชื่อที่แสดงในโปรไฟล์ (เฉพาะคนที่ยังไม่มีชื่อ — ไม่ทับชื่อที่เจ้าของตั้งเอง)
+    members = members.map((m) => { const l = listers.find((x) => x.id === m.uid); const nm = l && (l.displayName || l.name); if (l && !m.name && nm) { changed = true; return Object.assign({}, m, { roles: m.roles.slice(), name: String(nm).trim() }); } return m; });
     this.setState({ roles: t.roles, members, seedAt, teamErr: "", teamLoaded: true });
     if (changed) {
       try { await T.saveRoster(this._fb, members, seedAt); }
@@ -207,7 +209,7 @@ class Component extends DCLogic {
   async giveCode(lister) {
     try {
       const T = window.HH_TEAM, t = await this.freshTeam();
-      const next = T.ensureMember(t.members, lister.id, lister.name || lister.displayName || "");
+      const next = T.ensureMember(t.members, lister.id, lister.displayName || lister.name || "");
       await T.saveRoster(this._fb, next);
       this.setState({ roles: t.roles, members: next, teamErr: "" });
     } catch (e) { this.teamFail(e); }
@@ -341,9 +343,9 @@ class Component extends DCLogic {
         const st = statusMap[l.status] || statusMap.pending;
         const isProt = (() => { try { const m = window.HH_TEAM.memberOf(this.state.members || [], l.id); return (m && m.code === "HPT-001") || (this._fb && this._fb.currentAuthUid && this._fb.currentAuthUid() === l.id); } catch (e) { return true; } })();
         return {
-          initial: (l.name || "?").trim().charAt(0).toUpperCase(),
+          initial: (l.displayName || l.name || "?").trim().charAt(0).toUpperCase(),
           avatarBg: l.role === "agent" ? "oklch(45% 0.1 250)" : "oklch(45% 0.12 25)",
-          name: l.name || "(ไม่มีชื่อ)",
+          name: l.displayName || l.name || "(ไม่มีชื่อ)",
           roleLabel: roleLabels[l.role] || l.role,
           email: l.email || "-",
           phone: l.phone || "-",
@@ -353,9 +355,9 @@ class Component extends DCLogic {
           ...(() => {
             const T = window.HH_TEAM, roles = this.state.roles || [], mem = T.memberOf(this.state.members || [], l.id), act = T.activeRoles(mem, roles);
             return {
-              codeLabel: mem ? "🆔 " + mem.code + (mem.name ? " · " + mem.name : " · (ยังไม่ใส่ชื่อ)") + (T.isTeam(mem, roles) ? " · ทีมงาน" : (act.length ? " · อยู่ในทะเบียน (ยังไม่นับเป็นทีมงาน)" : " · ยังไม่มีหน้าที่")) : "ยังไม่มีรหัส — กด \"ให้รหัส\" หรือติ๊กตำแหน่งด้านล่าง",
+              codeLabel: mem ? "🆔 " + mem.code + ((mem.name || l.displayName || l.name) ? " · " + (mem.name || l.displayName || l.name) : " · (ยังไม่ใส่ชื่อ)") + (T.isTeam(mem, roles) ? " · ทีมงาน" : (act.length ? " · อยู่ในทะเบียน (ยังไม่นับเป็นทีมงาน)" : " · ยังไม่มีหน้าที่")) : "ยังไม่มีรหัส — กด \"ให้รหัส\" หรือติ๊กตำแหน่งด้านล่าง",
               codeStyle: "font-size:12px; font-weight:700; padding:3px 10px; border-radius:100px; " + (T.isTeam(mem, roles) ? "background:oklch(94% 0.06 150); color:oklch(33% 0.1 150);" : "background:oklch(95% 0.01 70); color:oklch(45% 0.02 60);"),
-              hasCode: !!mem, noCode: !mem, onGiveCode: () => this.giveCode(l), onRenameMem: () => this.renameMemberPrompt(l.id, (mem && mem.name) || l.name || ""),
+              hasCode: !!mem, noCode: !mem, onGiveCode: () => this.giveCode(l), onRenameMem: () => this.renameMemberPrompt(l.id, (mem && mem.name) || l.displayName || l.name || ""),
               chips: roles.map((ro) => { const on = !!(mem && mem.roles.indexOf(ro.id) >= 0); return { label: ro.icon + " " + ro.short, trackStyle: "width:30px; height:17px; border-radius:9px; position:relative; flex-shrink:0; transition:background .15s; background:" + (on ? "oklch(58% 0.15 150)" : "oklch(80% 0.01 70)") + ";", knobStyle: "position:absolute; top:2px; width:13px; height:13px; border-radius:50%; background:white; transition:left .15s; left:" + (on ? "15px" : "2px") + ";", onToggle: () => this.toggleMemberRole(l, ro.id), style: "font-size:12.5px; padding:4px 10px; border-radius:100px; cursor:pointer; user-select:none; border:1.5px solid " + (on ? "oklch(55% 0.12 150)" : "oklch(88% 0.01 70)") + "; background:" + (on ? "oklch(96% 0.04 150)" : "white") + "; color:oklch(30% 0.02 60);" }; }),
             };
           })(),

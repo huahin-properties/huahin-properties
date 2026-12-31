@@ -94,7 +94,7 @@
       if (memberOf(list, l.id)) return;
       var em = String(l.email || "").toLowerCase();
       if (oe && em === oe) return;
-      list = ensureMember(list, l.id, l.name || l.displayName || "");
+      list = ensureMember(list, l.id, l.displayName || l.name || "");
       // สมัครด้วยลิงก์เชิญที่ตั้งตำแหน่งไว้ → ใส่ตำแหน่งให้ทันที
       var inv = l.inviteHash && (invites || []).filter(function (i) { return i.h === l.inviteHash; })[0];
       if (inv && Array.isArray(inv.roles)) inv.roles.forEach(function (rid) { list = setRole(list, l.id, l.name || "", rid, true); });
