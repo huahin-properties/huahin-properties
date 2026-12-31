@@ -135,6 +135,30 @@
         <input ref="{{ searchRef }}" placeholder="🔍 ค้นหา ชื่อ / เบอร์ / โซน / ข้อความ / ราคา (เช่น 6 ล้าน หรือ หกล้าน)" style="flex:1; min-width:220px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:100px; padding:10px 16px; font-size:13px; font-family:inherit; background:white;" />
       </div>
       <sc-if value="{{ hasPriceHint }}"><div style="font-size:12px; color:oklch(38% 0.09 150); background:oklch(95% 0.04 150); border-radius:8px; padding:7px 12px; margin:-4px 0 12px;">{{ priceHint }}</div></sc-if>
+      <sc-if value="{{ aiRevOpen }}"><div style="position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:210; display:flex; align-items:center; justify-content:center; padding:14px;">
+        <div style="background:white; border-radius:14px; padding:16px; width:100%; max-width:480px; max-height:90vh; overflow:auto;">
+          <div style="font-size:16px; font-weight:700; color:oklch(28% 0.02 60); margin-bottom:2px;">📷 AI อ่านรูปแล้ว — ตรวจก่อนบันทึก</div>
+          <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:10px;">{{ aiRevNote }}</div>
+          <sc-if value="{{ aiRevNone }}"><div style="font-size:12.5px; color:oklch(40% 0.02 60); background:oklch(96% 0.01 70); border-radius:8px; padding:10px; margin-bottom:10px;">ไม่พบข้อมูลใหม่ที่ต่างจากในระบบ — ปรับเฉพาะข้อสรุปด้านล่างได้</div></sc-if>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+            <sc-for list="{{ aiRevRows }}" as="c" hint-placeholder-count="3"><div onClick="{{ c.onToggle }}" style="display:flex; gap:10px; align-items:flex-start; border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:8px 10px; cursor:pointer;"><span style="font-size:18px; line-height:1.2;">{{ c.box }}</span><div style="min-width:0; flex:1;"><div style="font-size:12px; color:oklch(50% 0.02 60);">{{ c.label }}</div><div style="font-size:13px; font-weight:600; color:oklch(28% 0.02 60); word-break:break-word;">{{ c.text }}</div></div></div></sc-for>
+          </div>
+          <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:4px;">ข้อสรุปล่าสุด (แก้ไขได้ — จะแทนที่ข้อสรุปเดิม)</div>
+          <textarea rows="5" value="{{ aiRevSummary }}" onChange="{{ onAiRevSummary }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:12.5px; font-family:inherit; margin-bottom:12px;"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;"><div onClick="{{ onAiRevApply }}" style="background:oklch(40% 0.13 25); color:white; padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;">{{ aiRevApplyLabel }}</div><div onClick="{{ onAiRevCancel }}" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer;">ยกเลิก</div></div>
+        </div>
+      </div></sc-if>
+
+      <sc-if value="{{ sumOpen }}"><div style="position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:205; display:flex; align-items:center; justify-content:center; padding:14px;">
+        <div style="background:white; border-radius:14px; padding:16px; width:100%; max-width:480px; max-height:90vh; overflow:auto;">
+          <div style="font-size:16px; font-weight:700; color:oklch(28% 0.02 60); margin-bottom:8px;">📄 ข้อสรุปลูกค้า</div>
+          <div style="white-space:pre-wrap; word-break:break-word; user-select:text; font-size:13.5px; line-height:1.65; color:oklch(25% 0.02 60); background:oklch(96% 0.03 140); border-radius:10px; padding:12px; margin-bottom:10px;">{{ sumText }}</div>
+          <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:10px;">ข้อความนี้ไม่มีชื่อและเบอร์ลูกค้า — ใช้รหัสลีดแทน</div>
+          <sc-if value="{{ hasSumMsg }}"><div style="font-size:12px; margin-bottom:8px; color:oklch(35% 0.1 150);">{{ sumMsg }}</div></sc-if>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;"><div onClick="{{ onSumShare }}" style="background:oklch(40% 0.13 25); color:white; padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;">📤 แชร์</div><div onClick="{{ onSumCopy }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:700; cursor:pointer;">📋 คัดลอก</div><div onClick="{{ onSumClose }}" style="background:oklch(93% 0.01 70); color:oklch(30% 0.02 60); padding:9px 18px; border-radius:6px; font-size:12.5px; font-weight:600; cursor:pointer;">ปิด</div></div>
+        </div>
+      </div></sc-if>
+
       <sc-if value="{{ popOpen }}"><div style="position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:200; display:flex; align-items:center; justify-content:center; padding:14px;">
         <div style="background:white; border-radius:14px; padding:16px; width:100%; max-width:440px; max-height:90vh; overflow:auto;">
           <div style="font-size:16px; font-weight:700; color:oklch(28% 0.02 60); margin-bottom:2px;">{{ popTitle }}</div>
@@ -359,7 +383,14 @@
 
             <sc-if value="{{ r.noteOpen }}">
               <div style="border-top:1px solid oklch(94% 0.005 70); margin-top:14px; padding-top:14px;">
-                <sc-if value="{{ r.canAi }}"><div style="margin-bottom:12px;"><div onClick="{{ r.onAiFill }}" style="display:inline-block; background:oklch(38% 0.12 250); color:white; padding:9px 16px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">{{ r.aiLabel }}</div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-top:5px; line-height:1.5;">AI อ่านแชท/ข้อความของลูกค้ารายนี้แล้วเติมช่องด้านล่างให้ — ตรวจ แก้ไข แล้วกด "💾 บันทึก"</div></div></sc-if>
+                <div style="margin-bottom:12px;">
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <sc-if value="{{ r.canAi }}"><div onClick="{{ r.onAiFill }}" style="background:oklch(38% 0.12 250); color:white; padding:9px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">{{ r.aiLabel }}</div></sc-if>
+                    <div style="position:relative; background:oklch(38% 0.12 250); color:white; padding:9px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">{{ r.imgLabel }}<input type="file" accept="image/*" ref="{{ r.imgRef }}" onChange="{{ r.onPickLeadImgs }}" style="position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;" /></div>
+                    <div onClick="{{ r.onOpenSummary }}" style="background:oklch(40% 0.13 25); color:white; padding:9px 14px; border-radius:8px; font-size:12.5px; font-weight:700; cursor:pointer;">📄 ข้อสรุป</div>
+                  </div>
+                  <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-top:5px; line-height:1.5;">✨ อ่านแชท = AI อ่านแชท/โน้ตในระบบ · 📷 อ่านรูป = เลือกรูปแคปแชทจาก WhatsApp/LINE (หลายรูปได้) · 📄 ข้อสรุป = ดู/แชร์ข้อสรุปลูกค้ารายนี้ — AI เติมช่องให้ ตรวจแล้วกด "💾 บันทึก"</div>
+                </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
                   <div>
                     <div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">งบประมาณ</div>
@@ -379,6 +410,8 @@
                   </div>
                 </div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:10px;">
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">เงื่อนไขสำคัญ</div><input value="{{ r.keyNeeds }}" onChange="{{ r.onKeyNeeds }}" placeholder="เช่น น้ำไม่ท่วม · ใกล้ Black Mountain" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:12.5px; font-family:inherit;" /></div>
+                  <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">งบยืดหยุ่นสูงสุด (ล้านบาท)</div><input value="{{ r.budgetFlexM }}" onChange="{{ r.onBudgetFlexM }}" placeholder="เช่น 6.9" inputmode="decimal" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:12.5px; font-family:inherit;" /></div>
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">โซนที่สนใจ</div><input value="{{ r.zone }}" onChange="{{ r.onZone }}" placeholder="เช่น Black Mountain" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">งบสูงสุด (ล้านบาท) — ใช้จับคู่บ้าน</div><input value="{{ r.budgetM }}" onChange="{{ r.onBudgetM }}" placeholder="เช่น 6" inputmode="decimal" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
                   <div><div style="font-size:11.5px; color:oklch(50% 0.02 60); margin-bottom:4px;">วัตถุประสงค์</div><input value="{{ r.purpose }}" onChange="{{ r.onPurpose }}" placeholder="ลงทุน / อยู่เอง / ปล่อยเช่า" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:6px; padding:8px 10px; font-size:13px; font-family:inherit;" /></div>
@@ -481,7 +514,7 @@ class Component extends DCLogic {
     // C0.5 fix #2: last write failure, shown on screen so a failed save can
     // never look successful to Staff.
     writeError: "",
-    props: [], projects: [], pop: null, mres: null, shareMsg: "", openHouse: "", matchCode: "", housesOpen: false, houseQ: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
+    aiRev: null, sumId: "", sumMsg: "", imgBusy: "", props: [], projects: [], pop: null, mres: null, shareMsg: "", openHouse: "", matchCode: "", housesOpen: false, houseQ: "", view: "table", openId: "", sortKey: "", sortDir: 1, matchOpen: false, nlChat: "", nlImgs: [], nlTxtName: "", aiBusy: "", addOpen: false, nl: { status: "talking", channel: "WhatsApp" }, nlNote: "", addErr: "", adding: false, q: "", mZone: "", mPrice: "", followOnly: false,
   };
 
   async componentDidMount() {
@@ -755,8 +788,10 @@ class Component extends DCLogic {
       finance: this.draft(lead.id, "finance"),
       zone: this.draft(lead.id, "zone"), purpose: this.draft(lead.id, "purpose"), ownership: this.draft(lead.id, "ownership"),
       residence: this.draft(lead.id, "residence"), nextFollowUp: this.draft(lead.id, "nextFollowUp"),
-      line: this.draft(lead.id, "line"), facebook: this.draft(lead.id, "facebook"),
+      line: this.draft(lead.id, "line"), facebook: this.draft(lead.id, "facebook"), keyNeeds: this.draft(lead.id, "keyNeeds"),
     };
+    { const bf = parseFloat(String(this.draft(lead.id, "budgetFlexM")).replace(/,/g, "")); fields.budgetFlexM = isFinite(bf) && bf > 0 ? bf : 0; }
+    { const dd = this.state.drafts[lead.id] || {}; if ("aiSummary" in dd) { fields.aiSummary = dd.aiSummary; fields.aiSummaryAt = Date.now(); } }
     const bm = parseFloat(String(this.draft(lead.id, "budgetM") === "" && lead.budgetMax ? lead.budgetMax / 1000000 : this.draft(lead.id, "budgetM")).replace(/,/g, ""));
     if (isFinite(bm) && bm > 0) fields.budgetMax = Math.round(bm * 1000000);
     const history = [...(lead.callHistory || [])];
@@ -801,11 +836,11 @@ class Component extends DCLogic {
   // Ask the AI to read a conversation (pasted text and/or chat screenshots) and return the structured CRM fields.
   // Uses the same Cloud Function already deployed (single-turn tool mode) — no backend change.
   async aiExtract(text, images) {
-    const instr = "You extract CRM data from a real-estate sales chat (screenshots and/or text) for a Hua Hin, Thailand agency. The images, if any, are chat screenshots in order. Fill the tool fields using ONLY facts the CUSTOMER actually stated or confirmed; never guess; use an empty string for anything unknown; do not treat the agent's own suggestions as the customer's wishes. If a phone number is shown in a screenshot header, copy it into whatsapp exactly, digit by digit. Thai values in Thai, except zone which keeps its original spelling. budgetM is a number in million THB (e.g. 6). summary is 3-6 short Thai lines: what the customer asked, what we promised, next step.";
+    const instr = "You extract CRM data from a real-estate sales chat (screenshots and/or text) for a Hua Hin, Thailand agency. The images, if any, are chat screenshots in order. Fill the tool fields using ONLY facts the CUSTOMER actually stated or confirmed; never guess; use an empty string for anything unknown; do not treat the agent's own suggestions as the customer's wishes. If a phone number is shown in a screenshot header, copy it into whatsapp exactly, digit by digit. Thai values in Thai, except zone which keeps its original spelling. budgetM is a number in million THB (e.g. 6). summary is 3-6 short Thai lines: what the customer asked, what we promised, next step. keyNeeds = the customer's must-have conditions (e.g. no flooding, near a landmark), short Thai, comma-separated, or empty. budgetFlexM = the highest budget in million THB the customer said they could stretch to (a number), or empty. If CURRENT DATA / PREVIOUS SUMMARY is given below, keep what is still true, update what changed, and write summary as ONE up-to-date summary of the whole case (do not repeat the old text).";
     const tool = { name: "save_lead_fields", description: "Save the structured CRM fields extracted from the chat", input_schema: { type: "object", properties: {
-      name: { type: "string" }, whatsapp: { type: "string" }, zone: { type: "string" }, budgetM: { type: "string" }, beds: { type: "string" }, features: { type: "string" },
+      name: { type: "string" }, keyNeeds: { type: "string" }, budgetFlexM: { type: "string" }, whatsapp: { type: "string" }, zone: { type: "string" }, budgetM: { type: "string" }, beds: { type: "string" }, features: { type: "string" },
       purpose: { type: "string", description: "ลงทุน / อยู่เอง / ปล่อยเช่า / เอเจนต์หาให้ลูกค้า or empty" }, ownership: { type: "string" }, residence: { type: "string" }, finance: { type: "string" }, timeline: { type: "string" }, summary: { type: "string" } },
-      required: ["name", "whatsapp", "zone", "budgetM", "beds", "features", "purpose", "ownership", "residence", "finance", "timeline", "summary"] } };
+      required: ["name", "whatsapp", "zone", "budgetM", "beds", "features", "purpose", "ownership", "residence", "finance", "timeline", "summary", "keyNeeds", "budgetFlexM"] } };
     const content = [];
     (images || []).slice(0, 8).forEach((du) => { const m2 = /^data:(image\/[a-z+.-]+);base64,(.+)$/i.exec(du); if (m2) content.push({ type: "image", source: { type: "base64", media_type: m2[1], data: m2[2] } }); });
     content.push({ type: "text", text: instr + (text ? "\n\n--- CHAT TEXT ---\n" + String(text).slice(0, 30000) : "") });
@@ -858,9 +893,98 @@ class Component extends DCLogic {
       const patch = {}; ["zone", "purpose", "ownership", "residence", "finance", "timeline"].forEach((k) => { if (clean(x[k]) && !(lead[k] || "").trim()) patch[k] = clean(x[k]); });
       if (clean(x.budgetM) && !lead.budgetMax) patch.budgetM = clean(x.budgetM);
       if (clean(x.beds) || clean(x.features)) { const w = [clean(x.beds) && clean(x.beds) + " ห้องนอน", clean(x.features), clean(x.zone)].filter(Boolean).join(" · "); if (w && !(lead.want || "").trim()) patch.want = w; }
-      if (clean(x.summary)) patch.noteDraft = (this.draft(id, "noteDraft") ? this.draft(id, "noteDraft") + "\n" : "") + "🤖 สรุปจาก AI:\n" + clean(x.summary);
+      if (clean(x.keyNeeds) && !(lead.keyNeeds || "").trim()) patch.keyNeeds = clean(x.keyNeeds);
+      if (Number(x.budgetFlexM) > 0 && !lead.budgetFlexM) patch.budgetFlexM = Number(x.budgetFlexM);
+      if (clean(x.summary)) patch.aiSummary = clean(x.summary);
       this.setState((s2) => ({ aiBusy: "", drafts: { ...s2.drafts, [id]: { ...(s2.drafts[id] || {}), ...patch } } }));
     } catch (e) { console.warn("AI fill failed", e); this.setState({ aiBusy: "" }); this.writeFailed("AI สรุปแชท", e); }
+  }
+
+  // ---------- ข้อสรุปลูกค้า + AI อ่านรูปแคปแชท ----------
+  dmy(t) { const d = new Date(t); return isNaN(d) ? "" : d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear(); }
+
+  // ข้อความ "โจทย์หาบ้านลูกค้า" สำหรับแชร์ — ไม่ใส่ชื่อ/เบอร์ลูกค้า ใช้รหัสลีดแทน
+  buildSummary(lead) {
+    if (!lead) return "";
+    const id = lead.id, g = (k) => String(this.draft(id, k) || "").trim();
+    const code = lead.leadCode || ("ID-" + String(id).slice(-6));
+    const bm = (() => { const d = this.state.drafts[id]; const raw = d && "budgetM" in d ? d.budgetM : (lead.budgetMax ? lead.budgetMax / 1000000 : ""); const n = parseFloat(String(raw).replace(/,/g, "")); return isFinite(n) && n > 0 ? n : 0; })();
+    const bf = parseFloat(String(this.draft(id, "budgetFlexM")).replace(/,/g, ""));
+    const budgetLine = bm ? "ไม่เกิน " + bm + " ล้านบาท" + (isFinite(bf) && bf > bm ? " (ขยับได้สูงสุดไม่เกิน " + bf + " ล้านบาท)" : "") : g("budget");
+    const buy = [g("ownership"), g("finance")].filter(Boolean).join(" · ");
+    const at = (lead.aiSummaryAt || lead.lastCallAt || lead.createdAt || Date.now());
+    const lines = ["📌 โจทย์หาบ้านลูกค้า รหัส " + code, "เปิดเรื่อง " + this.dmy(lead.createdAt || Date.now()) + " · อัปเดตล่าสุด " + this.dmy(at), ""];
+    const add = (label, v) => { if (v) lines.push("• " + label + ": " + v); };
+    add("งบประมาณ", budgetLine); add("ทำเล", g("zone")); add("เงื่อนไขสำคัญ", g("keyNeeds")); add("สเปกบ้าน", g("want")); add("วัตถุประสงค์", g("purpose"));
+    add("รูปแบบการซื้อ", buy); add("ช่วงเวลา", g("timeline")); add("สถานะลูกค้า", g("residence"));
+    const fu = g("nextFollowUp"); const m2 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fu); add("นัดติดตามครั้งถัดไป", m2 ? Number(m2[3]) + "/" + Number(m2[2]) + "/" + m2[1] : fu);
+    const sm = g("aiSummary"); if (sm) { lines.push("", "สรุปล่าสุด:"); sm.split("\n").map((z) => z.trim()).filter(Boolean).forEach((z) => lines.push(z.charAt(0) === "•" || z.charAt(0) === "-" ? z : "• " + z)); }
+    return lines.join("\n");
+  }
+
+  chatTextOf(lead) {
+    const tr = Array.isArray(lead.transcript) ? lead.transcript.map((m2) => (m2.role === "customer" ? "ลูกค้า: " : "ผู้ช่วย: ") + (m2.text || "")).join("\n") : "";
+    return [tr, lead.message && ("ข้อความจากฟอร์ม: " + lead.message), ...(lead.callHistory || []).map((h) => "โน้ตทีมงาน: " + h.text)].filter(Boolean).join("\n");
+  }
+
+  async pickLeadImgs(lead, files) {
+    const id = this.leadId(lead); const list = Array.from(files || []).slice(0, 8);
+    if (!id || !list.length || this.state.imgBusy) return;
+    this.setState({ imgBusy: id, writeError: "" });
+    try {
+      const urls = []; for (const f of list) urls.push(await this._fb.fileToDataUrl(f, 2000));
+      const gv = (k) => String(this.draft(id, k) || "").trim();
+      const dd = this.state.drafts[id] || {};
+      const curBm = "budgetM" in dd ? dd.budgetM : (lead.budgetMax ? String(lead.budgetMax / 1000000) : "");
+      const cur = { budgetM: curBm, budgetFlexM: gv("budgetFlexM"), zone: gv("zone"), keyNeeds: gv("keyNeeds"), want: gv("want"), purpose: gv("purpose"), ownership: gv("ownership"), finance: gv("finance"), timeline: gv("timeline"), residence: gv("residence") };
+      const ctx = "CURRENT DATA (from the CRM): " + JSON.stringify(cur) + "\nPREVIOUS SUMMARY: " + (gv("aiSummary") || "(none)") + "\n";
+      const x = await this.aiExtract(ctx + this.chatTextOf(lead), urls);
+      const clean = (v) => (v === null || v === undefined ? "" : String(v).trim());
+      const nw = { budgetM: clean(x.budgetM), budgetFlexM: clean(x.budgetFlexM), zone: clean(x.zone), keyNeeds: clean(x.keyNeeds), want: [clean(x.beds) && clean(x.beds) + " ห้องนอน", clean(x.features)].filter(Boolean).join(" · "), purpose: clean(x.purpose), ownership: clean(x.ownership), finance: clean(x.finance), timeline: clean(x.timeline), residence: clean(x.residence) };
+      const defs = [["budgetM", "งบสูงสุด (ล้านบาท)"], ["budgetFlexM", "งบยืดหยุ่นสูงสุด (ล้านบาท)"], ["zone", "โซนที่สนใจ"], ["keyNeeds", "เงื่อนไขสำคัญ"], ["want", "สเปกบ้าน"], ["purpose", "วัตถุประสงค์"], ["ownership", "สิทธิ์ถือครอง"], ["finance", "เงินสด/กู้ธนาคาร"], ["timeline", "จะซื้อ/เช่าเมื่อไหร่"], ["residence", "ลูกค้าอยู่ที่ไหน"]];
+      const num = (v) => { const n = parseFloat(String(v).replace(/,/g, "")); return isFinite(n) ? n : NaN; };
+      const same = (k, a, b) => (k === "budgetM" || k === "budgetFlexM") ? num(a) === num(b) : String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+      const changes = [];
+      defs.forEach(([k, label]) => {
+        const nv = nw[k], ov = String(cur[k] || "").trim();
+        if (!nv || ((k === "budgetM" || k === "budgetFlexM") && !(num(nv) > 0))) return;
+        if (ov && same(k, ov, nv)) return;
+        changes.push({ k, label, old: ov, nw: nv, on: !ov, conflict: !!ov });
+      });
+      this.setState({ imgBusy: "", aiRev: { id, changes, summary: clean(x.summary), nImgs: urls.length } });
+    } catch (e) { console.warn("AI image read failed", e); this.setState({ imgBusy: "", writeError: "❌ AI อ่านรูปไม่สำเร็จ ลองใหม่อีกครั้ง หรือลดจำนวนรูป (ข้อมูลของลูกค้ายังไม่ถูกแก้ไข)" }); }
+  }
+
+  async applyAiReview() {
+    const rv = this.state.aiRev; if (!rv) return;
+    const lead = this.state.leads.find((l) => l.id === rv.id); const id = this.leadId(lead); if (!id) return;
+    const patch = {}, clearKeys = [];
+    if ((rv.summary || "").trim()) { patch.aiSummary = rv.summary.trim(); patch.aiSummaryAt = Date.now(); clearKeys.push("aiSummary"); }
+    rv.changes.filter((c) => c.on).forEach((c) => {
+      clearKeys.push(c.k);
+      if (c.k === "budgetM") { const n = parseFloat(String(c.nw).replace(/,/g, "")); patch.budgetMax = Math.round(n * 1000000); patch.budget = "ไม่เกิน " + n + " ล้าน"; clearKeys.push("budget"); }
+      else if (c.k === "budgetFlexM") patch.budgetFlexM = parseFloat(String(c.nw).replace(/,/g, ""));
+      else patch[c.k] = c.nw;
+    });
+    if (!Object.keys(patch).length) { this.setState({ aiRev: null }); return; }
+    this.setState({ aiRev: { ...rv, saving: true } });
+    try {
+      await this.writeLead(id, patch);
+      this.setState((s) => { const d = { ...(s.drafts[id] || {}) }; clearKeys.forEach((k) => { delete d[k]; });
+        return { aiRev: null, sumId: id, sumMsg: "", leads: s.leads.map((l) => (l.id === id ? { ...l, ...patch } : l)), drafts: { ...s.drafts, [id]: d } }; });
+    } catch (e) { this.setState({ aiRev: { ...rv, saving: false } }); this.writeFailed("AI อ่านรูป", e); }
+  }
+
+  toggleAiChange(i) { this.setState((s) => (s.aiRev ? { aiRev: { ...s.aiRev, changes: s.aiRev.changes.map((c, z) => (z === i ? { ...c, on: !c.on } : c)) } } : {})); }
+
+  async copySummary(text) {
+    try { await navigator.clipboard.writeText(text); this.setState({ sumMsg: "✅ คัดลอกแล้ว — วางใน LINE/WhatsApp ได้เลย" }); return; } catch (e) { /* fall back below */ }
+    try { const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); const ok = document.execCommand("copy"); document.body.removeChild(ta); this.setState({ sumMsg: ok ? "✅ คัดลอกแล้ว — วางใน LINE/WhatsApp ได้เลย" : "คัดลอกไม่ได้ — กดค้างที่ข้อความแล้วเลือกคัดลอก" }); } catch (e2) { this.setState({ sumMsg: "คัดลอกไม่ได้ — กดค้างที่ข้อความแล้วเลือกคัดลอก" }); }
+  }
+
+  async shareSummary(text) {
+    try { if (navigator.share) { await navigator.share({ title: "โจทย์หาบ้านลูกค้า", text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    await this.copySummary(text);
   }
 
   setNl(key, val) { this.setState((s) => ({ nl: { ...s.nl, [key]: val }, addErr: "" })); }
@@ -1331,7 +1455,11 @@ class Component extends DCLogic {
         onResidence: (e) => this.setDraft(l.id, "residence", e.target.value), onNextFollowUp: (e) => this.setDraft(l.id, "nextFollowUp", e.target.value), onBudgetM: (e) => this.setDraft(l.id, "budgetM", e.target.value),
         hasSent: (l.sentProps || []).length > 0, sentList: (l.sentProps || []).map((x) => ({ t: x.code + " · " + fmt(x.at).split(" ")[0] })),
         canAi: !!((Array.isArray(l.transcript) && l.transcript.length) || (l.message && String(l.message).trim()) || (l.callHistory || []).length),
-        aiLabel: this.state.aiBusy === l.id ? "⏳ AI กำลังอ่าน…" : "✨ ให้ AI อ่านแชทแล้วกรอกให้", onAiFill: () => this.aiFillLead(l),
+        aiLabel: this.state.aiBusy === l.id ? "⏳ กำลังอ่าน…" : "✨ อ่านแชท", onAiFill: () => this.aiFillLead(l),
+        imgLabel: this.state.imgBusy === l.id ? "⏳ กำลังอ่านรูป…" : "📷 อ่านรูป", imgRef: (el) => { if (el) el.multiple = true; }, onPickLeadImgs: (e) => { this.pickLeadImgs(l, e.target.files); try { e.target.value = ""; } catch (er) {} },
+        onOpenSummary: () => this.setState({ sumId: l.id, sumMsg: "" }),
+        keyNeeds: this.draft(l.id, "keyNeeds"), onKeyNeeds: (e) => this.setDraft(l.id, "keyNeeds", e.target.value),
+        budgetFlexM: String(this.draft(l.id, "budgetFlexM") || ""), onBudgetFlexM: (e) => this.setDraft(l.id, "budgetFlexM", e.target.value),
         sentDraft: this.draft(l.id, "sentDraft"), onSentDraft: (e) => this.setDraft(l.id, "sentDraft", e.target.value), onAddSent: () => this.addSent(l),
         name: l.name || "ไม่ระบุชื่อ",
         statusLabel: st.label,
@@ -1468,6 +1596,18 @@ class Component extends DCLogic {
         housesOpen: this.state.housesOpen, houses: this.state.housesOpen ? housesList() : [],
         matchPropLabel: mcode ? (matchP ? ("พบ " + matchP.code + " — ดูรายชื่อลูกค้าที่เข้าข่ายในกล่อง 🏠 ด้านบน") : "ไม่พบรหัสนี้ในระบบ") : "",
         onMPrice: (e) => this.setState({ mPrice: e.target.value }), onMZone: (e) => this.setState({ mZone: e.target.value }), onMClear: () => this.setState({ mPrice: "", mZone: "", matchCode: "", openHouse: "" }),
+      ...(() => {
+        const rv = this.state.aiRev, sl = this.state.sumId ? this.state.leads.find((z) => z.id === this.state.sumId) : null;
+        const sumText = sl ? this.buildSummary(sl) : "";
+        return {
+          aiRevOpen: !!rv, aiRevNone: !!rv && rv.changes.length === 0, aiRevNote: rv ? "อ่านจาก " + rv.nImgs + " รูป · ติ๊ก ✅ = ใช้ค่าใหม่ · ช่องที่มีค่าเดิมอยู่แล้ว (เดิม → ใหม่) ติ๊กเองถ้าต้องการเปลี่ยน" : "",
+          aiRevRows: rv ? rv.changes.map((c, i) => ({ box: c.on ? "✅" : "⬜", label: c.label + (c.conflict ? " (มีค่าเดิม)" : " (ช่องว่าง)"), text: c.conflict ? c.old + "  →  " + c.nw : c.nw, onToggle: () => this.toggleAiChange(i) })) : [],
+          aiRevSummary: rv ? rv.summary : "", onAiRevSummary: (e) => this.setState((s3) => (s3.aiRev ? { aiRev: { ...s3.aiRev, summary: e.target.value } } : {})),
+          aiRevApplyLabel: rv && rv.saving ? "กำลังบันทึก…" : "💾 ใช้ข้อมูลที่ติ๊ก + ข้อสรุป", onAiRevApply: () => { if (!(this.state.aiRev && this.state.aiRev.saving)) this.applyAiReview(); }, onAiRevCancel: () => this.setState({ aiRev: null }),
+          sumOpen: !!sl, sumText, hasSumMsg: !!this.state.sumMsg, sumMsg: this.state.sumMsg,
+          onSumShare: () => this.shareSummary(sumText), onSumCopy: () => this.copySummary(sumText), onSumClose: () => this.setState({ sumId: "", sumMsg: "" }),
+        };
+      })(),
       showDevBar: this.state.showDevBar,
       allowed: this.state.allowed,
       notAllowed: this.state.loaded && !this.state.allowed,
