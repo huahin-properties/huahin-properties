@@ -603,7 +603,11 @@ class Component extends DCLogic {
     const roleLabel = isAdminRole ? T.accAdmin : T.accMember;
     const hash = (typeof window !== "undefined" && window.location.hash) || "";
     const navHref = ["#top", "#projects", "#owner", "#land", "#team", "Contact.dc.html"];
-    const openTeamInvite = (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ menuOpen: false }); if (window.HH_INVITE) window.HH_INVITE.open(LG[i]); };
+    const openTeamInvite = (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ menuOpen: false }); // โหลดสคริปต์ป๊อปอัพสดใหม่ทุกครั้งที่กด (กันเบราว์เซอร์จำไฟล์เก่าไว้แล้วแสดงหน้าผิด)
+      const sc = document.createElement("script"); sc.src = "./team-invite.js?t=" + Date.now();
+      sc.onload = () => { if (window.HH_INVITE) window.HH_INVITE.open(LG[i]); };
+      sc.onerror = () => { if (window.HH_INVITE) window.HH_INVITE.open(LG[i]); };
+      document.head.appendChild(sc); };
     const navItems = [0, 1, 2, 3, 4, 5].map((n) => ({ href: navHref[n], label: T["nav" + n], sub: T["navSub" + n] ? "(" + T["navSub" + n] + ")" : "", border: n === 0 ? "#d9a441" : "transparent", onClick: n === 4 ? openTeamInvite : () => {} }));
     const photos = (n) => "url('home-new/" + n + ".jpg') center/cover";
     const liveSections = this.liveSections(T, i, th);
