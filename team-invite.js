@@ -132,6 +132,9 @@
 
   function openAdmin(fb, lang) {
     var s = shell(), box = s.box;
+    var mine = el("a", BTN + " background:#2a211a; color:white; text-decoration:none; display:block; text-align:center; margin-bottom:14px;", "\uD83D\uDC64 เข้าหน้าทำงานของฉัน (ทีมงาน HPT-001)");
+    mine.href = "Lister Dashboard.dc.html";
+    box.appendChild(mine);
     box.appendChild(el("div", "font-size:18px; font-weight:700; margin-bottom:4px;", "🎟 ลิงก์เชิญสมัครทีมงาน"));
     box.appendChild(el("div", "font-size:12.5px; color:#6b5a4c; margin-bottom:14px; line-height:1.5;", "1 ลิงก์ = 1 คน ใช้ได้ 24 ชั่วโมง สมัครสำเร็จแล้วลิงก์ตายทันที ถ้าจะเชิญอีกคนให้สร้างลิงก์ใหม่"));
     var note = el("input", "width:100%; box-sizing:border-box; border:1px solid #d9cfc3; border-radius:8px; padding:10px 12px; font-size:14px; margin-bottom:10px; font-family:inherit;");
