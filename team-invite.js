@@ -141,7 +141,8 @@
     note.placeholder = "ชื่อผู้ถูกเชิญ / หมายเหตุ (เช่น เชิญคุณสมชาย)";
     box.appendChild(note);
     var rolesWrap = el("div", "display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;");
-    box.appendChild(el("div", "font-size:12px; color:#6b5a4c; margin-bottom:6px;", "ตำแหน่งที่ให้ตั้งแต่สมัคร (ไม่ติ๊กก็ได้ — ไปอนุมัติทีหลังได้):"));
+    box.appendChild(el("div", "font-size:12px; color:#6b5a4c; margin-bottom:6px;", "ตำแหน่งที่ให้ตั้งแต่สมัคร (ไม่ติ๊กก็ได้):"));
+    box.appendChild(el("div", "font-size:12.5px; color:#3a2a22; background:#f6f1ea; border-radius:8px; padding:8px 10px; margin-bottom:8px; line-height:1.55;", "ไม่ติ๊ก = เข้ามาเป็นทีมงานของหัวหินพร็อพเพอร์ตี้ทีม ได้รหัส HPT ทันที ยังไม่มีตำแหน่ง ไปอนุมัติตำแหน่งทีหลังได้ที่เมนู \"ทีมงานของเรา\""));
     box.appendChild(rolesWrap);
     var chosen = {};
     ensureTeam().then(function () {
