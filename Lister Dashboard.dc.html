@@ -1874,6 +1874,13 @@ class Component extends DCLogic {
       if (miss.length) { this.setState({ quotaMsg: "ส่งตรวจไม่ได้ — ยังขาด: " + miss.join(" · ") + " (กด ✏️ แก้ไข แล้วกรอกให้ครบ)", popToast: "⚠️ ส่งตรวจไม่ได้ — ยังขาด: " + miss.join(" · ") }); return; }
     }
     const merged = { ...p }; delete merged.coverUrl;
+    // ทบทวนคำแปล 8 ภาษาอีกรอบตอนส่งขออนุมัติ (ตอนบันทึกฉบับร่างแปลไว้ล่วงหน้าแล้ว) — ถ้าแปลซ้ำไม่สำเร็จ ใช้คำแปลเดิม
+    this.setState({ popToast: "⏳ กำลังทบทวนคำแปล 8 ภาษา… กรุณารอสักครู่" });
+    for (const k of ["description", "title", "zone"]) {
+      const v = merged[k]; const src = v && typeof v === "object" ? (v.th || v.en || Object.values(v).find((z) => typeof z === "string" && z.trim()) || "") : String(v || "");
+      if (!String(src).trim()) continue;
+      try { const tr = await this._fb.translateDescriptionAll(String(src).trim()); if (tr) merged[k] = tr; } catch (e) { console.warn("re-translate " + k + " failed, keeping saved translation:", e); }
+    }
     try {
       await this._fb.submitForApproval(p.id, merged, { staffPending: this.state.adminRole === "staff" });
       if (this.state.adminRole) {
@@ -1881,7 +1888,8 @@ class Component extends DCLogic {
         await this._fb.logActivity({ type: "property_submitted", propertyId: p.id, summary: `ส่งบ้าน ${t || p.id} ให้อนุมัติ` });
       }
       await this.refreshProperties();
-    } catch (e) { console.warn("submitListing failed:", e); }
+      this.setState({ popToast: "" });
+    } catch (e) { console.warn("submitListing failed:", e); this.setState({ popToast: "" }); }
   }
 
   async renewListing(p) {
