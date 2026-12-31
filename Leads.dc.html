@@ -291,13 +291,13 @@
                 <sc-if value="{{ r.hasPref }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">📅 วันที่ขอเข้าชม: {{ r.prefLabel }}</div></sc-if>
                 <sc-if value="{{ r.hasProperty }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-top:2px;">สนใจบ้าน: {{ r.propertyLabel }}</div></sc-if>
                 <div style="font-size:11.5px; color:oklch(60% 0.02 60); margin-top:2px;">เข้ามาเมื่อ {{ r.dateLabel }}</div>
-                <div style="margin-top:8px;"><div onClick="{{ r.onSendTeam }}" style="display:inline-block; background:oklch(62% 0.17 55); color:white; padding:10px 18px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer;">{{ r.sendTeamLabel }}</div></div>
                 <sc-if value="{{ r.showMatch }}"><div style="margin-top:8px;">
                   <div style="font-size:12px; color:oklch(42% 0.02 60);">ลูกค้าต้องการ: <b>{{ r.wantLine }}</b></div>
                   <div onClick="{{ r.onOpenPop }}" style="display:inline-block; margin-top:6px; background:oklch(40% 0.13 25); color:white; padding:10px 18px; border-radius:100px; font-size:13.5px; font-weight:700; cursor:pointer;">🔗 แมตช์บ้านให้ลูกค้ารายนี้</div>
                 </div></sc-if>
                 <sc-if value="{{ r.hasResult }}"><div style="margin-top:10px; border:2px solid oklch(40% 0.13 25); border-radius:10px; padding:10px; background:oklch(99% 0.005 80);">
                   <div style="font-size:12.5px; font-weight:700; color:oklch(30% 0.04 60); margin-bottom:6px;">📋 ผลแมตช์ ({{ r.resCount }} หลัง) · เลือกส่งแล้ว {{ r.selCount }} หลัง — แตะที่บ้านเพื่อติ๊กเลือก</div>
+                  <div style="background:oklch(96% 0.05 70); border:1px dashed oklch(62% 0.17 55); border-radius:10px; padding:8px 10px; margin-bottom:8px;"><div style="font-size:12.5px; color:oklch(35% 0.05 60); margin-bottom:6px;">{{ r.teamHint }}</div><div onClick="{{ r.onSendTeam }}" style="display:inline-block; background:oklch(62% 0.17 55); color:white; padding:10px 18px; border-radius:100px; font-size:14px; font-weight:700; cursor:pointer;">{{ r.sendTeamLabel }}</div></div>
                   <sc-if value="{{ r.noResult }}"><div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:6px;">ยังไม่มีบ้านที่เข้าเกณฑ์นี้ — ลองกด 🔗 แมตช์ใหม่แล้วเอา ✅ บางข้อออก (เช่น ไม่สนโซน) หรือเพิ่มงบ</div></sc-if>
                   <div style="display:flex; flex-direction:column; gap:6px;">
                     <sc-for list="{{ r.resItems }}" as="m" hint-placeholder-count="3">
@@ -1465,7 +1465,7 @@ class Component extends DCLogic {
         id: l.id,
         showMatch: !!this._ts && pool.length > 0,
         wantLine: this.wantLine(l), onOpenPop: () => this.openPopLead(l),
-        onSendTeam: (e9) => { try { e9.stopPropagation(); } catch (e10) {} this.openSendTeam(l); }, sendTeamLabel: l.sentToTeamAt ? "📣 ส่งให้ทีมงานแล้ว ✓ (ส่งอีกครั้ง)" : "📣 ส่งให้ทีมงานหาบ้านรายนี้",
+        teamHint: "ไม่มีบ้านตรง หรือมีน้อย? ส่งข่าวให้ทีมงานช่วยหาเพิ่มได้เลย", onSendTeam: (e9) => { try { e9.stopPropagation(); } catch (e10) {} this.openSendTeam(l); }, sendTeamLabel: l.sentToTeamAt ? "📣 ส่งให้ทีมงานแล้ว ✓ (ส่งอีกครั้ง)" : "📣 ส่งให้ทีมงานหาบ้านรายนี้",
         ...(() => {
           const mr = this.state.mres; const mine = !!(mr && mr.kind === "lead" && mr.id === l.id);
           const sel = l.shareCodes || []; const seen = {};
