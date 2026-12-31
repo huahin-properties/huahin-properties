@@ -14,6 +14,7 @@
 <helmet>
   <script src="./version-badge.js"></script>
   <script src="./team-roles.js"></script>
+  <script src="./team-wanted.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -40,12 +41,13 @@
     </div>
   </sc-if>
   <div style="background:oklch(22% 0.02 60); padding:8px clamp(12px,4vw,56px); display:flex; align-items:center; justify-content:space-between; gap:8px;">
-    <div style="display:flex; align-items:center; gap:7px; min-width:0; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:7px; min-width:0; flex-wrap:nowrap; overflow:hidden;">
       <img src="logo.png" style="height:22px; width:22px; border-radius:50%; object-fit:contain;" />
       <span style="font-family:'Playfair Display',serif; font-size:13px; color:white; white-space:nowrap;">huahin . properties</span>
-      <span style="color:oklch(70% 0.02 70); font-size:11px; white-space:nowrap;">| {{ dt.workspaceTitle }}</span>
+      <span style="color:oklch(70% 0.02 70); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">| {{ dt.workspaceTitle }}</span>
     </div>
     <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+      <div onClick="{{ onOpenWantedBell }}" style="position:relative; cursor:pointer; font-size:19px; line-height:1;" title="ลูกค้ากำลังหา">🔔<sc-if value="{{ hasWantedUnseen }}"><span style="position:absolute; top:-6px; right:-8px; background:oklch(55% 0.22 27); color:white; font-size:10.5px; font-weight:700; min-width:16px; height:16px; border-radius:100px; display:flex; align-items:center; justify-content:center; padding:0 3px;">{{ wantedUnseen }}</span></sc-if></div>
       <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onOpenMySite }}" style="font-size:11.5px; color:oklch(85% 0.02 70); cursor:pointer; white-space:nowrap;" title="{{ dt.mySite }}">🌐</div></sc-if>
       <div onClick="{{ onLogout }}" style="font-size:11.5px; color:oklch(75% 0.02 70); cursor:pointer; white-space:nowrap;">{{ dt.logout }}</div>
     </div>
@@ -139,6 +141,28 @@
           <div style="font-family:'Playfair Display',serif; font-size:clamp(20px,5.6vw,26px); color:oklch(20% 0.02 60);">สวัสดีคุณ{{ listerName }}</div>
           <div style="font-size:14px; color:oklch(45% 0.02 60); margin-top:2px;">{{ todayLabel }}</div>
         </div>
+
+        <sc-if value="{{ hasWanted }}">
+          <div style="margin-bottom:16px;">
+            <div style="font-size:16px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:8px;">🔔 ลูกค้ากำลังหาบ้าน ({{ wantedCount }})</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <sc-for list="{{ wantedRows }}" as="w" hint-placeholder-count="0">
+                <div style="border:2px solid {{ w.border }}; background:{{ w.bg }}; border-radius:14px; padding:14px 16px;">
+                  <div style="display:inline-block; background:{{ w.border }}; color:white; font-size:13px; font-weight:700; padding:3px 11px; border-radius:100px; margin-bottom:8px;">{{ w.badge }}</div>
+                  <div style="display:flex; flex-direction:column; gap:4px; font-size:16px; color:oklch(22% 0.02 60); line-height:1.5;">
+                    <sc-if value="{{ w.hasZone }}"><div>📍 <b>ทำเล:</b> {{ w.zone }}</div></sc-if>
+                    <sc-if value="{{ w.hasType }}"><div>🏠 <b>ประเภท:</b> {{ w.ptype }}</div></sc-if>
+                    <sc-if value="{{ w.hasBeds }}"><div>🛏 <b>ห้องนอน:</b> {{ w.beds }}</div></sc-if>
+                    <sc-if value="{{ w.hasBudget }}"><div>💵 <b>งบ:</b> {{ w.budget }}</div></sc-if>
+                    <sc-if value="{{ w.hasNote }}"><div>📝 {{ w.note }}</div></sc-if>
+                  </div>
+                  <sc-if value="{{ w.hasFee }}"><div style="font-size:15px; font-weight:700; color:{{ w.color }}; margin-top:6px;">💰 ค่านำทรัพย์ {{ w.fee }} บาท ต่อหลัง ถ้าตรงสเปกนี้</div></sc-if>
+                  <div onClick="{{ onNewProperty }}" style="margin-top:10px; background:{{ w.border }}; color:white; text-align:center; padding:12px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">➕ เพิ่มบ้านที่ตรงกับลูกค้านี้</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
 
         <div onClick="{{ onNewProperty }}" style="background:oklch(40% 0.13 25); color:white; text-align:center; padding:18px 14px; border-radius:14px; font-size:19px; font-weight:700; cursor:pointer; margin-bottom:16px;">➕ เพิ่มบ้านใหม่<div style="font-size:12.5px; font-weight:400; margin-top:3px; opacity:0.9;">ไปเจอบ้านมา ถ่ายรูปแล้วเพิ่มเข้าระบบได้เลย</div></div>
 
@@ -552,6 +576,7 @@
 
 
       <sc-if value="{{ showList }}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{ hasWanted }}"><div onClick="{{ onSetTodayTab }}" style="background:oklch(94% 0.09 95); border:1px solid oklch(78% 0.13 90); color:oklch(35% 0.08 70); border-radius:10px; padding:11px 14px; margin-bottom:10px; font-size:14.5px; font-weight:700; cursor:pointer;">🔔 มีลูกค้ากำลังหาบ้าน {{ wantedCount }} ราย — กดดูว่าต้องหาแบบไหน →</div></sc-if>
         <sc-if value="{{ !isStaffOnlyAccount }}" hint-placeholder-val="{{ true }}"><div onClick="{{ onSetCollectionsTab }}" style="font-size:13px; color:oklch(40% 0.13 25); text-decoration:underline; cursor:pointer; margin-bottom:8px;">📁 คอลเลกชัน (รวมบ้านส่งลิงก์ให้ลูกค้า) →</div></sc-if>
         <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:8px;">
           <div style="font-size:13px; font-weight:600; color:oklch(25% 0.02 60); white-space:nowrap;">บ้านของฉัน ({{ propCount }})</div>
@@ -1527,7 +1552,7 @@ class Component extends DCLogic {
     // C4.3 Phase 2A-3 — canonical concepts added so staff/lister can record
     // them too. Ids come from functions/property-options.js; labels from data.js.
     f_projectStatus: "", f_projectName: "", f_poolStatus: "", f_furnishing: "", f_commercialSubtype: "",
-    f_title: "", showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
+    f_title: "", wanted: [], wantedSeenTick: 0, showReviewNotice: false, viewAs: null, adminRole: null, team: { roles: [], members: [], ok: false }, teamLoaded: false,
     f_condition: "", f_yearBuilt: "", f_floor: "", f_commonFee: "", f_foreignQuota: "",
     f_landShape: "", f_roadWidth: "", f_landCondition: "", f_utilities: "", f_zoningColor: "",
     f_floors: "", f_electricalPhase: "", f_internalNotes: "", f_landRai: "", f_landNgan: "", f_landWah: "",
@@ -1629,6 +1654,7 @@ class Component extends DCLogic {
       }
       // ทีมงาน + หน้าที่ (siteContent/teamRoster) — ใช้ตัดสินสิทธิ์ลงบ้าน/ขีดจำกัด
       try { const t = await window.HH_TEAM.load(fb); this.setState({ team: t, teamLoaded: !!t.ok }); } catch (e) { console.warn("team load failed:", e); }
+      try { const w = await window.HH_WANTED.load(fb); this.setState({ wanted: w.items || [] }); } catch (e) { console.warn("wanted load failed:", e); }
     } catch (e) {
       console.warn("Failed to load dashboard:", e);
       this.setState({ loaded: true, signedIn: true, lister: null, properties: [] });
@@ -2863,6 +2889,13 @@ class Component extends DCLogic {
     const _today = _rawAppts.filter((a) => a.when >= _d0 && a.when < _d1).map(_toRow);
     const _up = _rawAppts.filter((a) => a.when >= _d1 && a.when < _d8 && a.status !== "done").slice(0, 5).map(_toRow);
     const todayVals = { todayLabel: _now.toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long" }), todayAppts: _today, todayApptCount: _today.length, hasNoTodayAppts: _today.length === 0, upcomingAppts: _up, upcomingApptCount: _up.length, hasUpcomingAppts: _up.length > 0 };
+    const WT = window.HH_WANTED, _wItems = WT ? WT.sorted(this.state.wanted || []) : [];
+    const wantedVals = {
+      hasWanted: _wItems.length > 0, wantedCount: _wItems.length,
+      wantedUnseen: WT ? WT.unseenCount(this.state.wanted || []) : 0, hasWantedUnseen: WT ? WT.unseenCount(this.state.wanted || []) > 0 : false,
+      wantedRows: _wItems.map((w) => { const P = WT.PRI[w.priority]; return { zone: w.zone, ptype: w.ptype, beds: w.beds, budget: w.budget, note: w.note, hasZone: !!w.zone, hasType: !!w.ptype, hasBeds: !!w.beds, hasBudget: !!w.budget, hasNote: !!w.note, fee: w.fee, hasFee: w.fee > 0, badge: P.badge, bg: P.bg, border: P.border, color: P.color }; }),
+      onOpenWantedBell: () => { if (WT) WT.markSeen(this.state.wanted || []); this.setState({ dashTab: "today", wantedSeenTick: Date.now() }); try { window.scrollTo(0, 0); } catch (e) {} },
+    };
     const dt2 = DASH_I18N[this.state.lang] || DASH_I18N.th;
     const tierLabels = { ...dt2.tiers, silver: "🥈 VIP", gold: "🥇 VIP", diamond: "💎 VIP" };
     const lister = this.state.lister || {};
@@ -3061,6 +3094,7 @@ class Component extends DCLogic {
       hasNoAppts: (this.state.appointments || []).length === 0,
       apptRows: apptRowsAll,
       ...todayVals,
+      ...wantedVals,
       customerApptRows: apptRowsAll.filter((a) => a.isFromCustomer),
       ownApptRows: apptRowsAll.filter((a) => !a.isFromCustomer),
       customerApptCount: apptRowsAll.filter((a) => a.isFromCustomer).length,

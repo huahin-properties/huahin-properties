@@ -10,6 +10,7 @@
 <helmet>
   <script src="./version-badge.js"></script>
   <script src="./team-roles.js"></script>
+  <script src="./team-wanted.js"></script>
   <script src="./team-invite.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700&family=Work+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -43,6 +44,41 @@
       <div onClick="{{ onToggleHelp }}" title="คำอธิบาย" style="width:22px; height:22px; border-radius:50%; background:oklch(22% 0.02 60); color:white; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; user-select:none;">i</div>
     </div>
     <sc-if value="{{ showHelp }}"><div style="font-size:13.5px; color:oklch(45% 0.02 60); margin-bottom:12px; line-height:1.55;">อนุมัติแล้วเขาจะ login เข้าใช้งานได้ทันที — ปฏิเสธจะบล็อกไม่ให้เข้าระบบ</div></sc-if>
+
+    <div style="background:white; border:2px solid oklch(80% 0.1 90); border-radius:10px; padding:16px 18px; margin-bottom:22px;">
+      <div style="font-size:15px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:4px;">📣 ลูกค้ากำลังหา — ส่งข้อความถึงทีมงานทุกคน</div>
+      <div style="font-size:12.5px; color:oklch(50% 0.02 60); line-height:1.55; margin-bottom:10px;">ทีมงานจะเห็นที่ 🔔 และในหน้า "วันนี้" ทันที · ⚠️ ห้ามใส่ชื่อ เบอร์ หรืออีเมลลูกค้า (ข้อความนี้เป็นสาธารณะ)</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div><div style="font-size:13px; color:oklch(40% 0.02 60); margin-bottom:3px;">📍 ทำเล / โซน (ระบุได้หลายที่)</div><input value="{{ wZone }}" onInput="{{ onWZone }}" placeholder="เช่น หัวหินใต้ แบล็คเมาน์เทน ซอย 88" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;"></div>
+        <div><div style="font-size:13px; color:oklch(40% 0.02 60); margin-bottom:3px;">🏠 ประเภทบ้าน</div><select onChange="{{ onWType }}" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; background:white;"><sc-for list="{{ wTypeOpts }}" as="o" hint-placeholder-count="0"><option value="{{ o.v }}" selected="{{ o.sel }}">{{ o.v }}</option></sc-for></select></div>
+        <div style="display:flex; gap:8px;">
+          <div style="flex:1; min-width:0;"><div style="font-size:13px; color:oklch(40% 0.02 60); margin-bottom:3px;">🛏 ห้องนอน</div><input value="{{ wBeds }}" onInput="{{ onWBeds }}" placeholder="เช่น 3 หรือ 3-4" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;"></div>
+          <div style="flex:1.4; min-width:0;"><div style="font-size:13px; color:oklch(40% 0.02 60); margin-bottom:3px;">💵 งบประมาณ</div><input value="{{ wBudget }}" onInput="{{ onWBudget }}" placeholder="เช่น ไม่เกิน 7 ล้าน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;"></div>
+        </div>
+        <div><div style="font-size:13px; color:oklch(40% 0.02 60); margin-bottom:3px;">📝 สเปก/รายละเอียดเพิ่มเติม</div><textarea value="{{ wText }}" onInput="{{ onWText }}" rows="3" placeholder="เช่น ต้องมีสระว่ายน้ำส่วนตัว ใกล้ทะเลไม่เกิน 10 นาที ลูกค้าต่างชาติ ซื้อด่วน" style="width:100%; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; resize:vertical;"></textarea></div>
+      </div>
+      <div style="display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;">
+        <sc-for list="{{ wPriOpts }}" as="o" hint-placeholder-count="0"><div onClick="{{ o.onPick }}" style="padding:9px 14px; border-radius:100px; font-size:14px; font-weight:700; cursor:pointer; border:2px solid {{ o.border }}; background:{{ o.bg }}; color:{{ o.color }};">{{ o.label }}</div></sc-for>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <span style="font-size:14px; color:oklch(35% 0.02 60);">💰 ค่านำทรัพย์ต่อหลัง ถ้าบ้านตรงสเปก</span>
+        <input type="number" value="{{ wFee }}" onInput="{{ onWFee }}" style="width:90px; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:8px 10px; font-size:15px;">
+        <span style="font-size:14px; color:oklch(35% 0.02 60);">บาท/หลัง</span>
+      </div>
+      <div onClick="{{ onSendWanted }}" style="background:oklch(40% 0.13 25); color:white; text-align:center; padding:13px; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer;">📣 ส่งถึงทีมงาน</div>
+      <sc-if value="{{ wMsg }}"><div style="font-size:13px; color:oklch(40% 0.1 145); margin-top:8px;">{{ wMsg }}</div></sc-if>
+      <div style="margin-top:14px; font-size:13px; font-weight:700; color:oklch(30% 0.02 60);">ที่ส่งไปแล้ว ({{ wCount }})</div>
+      <sc-if value="{{ wEmpty }}"><div style="font-size:13px; color:oklch(55% 0.02 60); margin-top:4px;">ยังไม่มี</div></sc-if>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+        <sc-for list="{{ wRows }}" as="w" hint-placeholder-count="0">
+          <div style="border:1px solid {{ w.border }}; background:{{ w.bg }}; border-radius:8px; padding:10px 12px; opacity:{{ w.opacity }};">
+            <div style="font-size:12px; font-weight:700; color:{{ w.color }};">{{ w.badge }} · {{ w.stateLabel }} · {{ w.fee }} บาท</div>
+            <div style="font-size:14px; color:oklch(25% 0.02 60); margin:3px 0 8px; line-height:1.5;">{{ w.text }}</div>
+            <div style="display:flex; gap:14px;"><div onClick="{{ w.onToggle }}" style="font-size:13px; font-weight:600; color:oklch(40% 0.1 250); cursor:pointer;">{{ w.toggleLabel }}</div><div onClick="{{ w.onDelete }}" style="font-size:13px; color:oklch(50% 0.18 30); cursor:pointer;">🗑 ลบ</div></div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
 
     <div style="background:white; border:1px solid oklch(88% 0.02 250); border-radius:10px; padding:16px 18px; margin-bottom:22px;">
       <div onClick="{{ onToggleRoles }}" style="font-size:14px; font-weight:700; color:oklch(25% 0.02 60); margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; user-select:none;"><span>👥 หน้าที่ของทีมงาน ({{ roleCount }})</span><span style="font-size:12px; font-weight:400; color:oklch(45% 0.02 60);">{{ rolesArrow }}</span></div>
@@ -147,7 +183,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "", copiedId: "", showHelp: false, showRoles: false };
+  state = { wanted: [], wText: "", wZone: "", wType: "", wBeds: "", wBudget: "", wPri: "normal", wFee: 800, wMsg: "", listers: [], filter: "pending", roleFilter: "all", loaded: false, tagFilter: "all", seedAt: 0, roles: [], members: [], teamErr: "", newRoleName: "", delRoleId: "", newManualName: "", delListerId: "", copiedId: "", showHelp: false, showRoles: false };
 
   async componentDidMount() {
     const fb = await import("./firebase-client.js");
@@ -157,6 +193,7 @@ class Component extends DCLogic {
     try {
       const listers = await fb.fetchCollection("listers");
       this.setState({ listers, loaded: true });
+      try { const w = await window.HH_WANTED.load(fb); this.setState({ wanted: w.items }); } catch (e) {}
       const t = await window.HH_TEAM.load(fb);
       if (t.ok) await this.syncTeam(listers, t);
       else this.setState({ roles: t.roles, members: t.members, teamErr: "อ่านรายชื่อทีมงานไม่สำเร็จ — ลองรีเฟรชหน้านี้ก่อนแก้ไขหน้าที่ (กันข้อมูลเดิมถูกทับ)", teamLoaded: false });
@@ -279,6 +316,23 @@ class Component extends DCLogic {
     } catch (e) { this.teamFail(e); }
   }
 
+  async wantedMutate(fn, okMsg) {
+    try {
+      const fb = this._fb, W = window.HH_WANTED;
+      const cur = await W.load(fb);
+      if (!cur.ok) { this.setState({ wMsg: "อ่านข้อมูลไม่สำเร็จ ลองรีเฟรชหน้านี้" }); return; }
+      const next = fn(cur.items.slice());
+      await W.save(fb, next);
+      this.setState({ wanted: W.norm(next), wMsg: okMsg || "" });
+    } catch (e) { console.warn(e); this.setState({ wMsg: "บันทึกไม่สำเร็จ (ต้องล็อกอินเป็นเจ้าของ)" }); }
+  }
+  sendWanted() {
+    const st = this.state, note = String(st.wText || "").trim(), zone = String(st.wZone || "").trim();
+    if (!zone && !note) { this.setState({ wMsg: "ใส่ทำเล หรือรายละเอียดอย่างน้อย 1 ช่อง" }); return; }
+    if (!(Number(st.wFee) > 0)) { this.setState({ wMsg: "ใส่ค่านำทรัพย์ต่อหลังด้วย (เช่น 800)" }); return; }
+    const item = { id: "w" + Date.now(), zone, ptype: st.wType, beds: String(st.wBeds || "").trim(), budget: String(st.wBudget || "").trim(), note, priority: this.state.wPri, fee: Number(this.state.wFee) || 0, at: Date.now(), active: true };
+    this.wantedMutate((items) => { items.push(item); return items; }, "✅ ส่งถึงทีมงานแล้ว").then(() => this.setState({ wText: "", wZone: "", wType: "", wBeds: "", wBudget: "" }));
+  }
   addRole() {
     const name = (this.state.newRoleName || "").trim();
     if (!name) { this.setState({ teamErr: "พิมพ์ชื่อหน้าที่ก่อน" }); return; }
@@ -410,6 +464,13 @@ class Component extends DCLogic {
       ownerNotBound: !(hptMe && String(hptMe.uid).indexOf("m-") !== 0 && hptMe.uid === myUid),
       bindLabel: (hptMe && String(hptMe.uid).indexOf("m-") !== 0) ? "🔗 ย้าย HPT-001 มาที่บัญชีที่ล็อกอินอยู่นี้ (บัญชีนี้ยังไม่ใช่ HPT-001)" : "🔗 ผูก HPT-001 กับบัญชีแอดมินที่ล็อกอินอยู่",
       tagPills, manualRows, newManualName: this.state.newManualName, onNewManualName: (e) => this.setState({ newManualName: e.target.value }), onAddManual: () => this.addManual(),
+      wZone: this.state.wZone, onWZone: (e) => this.setState({ wZone: e.target.value }), wBeds: this.state.wBeds, onWBeds: (e) => this.setState({ wBeds: e.target.value }), wBudget: this.state.wBudget, onWBudget: (e) => this.setState({ wBudget: e.target.value }),
+      wTypeOpts: ["", "พูลวิลล่า", "บ้านเดี่ยว", "ทาวน์โฮม", "คอนโด", "ที่ดิน", "อาคารพาณิชย์", "ไม่ระบุ/หลายแบบ"].map((v) => ({ v, sel: this.state.wType === v })), onWType: (e) => this.setState({ wType: e.target.value }),
+      wText: this.state.wText, onWText: (e) => this.setState({ wText: e.target.value }), wFee: this.state.wFee, onWFee: (e) => this.setState({ wFee: e.target.value }),
+      wPriOpts: ["normal", "urgent", "critical"].map((id) => { const P = window.HH_WANTED.PRI[id], on = this.state.wPri === id; return { label: P.label, border: P.border, bg: on ? P.border : "white", color: on ? "white" : P.color, onPick: () => this.setState({ wPri: id }) }; }),
+      onSendWanted: () => this.sendWanted(), wMsg: this.state.wMsg,
+      wCount: (this.state.wanted || []).length, wEmpty: (this.state.wanted || []).length === 0,
+      wRows: (this.state.wanted || []).slice().sort((a, b) => b.at - a.at).map((w) => { const P = window.HH_WANTED.PRI[w.priority]; return { text: w.text, fee: w.fee, badge: P.badge, bg: P.bg, border: P.border, color: P.color, opacity: w.active ? "1" : "0.55", stateLabel: w.active ? "กำลังแสดง" : "ปิดแล้ว", toggleLabel: w.active ? "⏹ ปิด (ได้บ้านแล้ว)" : "▶ เปิดอีกครั้ง", onToggle: () => this.wantedMutate((items) => items.map((x) => x.id === w.id ? { ...x, active: !x.active } : x)), onDelete: () => this.wantedMutate((items) => items.filter((x) => x.id !== w.id)) }; }),
       roleList, teamErr: this.state.teamErr, newRoleName: this.state.newRoleName, onNewRoleName: (e) => this.setState({ newRoleName: e.target.value }), onAddRole: () => this.addRole(),
       onLogout: () => { this._fb.logoutAdmin(); window.location.href = "Admin Login.dc.html"; },
       countRoleAll, countOwner, countAgent,
