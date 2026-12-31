@@ -15,12 +15,11 @@
     { id: "client", label: "ผู้นำลูกค้า", short: "ผู้นำลูกค้า", icon: "🧑‍💼", canSubmit: false, inSplit: true },
     { id: "viewing", label: "ผู้พาชม", short: "ผู้พาชม", icon: "🚗", canSubmit: false, inSplit: true },
     { id: "closer", label: "ผู้ปิดการขาย", short: "ผู้ปิดการขาย", icon: "🤝", canSubmit: false, inSplit: true },
-    { id: "owner", label: "เจ้าของทรัพย์", short: "เจ้าของทรัพย์", icon: "🔑", canSubmit: false, inSplit: false, work: false },
   ];
 
   function normRoles(list) {
     if (!Array.isArray(list) || !list.length) return DEFAULT_ROLES.map(function (r) { return Object.assign({}, r); });
-    return list.filter(function (r) { return r && r.id && r.label; }).map(function (r) {
+    return list.filter(function (r) { return r && r.id && r.label && r.id !== "owner"; }).map(function (r) {
       return { id: String(r.id), label: String(r.label), short: String(r.short || r.label), icon: String(r.icon || "🏷"), canSubmit: !!r.canSubmit, inSplit: r.inSplit !== false, work: r.work !== false };
     });
   }
