@@ -105,7 +105,7 @@
     <div style="display:flex; flex-direction:column; gap:10px;">
       <sc-for list="{{ rows }}" as="r" hint-placeholder-count="2">
         <div style="background:white; border:1px solid oklch(90% 0.01 70); border-radius:8px; padding:18px 20px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-          <div style="width:38px; height:38px; border-radius:50%; background:{{ r.avatarBg }}; color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; flex-shrink:0;">{{ r.initial }}</div>
+          <div style="{{ r.avatarStyle }}">{{ r.initial }}</div>
           <div style="flex:1; min-width:200px;">
             <div style="font-size:15px; font-weight:600; color:oklch(25% 0.02 60);">{{ r.name }} <span style="font-weight:400; color:oklch(55% 0.02 60); font-size:13px;">({{ r.roleLabel }})</span></div>
             <div style="font-size:13px; color:oklch(50% 0.02 60);">{{ r.email }} · {{ r.phone }}</div>
@@ -345,6 +345,7 @@ class Component extends DCLogic {
         return {
           initial: (l.displayName || l.name || "?").trim().charAt(0).toUpperCase(),
           avatarBg: l.role === "agent" ? "oklch(45% 0.1 250)" : "oklch(45% 0.12 25)",
+          avatarStyle: "width:56px; height:56px; border-radius:50%; color:white; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:20px; flex-shrink:0; " + (l.profilePhotoUrl ? 'background:url("' + String(l.profilePhotoUrl).replace(/"/g, "%22") + '") center/cover; color:transparent; border:2px solid white; box-shadow:0 0 0 1px oklch(85% 0.02 70);' : "background:" + (l.role === "agent" ? "oklch(45% 0.1 250)" : "oklch(45% 0.12 25)") + ";"),
           name: l.displayName || l.name || "(ไม่มีชื่อ)",
           roleLabel: roleLabels[l.role] || l.role,
           email: l.email || "-",
