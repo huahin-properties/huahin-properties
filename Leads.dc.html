@@ -259,7 +259,7 @@
             <div style="display:flex; flex-direction:column; gap:8px;">
               <input value="{{ wsZone }}" onInput="{{ onWsZone }}" placeholder="📍 ทำเล / โซน" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit;">
               <div style="display:flex; gap:8px;"><input value="{{ wsBeds }}" onInput="{{ onWsBeds }}" placeholder="🛏 ห้องนอน" style="flex:1; min-width:0; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px;"><input value="{{ wsBudget }}" onInput="{{ onWsBudget }}" placeholder="💵 งบ" style="flex:1.4; min-width:0; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px;"></div>
-              <textarea value="{{ wsNote }}" onInput="{{ onWsNote }}" rows="3" placeholder="📝 รายละเอียดเพิ่มเติม" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; resize:vertical;"></textarea>
+              <textarea value="{{ wsNote }}" onInput="{{ onWsNote }}" rows="10" placeholder="📝 รายละเอียดเพิ่มเติม" style="border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:10px 12px; font-size:15px; font-family:inherit; resize:vertical;"></textarea>
             </div>
             <div style="display:flex; gap:8px; margin:10px 0; flex-wrap:wrap;"><sc-for list="{{ wsPriOpts }}" as="o" hint-placeholder-count="0"><div onClick="{{ o.onPick }}" style="padding:9px 14px; border-radius:100px; font-size:14px; font-weight:700; cursor:pointer; border:2px solid {{ o.border }}; background:{{ o.bg }}; color:{{ o.color }};">{{ o.label }}</div></sc-for></div>
             <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;"><span style="font-size:14px;">💰 ค่านำทรัพย์ต่อหลัง ถ้าตรงสเปก</span><input type="number" value="{{ wsFee }}" onInput="{{ onWsFee }}" style="width:90px; border:1px solid oklch(85% 0.01 70); border-radius:8px; padding:8px 10px; font-size:15px;"><span style="font-size:14px;">บาท</span></div>
@@ -1141,11 +1141,26 @@ class Component extends DCLogic {
   // ---------- popup + results (same flow for both sides) ----------
   leadBudgetNum(l) { const ts = this._ts; if (l.budgetMax > 0) return l.budgetMax; if (!ts) return 0; const a = ts.pullAmounts([l.budget, l.want, l.message].filter(Boolean).join(" ")).list; return a.length ? Math.max(...a) : 0; }
   // ส่งความต้องการของลูกค้ารายนี้ถึงทีมงาน (ไม่ใส่ชื่อ/เบอร์/อีเมล — siteContent อ่านได้สาธารณะ)
+  // รวบรวมความต้องการลูกค้า "ครบทุกช่อง" (ช่องข้อมูล + สรุป AI + บันทึกการคุย) ตัดชื่อ/เบอร์/อีเมล/ลิงก์ออก
+  teamFacts(l) {
+    const id = l.id, g = (k) => String(this.draft(id, k) || "").trim();
+    const names = String(l.name || "").replace(/^คุณ\s*/, "").split(/\s+/).filter((x) => x.length >= 2);
+    const clean = (v) => { let t = String(v || ""); names.forEach((n) => { t = t.split("คุณ" + n).join("ลูกค้า").split(n).join("ลูกค้า"); }); return t.replace(/https?:\/\/\S+/g, "").replace(/\S+@\S+/g, "").replace(/\+?\d[\d\s().-]{7,}\d/g, "").replace(/[ \t]+/g, " ").trim(); };
+    const bf = parseFloat(String(this.draft(id, "budgetFlexM")).replace(/,/g, ""));
+    const bm = l.budgetMax ? l.budgetMax / 1e6 : 0;
+    const out = [];
+    const add = (label, v) => { v = clean(v); if (v) out.push("• " + label + ": " + v); };
+    add("งบยืดหยุ่น", isFinite(bf) && bf > 0 && bf > bm ? ("ขยับได้ไม่เกิน " + bf + " ล้านบาท") : "");
+    add("เงื่อนไขสำคัญ", g("keyNeeds")); add("สเปกบ้าน", [g("want").replace(/^(ซื้อ|เช่า)$/, ""), g("features")].filter(Boolean).join(" · "));
+    add("วัตถุประสงค์", g("purpose")); add("รูปแบบการซื้อ", [g("ownership"), g("finance")].filter(Boolean).join(" · "));
+    add("ช่วงเวลา", g("timeline")); add("ลูกค้าอยู่", g("residence"));
+    const sm = clean(g("aiSummary")); if (sm) { out.push("สรุปล่าสุด:"); sm.split("\n").map((z) => z.trim()).filter(Boolean).forEach((z) => out.push(/^[•\-]/.test(z) ? z : "• " + z)); }
+    const hist = (l.callHistory || []).slice(-3).map((h) => clean(h.text)).filter(Boolean); if (hist.length) { out.push("บันทึกการคุยล่าสุด:"); hist.forEach((z) => out.push("• " + z)); }
+    return out;
+  }
   openSendTeam(l) {
-    const intent = (this.wantLine(l).split(" · ")[0] || "").replace(/^ไม่ระบุ.*/, "");
     const budget = l.budgetMax ? ("ไม่เกิน " + (Math.round(l.budgetMax / 1e5) / 10) + " ล้าน") : (l.budget || "");
-    const clean = (v) => String(v || "").replace(/[0-9+\-\s]{8,}/g, "").replace(/\S+@\S+/g, "").trim();
-    const note = [intent && ("ลูกค้า" + intent), l.purpose, l.ownership, l.residence && ("ลูกค้าอยู่ " + l.residence), l.finance, l.features].map(clean).filter(Boolean).join(" · ").slice(0, 380);
+    const note = this.teamFacts(l).join("\n").slice(0, 2500);
     this.setState({ ws: { id: l.id, zone: String(l.zone || "").trim(), beds: l.beds ? String(l.beds) : "", budget, note, priority: "normal", fee: 800, busy: false, msg: "" } });
   }
   async sendTeamNow() {
@@ -1632,6 +1647,8 @@ class Component extends DCLogic {
             rows.push({ key: "i", label: "ซื้อ / เช่า", on: pop.uI, box: pop.uI ? "✅" : "⬜", onToggle: () => set({ uI: !pop.uI }), hasInput: false, hasChoices: true, choices: [["buy", "ซื้อ"], ["rent", "เช่า"], ["any", "ไม่ระบุ"]].map((c) => ({ t: c[1], sty: pop.intent === c[0] ? "background:oklch(40% 0.13 25); color:white;" : "background:oklch(94% 0.01 70); color:oklch(35% 0.02 60);", onPick: () => set({ intent: c[0] }) })) });
             rows.push({ key: "z", label: "โซน / ทำเล", on: pop.uZ, box: pop.uZ ? "✅" : "⬜", onToggle: () => set({ uZ: !pop.uZ }), hasInput: true, value: pop.zone, ph: "เช่น Black Mountain, หัวหิน", onInput: (e) => set({ zone: e.target.value }), hasChoices: false, choices: [] });
             rows.push({ key: "b", label: "งบสูงสุด", on: pop.uB, box: pop.uB ? "✅" : "⬜", onToggle: () => set({ uB: !pop.uB }), hasInput: true, value: pop.budget, ph: "เช่น 6 ล้าน / หกล้านห้า / 30000", onInput: (e) => set({ budget: e.target.value }), hasChoices: false, choices: [] });
+            const lead9 = this.state.leads.find((z) => z.id === pop.id) || {};
+            this.teamFacts(lead9).filter((z) => z.charAt(0) === "•" && !/^• (สรุป|บันทึก)/.test(z)).slice(0, 6).forEach((z, k) => rows.push({ key: "x" + k, label: z.slice(2), on: false, box: "ℹ️", onToggle: () => {}, hasInput: false, hasChoices: false, choices: [] }));
             rows.push({ key: "n", label: "ห้องนอนอย่างน้อย", on: pop.uBd, box: pop.uBd ? "✅" : "⬜", onToggle: () => set({ uBd: !pop.uBd }), hasInput: true, value: pop.beds, ph: "เช่น 3", onInput: (e) => set({ beds: e.target.value }), hasChoices: false, choices: [] });
           } else {
             const P = pool.find((x) => x.code === pop.id) || {};
