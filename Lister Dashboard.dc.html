@@ -159,6 +159,16 @@
               <input value="{{ ps_phone }}" onChange="{{ onPsPhone }}" placeholder="เช่น 081-234-5678" style="width:100%; max-width:360px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:10px 12px; font-size:14px; font-family:inherit;" />
             </div>
 
+            <div>
+              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">LINE ID (ลูกค้าแอดไลน์ได้)</div>
+              <input value="{{ ps_lineId }}" onChange="{{ onPsLineId }}" placeholder="เช่น @huahinproperties" style="width:100%; max-width:360px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:10px 12px; font-size:14px; font-family:inherit;" />
+            </div>
+
+            <div>
+              <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">WhatsApp (เบอร์พร้อมรหัสประเทศ)</div>
+              <input value="{{ ps_whatsapp }}" onChange="{{ onPsWhatsapp }}" placeholder="เช่น +66 81 234 5678" style="width:100%; max-width:360px; box-sizing:border-box; border:1px solid oklch(85% 0.01 70); border-radius:4px; padding:10px 12px; font-size:14px; font-family:inherit;" />
+            </div>
+
             <div style="display:flex; gap:24px; flex-wrap:wrap; max-width:600px;">
               <div style="flex:1; min-width:220px;">
                 <div style="font-size:12px; color:oklch(50% 0.02 60); margin-bottom:5px;">{{ st.emailLocked }}</div>
@@ -1501,7 +1511,7 @@ class Component extends DCLogic {
     colName: "", colMsg: "", colEditingId: "", colEditingName: "",
     showDeleteConfirm: false, deleteTargetId: "", deleting: false,
     showBuyerModal: false, buyerTargetId: "", buyer_name: "", buyer_phone: "", buyer_email: "", buyerMsg: "", buyerIsError: false, buyerSaving: false,
-    showProfileSettings: false, advOpen: false, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_email: "",
+    showProfileSettings: false, advOpen: false, ps_displayName: "", ps_profilePhotoUrl: "", ps_coverPhotoUrl: "", ps_phone: "", ps_lineId: "", ps_whatsapp: "", ps_email: "",
     ps_newPassword: "", ps_confirmPassword: "", ps_pwSaving: false, ps_pwMsg: "",
     ps_aiPersonaText: "", ps_themeColor: "", ps_bioText: "", ps_saving: false, ps_saveMsg: "",
     ps_fb: "", ps_tiktok: "", ps_youtube: "", ps_instagram: "",
@@ -1571,7 +1581,7 @@ class Component extends DCLogic {
       this.setState({
         loaded: true, signedIn: true, lister, properties,
         ps_displayName: lister.displayName || lister.name || "",
-        ps_phone: lister.phone || "", ps_email: lister.email || fb.currentAuthEmail(),
+        ps_phone: lister.phone || "", ps_lineId: lister.lineId || "", ps_whatsapp: lister.whatsapp || "", ps_email: lister.email || fb.currentAuthEmail(),
         ps_profilePhotoUrl: lister.profilePhotoUrl || "", ps_coverPhotoUrl: lister.coverPhotoUrl || "",
         ps_aiPersonaText: lister.aiPersonaText || "", ps_themeColor: lister.themeColor || "",
         ps_bioText: (lister.bioText && typeof lister.bioText === "object") ? (lister.bioText.th || lister.bioText.en || "") : (lister.bioText || ""),
@@ -2481,7 +2491,7 @@ class Component extends DCLogic {
       // so their public page always falls back to the plain theme gradient.
       coverPhotoUrl: this._lockedCoverBlocked() ? "" : this.state.ps_coverPhotoUrl,
       aiPersonaText: this.state.ps_aiPersonaText,
-      themeColor: this.state.ps_themeColor, bioText: bioValue, phone: this.state.ps_phone,
+      themeColor: this.state.ps_themeColor, bioText: bioValue, phone: this.state.ps_phone, lineId: this.state.ps_lineId.trim(), whatsapp: this.state.ps_whatsapp.trim(),
       socialLinks: { facebook: this.state.ps_fb, tiktok: this.state.ps_tiktok, youtube: this.state.ps_youtube, instagram: this.state.ps_instagram },
     };
     try {
@@ -3307,6 +3317,7 @@ class Component extends DCLogic {
       onToggleProfileSettings: () => this.setState((s) => ({ showProfileSettings: !s.showProfileSettings })),
       ps_profilePhotoUrl: this.state.ps_profilePhotoUrl, ps_coverPhotoUrl: this.state.ps_coverPhotoUrl,
       ps_displayName: this.state.ps_displayName, onPsDisplayName: (e) => this.setState({ ps_displayName: e.target.value }),
+      ps_lineId: this.state.ps_lineId, onPsLineId: (e) => this.setState({ ps_lineId: e.target.value }), ps_whatsapp: this.state.ps_whatsapp, onPsWhatsapp: (e) => this.setState({ ps_whatsapp: e.target.value }),
       ps_phone: this.state.ps_phone, onPsPhone: (e) => this.setState({ ps_phone: e.target.value }),
       ps_email: this.state.ps_email,
       ps_newPassword: this.state.ps_newPassword, onPsNewPassword: (e) => this.setState({ ps_newPassword: e.target.value }),
