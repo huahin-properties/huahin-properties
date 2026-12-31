@@ -386,6 +386,7 @@ const D = {
   qReset: ["ล้างข้อมูลทดสอบ (เจ้าของเท่านั้น)", "Clear test data (owner only)", "Очистка тестовых данных", "清除测试数据（仅所有者）", "Testdaten löschen (nur Inhaber)", "Slett testdata (kun eier)", "Effacer les données de test", "Cancella dati di prova"],
   qAppT: ["ตรวจสอบประกาศ (ตาราง) — ใหม่", "Listing review (table) — new", "Проверка объявлений (таблица)", "房源审核（表格）", "Inserate prüfen (Tabelle)", "Gjennomgang av annonser (tabell)", "Revue des annonces (tableau)", "Revisione annunci (tabella)"],
   qApp: ["อนุมัติประกาศ", "Listing approvals", "Одобрение объявлений", "房源审核", "Inserate freigeben", "Godkjenn annonser", "Validation des annonces", "Approvazione annunci"],
+  qTeam: ["ทีมงาน: รหัส / ตำแหน่ง / ลิงก์เชิญ", "Team: codes / roles / invite links", "Команда: коды / роли / приглашения", "团队：编号 / 职位 / 邀请链接", "Team: Codes / Rollen / Einladungen", "Team: koder / roller / invitasjoner", "Équipe : codes / rôles / invitations", "Team: codici / ruoli / inviti"],
   qMine: ["ประกาศของฉัน", "My listings", "Мои объявления", "我的房源", "Meine Inserate", "Mine annonser", "Mes annonces", "I miei annunci"],
   qBill: ["แพ็กเกจและการชำระเงิน", "Plan & billing", "Тариф и оплата", "套餐与付款", "Tarif & Zahlung", "Abonnement og betaling", "Forfait et facturation", "Piano e pagamenti"],
   accOut: ["ออกจากระบบ", "Log out", "Выйти", "退出登录", "Abmelden", "Logg ut", "Se déconnecter", "Esci"],
@@ -624,7 +625,7 @@ class Component extends DCLogic {
       accTitle: loggedIn ? T.accAs + ": " + this.state.acctEmail : T.accIn,
       menuAccLabel: loggedIn ? "👤 " + T.accOut : "👤 " + T.accMenuIn,
       quick: (isAdminRole
-        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["🏢", "qProj", "Home%20Projects.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["🟢", "qAppD", "Approved.dc.html"], ["📋", "qAppT", "Approvals.dc.html"], ["📞", "qLeads", "Leads.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"], ["🧹", "qReset", "Reset%20Test%20Data.dc.html"]]
+        ? [["📊", "qDash", "Admin%20Dashboard.dc.html"], ["🏢", "qProj", "Home%20Projects.dc.html"], ["✨", "qAi", "AI%20Quick%20Add.dc.html"], ["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["🆔", "qTeam", "Agent%20Approvals.dc.html"], ["👥", "qOwn", "Owners.dc.html"], ["🟢", "qAppD", "Approved.dc.html"], ["📋", "qAppT", "Approvals.dc.html"], ["📞", "qLeads", "Leads.dc.html"], ["✅", "qApp", "Listing%20Approvals.dc.html"], ["🧹", "qReset", "Reset%20Test%20Data.dc.html"]]
         : [["🏠", "qMine", "Lister%20Dashboard.dc.html"], ["💳", "qBill", "Lister%20Billing.dc.html"]]
       ).map(([icon, k, href]) => ({ icon, label: T[k], href })),
       dashHref: isAdminRole ? "Admin%20Dashboard.dc.html" : "Lister%20Dashboard.dc.html",
